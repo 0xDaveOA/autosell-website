@@ -8,6 +8,7 @@ import { normalizePhotos } from "@/types/car-submission";
 import { LogOut, Plus, RefreshCw } from "lucide-react";
 import { AdminListingForm, type AdminListingFormMode } from "@/components/admin/AdminListingForm";
 import { MetaPostBadge } from "@/components/admin/MetaPostBadge";
+import { MetaSetupCheck } from "@/components/admin/MetaSetupCheck";
 
 export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: boolean }) {
   const [rows, setRows] = useState<CarSubmission[]>([]);
@@ -165,6 +166,7 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
               <RefreshCw className="h-4 w-4" />
               Refresh
             </button>
+            <MetaSetupCheck />
             <button
               type="button"
               onClick={() => void logout()}

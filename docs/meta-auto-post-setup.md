@@ -4,6 +4,8 @@ When you set a listing to a **live** status (default: `completed`, from `NEXT_PU
 
 **Rentals too:** rental vehicles auto-post when they become **active** (and their partner is approved). Approving a partner auto-posts up to 3 of their already-active vehicles; the rest can be posted from the admin dashboard's Social column.
 
+**Facebook is required; Instagram is best-effort.** If Instagram isn't configured or a post to it fails, the Facebook post still counts as a success — the listing is marked posted and shows a green badge (plus an amber `IG skipped` note when Instagram genuinely errored).
+
 Posts are **not** repeated if you edit the listing again — only the first time it goes live.
 
 After setup, walk through [meta-auto-post-verification.md](meta-auto-post-verification.md) to confirm everything works end to end.
@@ -86,7 +88,7 @@ Same keys for **Production**, then **Redeploy**.
 | `META_AUTO_POST_ENABLED` | `true` to turn on |
 | `META_PAGE_ACCESS_TOKEN` | Yes |
 | `META_PAGE_ID` | Yes |
-| `META_IG_USER_ID` | Yes for Instagram; Facebook still works without it |
+| `META_IG_USER_ID` | Optional — Facebook-only posting when unset (rows still show ✓ Posted) |
 | `META_GRAPH_API_VERSION` | Optional (`v21.0` default) |
 
 Also ensure:
@@ -97,24 +99,39 @@ Also ensure:
 
 ---
 
-## 5. Test
+## 5. Check your setup (posts nothing)
+
+Click **Check Meta setup** in the `/admin` or `/admin/rentals` header (or `GET /api/admin/meta/diagnostics`, admin-cookie protected).
+
+It validates your token and Page against the Graph API without posting, and reports:
+
+- which env vars are set — the access token is **never** shown, only `…last4 (N chars)`
+- whether the token is really a **Page** token (a user token is a common mistake)
+- **the Instagram account id linked to your Page** — this is exactly the value to paste into `META_IG_USER_ID`
+
+Use this first whenever something looks wrong; it turns guesswork into one click.
+
+---
+
+## 6. Test
 
 1. In **admin**, set a listing with a photo to **`completed`** (or your live status).
 2. Check **Facebook Page** and **Instagram** for the new post (may take 1–2 minutes).
 3. In Supabase, row should have `meta_social_posted_at` set.
-4. If it failed, check `meta_social_last_error` on that row.
+4. If it failed, tap the red badge in admin for the full error (copyable), or check `meta_social_last_error`.
 
 ---
 
-## 6. Troubleshooting
+## 7. Troubleshooting
 
 | Issue | Fix |
 |-------|-----|
-| Nothing posts | `META_AUTO_POST_ENABLED=true`, token + Page ID on Vercel, redeploy |
-| Facebook only | Set `META_IG_USER_ID`; ensure IG linked to Page; image URL must be public |
+| Nothing posts | `META_AUTO_POST_ENABLED=true`, token + Page ID on Vercel, redeploy. Run **Check Meta setup**. |
+| Facebook only | Expected when `META_IG_USER_ID` is unset — this is a supported setup, not a failure. Run **Check Meta setup**; it prints the id to use. |
+| `IG skipped` chip | Facebook posted, Instagram didn't. Tap the chip for the full Graph error. The listing is live either way. |
 | `(#200) permissions` | Regenerate token with `pages_manage_posts` + IG publish scopes |
-| Duplicate posts | By design only first go-live; `meta_social_posted_at` blocks repeats |
-| Image errors on IG | Use HTTPS public image; Supabase `car-photos` URLs must be reachable by Meta |
+| Duplicate posts | Only the first go-live posts; `meta_social_posted_at` blocks repeats. **Before Jan 2026** a bug let retries duplicate Facebook posts — see the cleanup section in `meta-auto-post-verification.md`. |
+| Image errors on IG | Use HTTPS public image; Instagram requires JPEG, ≤8 MB, aspect ratio 0.8–1.91 |
 
 ---
 

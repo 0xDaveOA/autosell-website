@@ -37,21 +37,29 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
     );
   }
 
-  // runRentalMetaAutoPost self-validates active status + partner approval
-  const result = await runRentalMetaAutoPost(service, id);
+  try {
+    // runRentalMetaAutoPost self-validates active status + partner approval
+    const result = await runRentalMetaAutoPost(service, id);
 
-  if (result.skipped === "not-active") {
+    if (result.skipped === "not-active") {
+      return NextResponse.json(
+        { error: "Vehicle is not active — set it to active first." },
+        { status: 409 }
+      );
+    }
+    if (result.skipped === "partner-not-approved") {
+      return NextResponse.json(
+        { error: "The partner is not approved yet — approve them first." },
+        { status: 409 }
+      );
+    }
+
+    return NextResponse.json(result, { status: result.ok ? 200 : 502 });
+  } catch (e) {
+    console.error("rental repost", id, e);
     return NextResponse.json(
-      { error: "Vehicle is not active — set it to active first." },
-      { status: 409 }
+      { error: e instanceof Error ? e.message : "Unexpected error posting to Meta." },
+      { status: 500 }
     );
   }
-  if (result.skipped === "partner-not-approved") {
-    return NextResponse.json(
-      { error: "The partner is not approved yet — approve them first." },
-      { status: 409 }
-    );
-  }
-
-  return NextResponse.json(result, { status: result.ok ? 200 : 502 });
 }

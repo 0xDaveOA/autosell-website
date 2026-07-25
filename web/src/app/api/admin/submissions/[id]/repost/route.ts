@@ -54,6 +54,14 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
     );
   }
 
-  const result = await runMetaAutoPost(service, id);
-  return NextResponse.json(result, { status: result.ok ? 200 : 502 });
+  try {
+    const result = await runMetaAutoPost(service, id);
+    return NextResponse.json(result, { status: result.ok ? 200 : 502 });
+  } catch (e) {
+    console.error("submission repost", id, e);
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "Unexpected error posting to Meta." },
+      { status: 500 }
+    );
+  }
 }

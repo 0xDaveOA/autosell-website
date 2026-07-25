@@ -4,6 +4,15 @@ import type { CarSubmission } from "@/types/car-submission";
 import { getListingStatuses } from "@/lib/listings";
 import { isMetaAutoPostConfigured } from "@/lib/meta-social-config";
 import { postListingToMetaSocial } from "@/lib/meta-social-post";
+import type { MetaPostResult } from "@/lib/meta-social-post";
+
+/**
+ * Prefix for the non-fatal note stored in meta_social_last_error when Facebook posted
+ * but Instagram did not. Kept stable — MetaPostBadge renders it as an amber "IG skipped"
+ * chip alongside the green "Posted" pill. Must NOT start with "Skipped:" (that prefix
+ * means nothing was posted at all).
+ */
+export const IG_SOFT_ERROR_PREFIX = "Instagram skipped:";
 
 function isPublishedStatus(status: string): boolean {
   const published = getListingStatuses();
@@ -26,13 +35,21 @@ export function scheduleMetaAutoPostIfNeeded(
   if (!nowPublished || wasPublished) return;
 
   // Must use after() on Vercel — bare void promises are killed when the route returns.
-  after(() => runMetaAutoPost(service, listingId));
+  after(async () => {
+    try {
+      await runMetaAutoPost(service, listingId);
+    } catch (e) {
+      console.error("meta auto-post unhandled", listingId, e);
+    }
+  });
 }
 
 export type MetaPostRunResult = {
   ok: boolean;
   alreadyPosted?: boolean;
   fbPostId?: string;
+  /** Non-fatal Instagram note; ok is still true. */
+  igError?: string;
   error?: string;
 };
 
@@ -57,25 +74,38 @@ export async function runMetaAutoPost(
 
   if (car.meta_social_posted_at) return { ok: true, alreadyPosted: true };
 
-  const result = await postListingToMetaSocial(car);
+  let result: MetaPostResult;
+  try {
+    result = await postListingToMetaSocial(car);
+  } catch (e) {
+    // A throw must still be recorded — otherwise the badge stays blank forever.
+    result = { ok: false, error: `Unexpected error: ${e instanceof Error ? e.message : String(e)}` };
+  }
 
-  const patch: Record<string, unknown> = {
-    updated_at: new Date().toISOString(),
-  };
+  const nowIso = new Date().toISOString();
+  const patch: Record<string, unknown> = { updated_at: nowIso };
 
   if (result.ok) {
-    patch.meta_social_posted_at = new Date().toISOString();
+    // Facebook succeeded → mark posted so the idempotency guard blocks any re-post.
+    patch.meta_social_posted_at = nowIso;
     patch.meta_fb_post_id = result.fbPostId ?? null;
     patch.meta_ig_media_id = result.igMediaId ?? null;
-    patch.meta_social_last_error = null;
+    patch.meta_social_last_error = result.igError
+      ? `${IG_SOFT_ERROR_PREFIX} ${result.igError}`.slice(0, 500)
+      : null;
+    if (result.igError) console.warn("meta auto-post ig", listingId, result.igError);
   } else {
-    patch.meta_social_last_error = result.error?.slice(0, 500) ?? "Meta post failed";
-    if (result.fbPostId) patch.meta_fb_post_id = result.fbPostId;
+    patch.meta_social_last_error = (result.error ?? "Meta post failed").slice(0, 500);
     console.error("meta auto-post", listingId, result.error);
   }
 
   const { error: upErr } = await service.from("car_submissions").update(patch).eq("id", listingId);
   if (upErr) console.error("meta auto-post update", upErr.message);
 
-  return { ok: result.ok, fbPostId: result.fbPostId, error: result.error };
+  return {
+    ok: result.ok,
+    fbPostId: result.fbPostId,
+    igError: result.igError,
+    error: result.error,
+  };
 }

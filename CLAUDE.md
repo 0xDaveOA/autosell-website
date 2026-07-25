@@ -138,4 +138,8 @@ Docs: `web/docs/paystack-setup.md`. Payment is optional and feature-flagged via 
 
 ## Meta Auto-Posting
 
-Docs: `web/docs/meta-auto-post-setup.md`. Controlled by `META_AUTO_POST_ENABLED`. Posts are triggered server-side in `PATCH /api/admin/submissions/[id]` when status changes to `completed`. Results (post IDs or errors) are stored back on the row.
+Docs: `docs/meta-auto-post-setup.md` and `docs/meta-auto-post-verification.md`. Controlled by `META_AUTO_POST_ENABLED`. Posts are triggered server-side in `PATCH /api/admin/submissions/[id]` when status changes to `completed`, and for rentals when a vehicle becomes `active` with an approved partner. Results (post IDs or errors) are stored back on the row.
+
+**Facebook is required; Instagram is best-effort** — an Instagram failure or missing `META_IG_USER_ID` never fails a listing whose Facebook post succeeded (it records an `Instagram skipped:` note instead). `meta_social_posted_at` is set as soon as Facebook succeeds, which is what makes posting idempotent.
+
+Use `GET /api/admin/meta/diagnostics` (or the **Check Meta setup** button in the admin header) to validate the token/Page/Instagram wiring without posting; it also reports the Instagram account id linked to the Page.

@@ -8,6 +8,7 @@ import type { RentalPartner } from "@/types/rental-partner";
 import type { RentalListingWithPartner } from "@/types/rental-listing";
 import { normalizePhotos } from "@/types/rental-listing";
 import { MetaPostBadge } from "@/components/admin/MetaPostBadge";
+import { MetaSetupCheck } from "@/components/admin/MetaSetupCheck";
 
 type Tab = "partners" | "listings";
 
@@ -195,6 +196,7 @@ export function AdminRentalsDashboard({ metaConfigured = false }: { metaConfigur
               <RefreshCw className="h-4 w-4" />
               Refresh
             </button>
+            <MetaSetupCheck />
             <button
               type="button"
               onClick={() => void logout()}

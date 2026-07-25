@@ -4,6 +4,8 @@ import type { RentalListing } from "@/types/rental-listing";
 import { getRentalListingStatuses } from "@/lib/rental-listings";
 import { isMetaAutoPostConfigured } from "@/lib/meta-social-config";
 import { postRentalListingToMetaSocial } from "@/lib/meta-social-rental-post";
+import type { MetaPostResult } from "@/lib/meta-social-post";
+import { IG_SOFT_ERROR_PREFIX } from "@/lib/meta-social-auto-post";
 
 /** Max vehicles auto-posted in one burst when a partner is approved (spam control). */
 const PARTNER_APPROVAL_POST_LIMIT = 3;
@@ -16,6 +18,8 @@ export type RentalMetaPostRunResult = {
   alreadyPosted?: boolean;
   skipped?: "not-active" | "partner-not-approved";
   fbPostId?: string;
+  /** Non-fatal Instagram note; ok is still true. */
+  igError?: string;
   error?: string;
 };
 
@@ -39,7 +43,13 @@ export function scheduleRentalMetaAutoPostIfNeeded(
   if (!nowPublished || wasPublished) return;
 
   // Must use after() on Vercel — bare void promises are killed when the route returns.
-  after(() => runRentalMetaAutoPost(service, listingId));
+  after(async () => {
+    try {
+      await runRentalMetaAutoPost(service, listingId);
+    } catch (e) {
+      console.error("rental meta auto-post unhandled", listingId, e);
+    }
+  });
 }
 
 /**
@@ -71,7 +81,12 @@ export function schedulePartnerApprovalMetaPosts(
     }
 
     for (const row of data ?? []) {
-      await runRentalMetaAutoPost(service, row.id as number);
+      // Isolate each vehicle — one failure must not abort the remaining posts.
+      try {
+        await runRentalMetaAutoPost(service, row.id as number);
+      } catch (e) {
+        console.error("rental meta partner-approval post", row.id, e);
+      }
     }
   });
 }
@@ -113,25 +128,38 @@ export async function runRentalMetaAutoPost(
     return { ok: false, skipped: "partner-not-approved", error: SKIP_PARTNER_NOT_APPROVED };
   }
 
-  const result = await postRentalListingToMetaSocial(listing);
+  let result: MetaPostResult;
+  try {
+    result = await postRentalListingToMetaSocial(listing);
+  } catch (e) {
+    // A throw must still be recorded — otherwise the badge stays blank forever.
+    result = { ok: false, error: `Unexpected error: ${e instanceof Error ? e.message : String(e)}` };
+  }
 
-  const patch: Record<string, unknown> = {
-    updated_at: new Date().toISOString(),
-  };
+  const nowIso = new Date().toISOString();
+  const patch: Record<string, unknown> = { updated_at: nowIso };
 
   if (result.ok) {
-    patch.meta_social_posted_at = new Date().toISOString();
+    // Facebook succeeded → mark posted so the idempotency guard blocks any re-post.
+    patch.meta_social_posted_at = nowIso;
     patch.meta_fb_post_id = result.fbPostId ?? null;
     patch.meta_ig_media_id = result.igMediaId ?? null;
-    patch.meta_social_last_error = null;
+    patch.meta_social_last_error = result.igError
+      ? `${IG_SOFT_ERROR_PREFIX} ${result.igError}`.slice(0, 500)
+      : null;
+    if (result.igError) console.warn("rental meta auto-post ig", listingId, result.igError);
   } else {
-    patch.meta_social_last_error = result.error?.slice(0, 500) ?? "Meta post failed";
-    if (result.fbPostId) patch.meta_fb_post_id = result.fbPostId;
+    patch.meta_social_last_error = (result.error ?? "Meta post failed").slice(0, 500);
     console.error("rental meta auto-post", listingId, result.error);
   }
 
   const { error: upErr } = await service.from("rental_listings").update(patch).eq("id", listingId);
   if (upErr) console.error("rental meta auto-post update", upErr.message);
 
-  return { ok: result.ok, fbPostId: result.fbPostId, error: result.error };
+  return {
+    ok: result.ok,
+    fbPostId: result.fbPostId,
+    igError: result.igError,
+    error: result.error,
+  };
 }
