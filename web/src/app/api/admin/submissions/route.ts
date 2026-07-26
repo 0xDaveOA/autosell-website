@@ -8,6 +8,7 @@ import {
 } from "@/lib/car-submission-insert";
 import type { CarSubmissionInsertInput } from "@/lib/car-submission-insert";
 import { scheduleMetaAutoPostIfNeeded } from "@/lib/meta-social-auto-post";
+import { scheduleXAutoPostIfNeeded } from "@/lib/x-auto-post";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -104,6 +105,10 @@ export async function POST(req: Request) {
   if (submissionId != null) {
     const newStatus = String(built.row.status ?? "new");
     scheduleMetaAutoPostIfNeeded(service, submissionId, {
+      previousStatus: null,
+      newStatus,
+    });
+    scheduleXAutoPostIfNeeded(service, submissionId, {
       previousStatus: null,
       newStatus,
     });

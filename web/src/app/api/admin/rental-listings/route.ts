@@ -8,6 +8,7 @@ import {
 } from "@/lib/rental-partner-insert";
 import type { RentalVehicleInsertInput } from "@/lib/rental-partner-insert";
 import { scheduleRentalMetaAutoPostIfNeeded } from "@/lib/meta-social-rental-auto-post";
+import { scheduleRentalXAutoPostIfNeeded } from "@/lib/x-auto-post";
 
 export const runtime = "nodejs";
 /** Meta Graph (FB + IG) can take several seconds after admin save. */
@@ -104,6 +105,10 @@ export async function POST(req: Request) {
 
   if (data?.id != null) {
     scheduleRentalMetaAutoPostIfNeeded(service, data.id as number, {
+      previousStatus: null,
+      newStatus: String(built.row.status ?? "pending"),
+    });
+    scheduleRentalXAutoPostIfNeeded(service, data.id as number, {
       previousStatus: null,
       newStatus: String(built.row.status ?? "pending"),
     });

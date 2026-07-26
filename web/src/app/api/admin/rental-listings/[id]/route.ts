@@ -8,6 +8,7 @@ import {
 } from "@/lib/rental-partner-insert";
 import type { RentalVehicleInsertInput } from "@/lib/rental-partner-insert";
 import { scheduleRentalMetaAutoPostIfNeeded } from "@/lib/meta-social-rental-auto-post";
+import { scheduleRentalXAutoPostIfNeeded } from "@/lib/x-auto-post";
 
 export const runtime = "nodejs";
 /** Meta Graph (FB + IG) can take several seconds after admin save. */
@@ -94,6 +95,10 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   const newStatus =
     typeof update.status === "string" ? update.status : String(prevRow?.status ?? "");
   scheduleRentalMetaAutoPostIfNeeded(service, id, {
+    previousStatus: prevRow?.status ?? null,
+    newStatus,
+  });
+  scheduleRentalXAutoPostIfNeeded(service, id, {
     previousStatus: prevRow?.status ?? null,
     newStatus,
   });

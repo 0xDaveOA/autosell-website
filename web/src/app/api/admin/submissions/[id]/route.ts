@@ -9,6 +9,7 @@ import {
 } from "@/lib/car-submission-insert";
 import type { CarSubmissionInsertInput } from "@/lib/car-submission-insert";
 import { scheduleMetaAutoPostIfNeeded } from "@/lib/meta-social-auto-post";
+import { scheduleXAutoPostIfNeeded } from "@/lib/x-auto-post";
 import { notifySellerStatusChange } from "@/lib/notify-seller-email";
 
 export const runtime = "nodejs";
@@ -96,6 +97,10 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   const newStatus =
     typeof update.status === "string" ? update.status : String(prevRow?.status ?? "");
   scheduleMetaAutoPostIfNeeded(service, id, {
+    previousStatus: prevRow?.status ?? null,
+    newStatus,
+  });
+  scheduleXAutoPostIfNeeded(service, id, {
     previousStatus: prevRow?.status ?? null,
     newStatus,
   });

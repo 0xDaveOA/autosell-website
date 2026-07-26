@@ -8,7 +8,7 @@ type RentalWithPartnerName = RentalListing & {
   rental_partners?: { business_name?: string | null } | null;
 };
 
-function buildRateText(listing: RentalListing): string {
+export function buildRateText(listing: RentalListing): string {
   const daily =
     listing.daily_rate > 0 ? `₵${listing.daily_rate.toLocaleString("en-GH")}/day` : "";
   const monthly = listing.monthly_rate
