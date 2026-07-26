@@ -11,6 +11,8 @@ import { getListingStatuses } from "@/lib/listings";
 import { getSiteUrl } from "@/lib/site-url";
 import { getMetaPageAccessToken, getMetaPageId } from "@/lib/meta-social-config";
 import { postContentToMetaSocial } from "@/lib/meta-social-post";
+import { isXAutoPostConfigured } from "@/lib/x-config";
+import { buildRoundupXCaption, postTextToX } from "@/lib/x-post";
 import { notifyWeeklyRoundup } from "@/lib/notify-roundup-email";
 
 const MAX_ROUNDUP_CARS = 6;
@@ -134,11 +136,35 @@ export type WeeklyRoundupResult = {
   fbPostId?: string;
   igMediaId?: string;
   igError?: string;
+  /** X (Twitter) is best-effort — never blocks or fails the Facebook post. */
+  xTweetId?: string;
+  xError?: string;
+  xCaption: string;
   listingIds: number[];
   liveCount: number | null;
   caption: string;
   whatsapp: string;
 };
+
+/** Best-effort roundup tweet. Returns nothing when X isn't configured. */
+async function postRoundupToX(
+  cars: CarSubmission[],
+  xCaption: string
+): Promise<{ xTweetId?: string; xError?: string }> {
+  if (!isXAutoPostConfigured()) return {};
+
+  try {
+    const imageUrl = normalizePhotos(cars[0].photos)[0];
+    const res = await postTextToX(xCaption, imageUrl);
+    if (res.ok) return { xTweetId: res.tweetId };
+    console.warn("[weekly-roundup] X post failed:", res.error);
+    return { xError: res.error };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    console.warn("[weekly-roundup] X post threw:", msg);
+    return { xError: msg };
+  }
+}
 
 export async function runWeeklyRoundup(
   service: SupabaseClient,
@@ -159,12 +185,14 @@ export async function runWeeklyRoundup(
       liveCount: null,
       caption: "",
       whatsapp: "",
+      xCaption: "",
     };
   }
 
   const liveCount = await fetchLiveListingCount(service);
   const caption = buildWeeklyRoundupCaption(cars, liveCount);
   const whatsapp = buildWhatsAppRoundup(cars);
+  const xCaption = buildRoundupXCaption(cars);
   const link = `${getSiteUrl()}/cars`;
   const imageUrl = normalizePhotos(cars[0].photos)[0];
   const base = {
@@ -173,39 +201,63 @@ export async function runWeeklyRoundup(
     liveCount,
     caption,
     whatsapp,
+    xCaption,
   };
 
   if (dryRun) {
-    await notifyWeeklyRoundup({ outcome: "dry-run", cars, caption, whatsapp });
+    await notifyWeeklyRoundup({ outcome: "dry-run", cars, caption, whatsapp, xCaption });
     return { ok: true, posted: false, ...base };
   }
 
   // Deliberately checks raw creds, not isMetaAutoPostConfigured(): the roundup
   // must keep working even when per-listing META_AUTO_POST_ENABLED is off.
   if (!getMetaPageAccessToken() || !getMetaPageId()) {
-    console.warn("[weekly-roundup] Meta credentials missing — skipping post.");
-    await notifyWeeklyRoundup({ outcome: "meta-not-configured", cars, caption, whatsapp });
-    return { ok: true, posted: false, skipped: "meta-not-configured", ...base };
+    console.warn("[weekly-roundup] Meta credentials missing — skipping Meta post.");
+    // X is independent of Meta — still tweet the roundup if it's configured.
+    const x = await postRoundupToX(cars, xCaption);
+    await notifyWeeklyRoundup({
+      outcome: "meta-not-configured",
+      cars,
+      caption,
+      whatsapp,
+      xCaption,
+      ...x,
+    });
+    return { ok: true, posted: Boolean(x.xTweetId), skipped: "meta-not-configured", ...base, ...x };
   }
 
   const post = await postContentToMetaSocial({ caption, link, imageUrl });
   if (!post.ok) {
     console.error("[weekly-roundup] Facebook post failed:", post.error);
-    await notifyWeeklyRoundup({ outcome: "failed", cars, caption, whatsapp, error: post.error });
-    return { ok: false, posted: false, error: post.error, ...base };
+    const x = await postRoundupToX(cars, xCaption);
+    await notifyWeeklyRoundup({
+      outcome: "failed",
+      cars,
+      caption,
+      whatsapp,
+      xCaption,
+      error: post.error,
+      ...x,
+    });
+    return { ok: false, posted: false, error: post.error, ...base, ...x };
   }
 
   if (post.igError) {
     console.warn("[weekly-roundup] Instagram skipped:", post.igError);
   }
+
+  const x = await postRoundupToX(cars, xCaption);
+
   await notifyWeeklyRoundup({
     outcome: "posted",
     cars,
     caption,
     whatsapp,
+    xCaption,
     fbPostId: post.fbPostId,
     igMediaId: post.igMediaId,
     igError: post.igError,
+    ...x,
   });
   return {
     ok: true,
@@ -214,5 +266,6 @@ export async function runWeeklyRoundup(
     igMediaId: post.igMediaId,
     igError: post.igError,
     ...base,
+    ...x,
   };
 }

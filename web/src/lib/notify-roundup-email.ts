@@ -26,9 +26,13 @@ export type WeeklyRoundupNotification = {
   cars: CarSubmission[];
   caption: string;
   whatsapp: string;
+  /** X (Twitter) roundup tweet text — omitted when X isn't configured. */
+  xCaption?: string;
   fbPostId?: string;
   igMediaId?: string;
   igError?: string;
+  xTweetId?: string;
+  xError?: string;
   error?: string;
 };
 
@@ -41,25 +45,40 @@ function escapeHtml(s: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/** " Also tweeted." / " X failed: …" — appended to whichever banner applies. */
+function xSuffix(input: WeeklyRoundupNotification): string {
+  if (input.xTweetId) return " Also tweeted on X.";
+  if (input.xError) return ` X failed: ${input.xError}`;
+  return "";
+}
+
 function statusBanner(input: WeeklyRoundupNotification): { bg: string; fg: string; text: string } {
   switch (input.outcome) {
     case "posted": {
       const where = input.igMediaId ? "Facebook and Instagram" : "Facebook";
       const ig = input.igError ? ` Instagram skipped: ${input.igError}` : "";
-      return { bg: "#E8F6F1", fg: "#00875a", text: `Posted to ${where}. FB post ${input.fbPostId ?? "?"}.${ig}` };
+      return {
+        bg: "#E8F6F1",
+        fg: "#00875a",
+        text: `Posted to ${where}. FB post ${input.fbPostId ?? "?"}.${ig}${xSuffix(input)}`,
+      };
     }
     case "dry-run":
-      return { bg: "#FEF3C7", fg: "#92400E", text: "Dry run — nothing was posted to Meta." };
+      return { bg: "#FEF3C7", fg: "#92400E", text: "Dry run — nothing was posted." };
     case "no-listings":
       return { bg: "#FEF3C7", fg: "#92400E", text: "No published listings found — nothing was posted." };
     case "meta-not-configured":
       return {
         bg: "#FEF3C7",
         fg: "#92400E",
-        text: "META_PAGE_ACCESS_TOKEN / META_PAGE_ID missing — nothing was posted.",
+        text: `META_PAGE_ACCESS_TOKEN / META_PAGE_ID missing — nothing posted to Meta.${xSuffix(input)}`,
       };
     case "failed":
-      return { bg: "#FEE2E2", fg: "#DC2626", text: `Facebook post failed: ${input.error ?? "unknown error"}` };
+      return {
+        bg: "#FEE2E2",
+        fg: "#DC2626",
+        text: `Facebook post failed: ${input.error ?? "unknown error"}${xSuffix(input)}`,
+      };
   }
 }
 
@@ -94,6 +113,7 @@ ${input.cars
     <div style="padding:20px 24px">
       <p style="margin:0;background:${banner.bg};color:${banner.fg};border-radius:10px;padding:12px 14px;font:600 14px system-ui">${escapeHtml(banner.text)}</p>
       ${pre("Facebook / Instagram caption", input.caption)}
+      ${pre("X (Twitter) post", input.xCaption ?? "")}
       ${pre("WhatsApp broadcast — copy & paste", input.whatsapp)}
       ${listingLinks}
       <p style="margin:18px 0 0;color:#6B7280;font:500 12px system-ui;text-align:center">Sent by the Monday cron — /api/cron/weekly-roundup</p>
@@ -110,6 +130,8 @@ function buildText(input: WeeklyRoundupNotification): string {
     banner.text,
     "",
     input.caption ? `FB/IG caption:\n${input.caption}` : "",
+    "",
+    input.xCaption ? `X post:\n${input.xCaption}` : "",
     "",
     input.whatsapp ? `WhatsApp broadcast (copy & paste):\n${input.whatsapp}` : "",
     "",

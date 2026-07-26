@@ -255,6 +255,35 @@ export function buildRentalXCaption(
   );
 }
 
+/**
+ * Weekly roundup tweet. Lists as many cars as fit inside 280 chars,
+ * dropping from the bottom rather than truncating a car mid-line.
+ */
+export function buildRoundupXCaption(
+  cars: { car_make: string; car_model: string; year: string | number | null; price: number }[]
+): string {
+  const url = `${getSiteUrl()}/cars`;
+  const hashtags = "#AutoSellGhana #GhanaCars #CarsForSaleGhana";
+
+  const lines = cars.map((c) => {
+    const year = parseListingYear(c.year);
+    const title = `${c.car_make} ${c.car_model}`.trim();
+    return `• ${year ? `${year} ` : ""}${title} — ₵${c.price.toLocaleString("en-GH")}`;
+  });
+
+  const compose = (ls: string[], withTags: boolean) =>
+    ["This week on AutoSell Ghana 🔥", "", ...ls, "", url, ...(withTags ? ["", hashtags] : [])].join(
+      "\n"
+    );
+
+  let kept = [...lines];
+  while (kept.length > 1 && tweetLength(compose(kept, true), 1) > X_MAX_CHARS) kept.pop();
+  if (tweetLength(compose(kept, true), 1) <= X_MAX_CHARS) return compose(kept, true);
+
+  while (kept.length > 1 && tweetLength(compose(kept, false), 1) > X_MAX_CHARS) kept.pop();
+  return compose(kept, false);
+}
+
 /* ── Public posting API ─────────────────────────────────────── */
 
 async function postToX(caption: string, imageUrl?: string): Promise<XPostResult> {
@@ -276,4 +305,9 @@ export function postRentalListingToX(
   listing: RentalListing & { rental_partners?: { business_name?: string | null } | null }
 ): Promise<XPostResult> {
   return postToX(buildRentalXCaption(listing), normalizePhotos(listing.photos)[0]);
+}
+
+/** Post an arbitrary caption (used by the weekly roundup). */
+export function postTextToX(caption: string, imageUrl?: string): Promise<XPostResult> {
+  return postToX(caption, imageUrl);
 }

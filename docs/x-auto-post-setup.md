@@ -74,6 +74,8 @@ Captions are auto-trimmed to fit X's 280-character limit (hashtags are dropped f
 
 Approving a rental partner tweets up to 3 of their already-active vehicles (oldest first), mirroring the Facebook behaviour.
 
+**Weekly roundup:** the Monday cron (`/api/cron/weekly-roundup`) also tweets a roundup of the week's newest cars, listing as many as fit in 280 characters. X is best-effort there — a Twitter problem never blocks the Facebook/Instagram roundup, and the outcome is reported in the admin email.
+
 ---
 
 ## 5. Test
