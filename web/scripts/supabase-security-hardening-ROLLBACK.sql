@@ -72,10 +72,10 @@ revoke update on public.rental_listings from authenticated;
 
 
 -- ---------------------------------------------------------------------------
--- 4. Restore the original storage bucket limits
+-- 4. Restore the original storage bucket settings
 -- ---------------------------------------------------------------------------
+-- The lockdown does not change file_size_limit, so there is nothing to restore
+-- there — only the MIME allowlist is lifted here, back to "any file type".
 update storage.buckets
-set
-  file_size_limit = 52428800,  -- back to 50 MB
-  allowed_mime_types = null    -- back to "any file type"
+set allowed_mime_types = null
 where id = 'car-photos';

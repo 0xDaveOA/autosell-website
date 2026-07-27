@@ -152,24 +152,26 @@ create policy "Partners can update own rental listings"
 
 
 -- ===========================================================================
--- 4. Storage: stop anonymous 50 MB uploads of arbitrary file types
+-- 4. Storage: the car-photos bucket accepts images only
 -- ===========================================================================
--- The car-photos bucket accepted any MIME type up to 50 MB from anon, with no
--- quota — usable to host arbitrary content (phishing pages, malware) on your
--- Supabase domain, or to run up storage cost.
+-- The bucket accepted ANY MIME type from anonymous uploaders, so it could be
+-- used to host arbitrary content — a phishing page, a malware download — on
+-- your own Supabase domain, under your brand.
 --
--- The security goal is "images only", NOT "small files": restricting the MIME
--- types is what stops the bucket being used to host arbitrary content.
+-- Restricting the MIME types is the entire security fix here.
 --
--- Sizing is deliberately generous because SellWizard uploads the raw file with
--- no client-side compression, and a modern phone photo is commonly 8-12 MB.
--- HEIC/HEIF are included because that is what iPhones produce by default —
--- excluding them would reject legitimate uploads at the storage layer.
+-- The 50 MB size limit is deliberately LEFT UNCHANGED. That is the value the
+-- sell form has always run with and it works for your customers; SellWizard
+-- uploads raw files with no client-side compression, so lowering it would
+-- start rejecting ordinary phone photos. Size is a cost concern, not a
+-- security one, and it is not worth breaking uploads over.
+--
+-- HEIC/HEIF are included because iPhones produce them by default.
 update storage.buckets
 set
-  file_size_limit = 15728640,  -- 15 MB (was 50 MB)
   allowed_mime_types = array[
     'image/jpeg',
+    'image/jpg',
     'image/png',
     'image/webp',
     'image/heic',
