@@ -1,75 +1,231 @@
 "use client";
 
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 
-type Tab = "google" | "email";
+type Tab = "google" | "email" | "password";
+type PasswordMode = "signin" | "signup";
 
 const inputClass =
   "w-full rounded-lg border border-[#D1D5DB] bg-white px-4 py-3 text-sm text-[#1A1F2E] placeholder-[#9CA3AF] outline-none focus:border-[#E8500A] focus:ring-2 focus:ring-[#E8500A]/20 transition-all";
 
+const MIN_PASSWORD_LENGTH = 8;
+
+const SUPABASE_UNAVAILABLE =
+  "Sign-in is temporarily unavailable — please contact us on WhatsApp.";
+
+/** Turn an `?error=` value from /auth/callback into something a customer can act on. */
+function humaniseCallbackError(raw: string): string {
+  const known: Record<string, string> = {
+    auth_failed: "Sign-in failed. Please try again.",
+    access_denied: "Sign-in was cancelled. Please try again.",
+    otp_expired: "That link has expired. Please request a new one.",
+    server_error: "Something went wrong while signing you in. Please try again.",
+  };
+  const hit = known[raw.trim().toLowerCase()];
+  if (hit) return hit;
+
+  // Slug-shaped values (e.g. "invalid_request") become a readable sentence.
+  const text = raw.includes(" ") ? raw.trim() : raw.replace(/[_+]+/g, " ").trim();
+  if (!text) return known.auth_failed;
+  const sentence = text.charAt(0).toUpperCase() + text.slice(1);
+  return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`;
+}
+
+/** Map Supabase auth errors to plain language; fall back to the raw message. */
+function friendlyAuthError(error: { message: string; code?: string }): string {
+  const code = (error.code ?? "").toLowerCase();
+  const message = (error.message ?? "").toLowerCase();
+  const has = (...needles: string[]) => needles.some((n) => message.includes(n));
+
+  if (
+    code === "invalid_credentials" ||
+    code === "invalid_login_credentials" ||
+    has("invalid login credentials")
+  ) {
+    return "Wrong email or password.";
+  }
+
+  if (
+    code === "user_already_exists" ||
+    code === "email_exists" ||
+    has("already registered", "already been registered", "user already exists")
+  ) {
+    return "That email already has an account — sign in instead.";
+  }
+
+  if (
+    code === "weak_password" ||
+    has("password should be at least", "password is too short", "weak password")
+  ) {
+    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+  }
+
+  if (code === "email_not_confirmed" || has("email not confirmed")) {
+    return "Please confirm your email first — check your inbox for the confirmation link.";
+  }
+
+  if (
+    code === "over_email_send_rate_limit" ||
+    code === "over_request_rate_limit" ||
+    has("rate limit", "too many requests")
+  ) {
+    return "Too many attempts. Please wait a minute and try again.";
+  }
+
+  return error.message;
+}
+
 export function AuthForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect") ?? "/dashboard";
+  const callbackError = searchParams.get("error") ?? searchParams.get("error_description");
   const [tab, setTab] = useState<Tab>("google");
 
   // Email state
   const [email, setEmail] = useState("");
   const [emailSent, setEmailSent] = useState(false);
 
+  // Password state
+  const [passwordMode, setPasswordMode] = useState<PasswordMode>("signin");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
   const [loading, setLoading] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Seeded on mount so failures bounced back from /auth/callback (?error=...) are
+  // visible instead of silently swallowed.
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(() =>
+    callbackError ? { ok: false, text: humaniseCallbackError(callbackError) } : null
+  );
 
   const supabase = createBrowserSupabase();
 
   function reset() {
     setEmail("");
     setEmailSent(false);
+    setPassword("");
+    setConfirmPassword("");
     setMsg(null);
   }
 
-  async function signInWithGoogle() {
-    if (!supabase) return;
-    setLoading(true);
+  function unavailable() {
+    setLoading(false);
+    setMsg({ ok: false, text: SUPABASE_UNAVAILABLE });
+  }
+
+  function callbackUrl() {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin;
+    return `${siteUrl}/auth/callback?next=${encodeURIComponent(redirectTo)}`;
+  }
+
+  function onAuthenticated() {
+    router.push(redirectTo);
+    router.refresh();
+  }
+
+  async function signInWithGoogle() {
+    if (!supabase) return unavailable();
+    setLoading(true);
+    setMsg(null);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: {
-        redirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
-      },
+      options: { redirectTo: callbackUrl() },
     });
     if (error) {
       setLoading(false);
-      setMsg({ ok: false, text: error.message });
+      setMsg({ ok: false, text: friendlyAuthError(error) });
     }
     // On success browser redirects to Google — no further action needed
   }
 
   async function sendMagicLink(e: React.FormEvent) {
     e.preventDefault();
-    if (!supabase) return;
+    if (!supabase) return unavailable();
     setLoading(true);
     setMsg(null);
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin;
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: {
-        emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
-      },
+      options: { emailRedirectTo: callbackUrl() },
     });
     setLoading(false);
     if (error) {
-      setMsg({ ok: false, text: error.message });
+      setMsg({ ok: false, text: friendlyAuthError(error) });
     } else {
       setEmailSent(true);
       setMsg({ ok: true, text: "Magic link sent! Check your email." });
     }
   }
 
+  async function submitPassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase) return unavailable();
+    setMsg(null);
+
+    if (passwordMode === "signup") {
+      if (password.length < MIN_PASSWORD_LENGTH) {
+        setMsg({ ok: false, text: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` });
+        return;
+      }
+      if (password !== confirmPassword) {
+        setMsg({ ok: false, text: "Those passwords don't match." });
+        return;
+      }
+    }
+
+    setLoading(true);
+
+    if (passwordMode === "signin") {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      setLoading(false);
+      if (error) {
+        setMsg({ ok: false, text: friendlyAuthError(error) });
+        return;
+      }
+      onAuthenticated();
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: callbackUrl() },
+    });
+    setLoading(false);
+
+    if (error) {
+      setMsg({ ok: false, text: friendlyAuthError(error) });
+      return;
+    }
+
+    // Supabase returns a user with zero identities (instead of an error) when the
+    // email is already taken and confirmations are on.
+    if (data.user && (data.user.identities?.length ?? 0) === 0) {
+      setMsg({ ok: false, text: "That email already has an account — sign in instead." });
+      return;
+    }
+
+    if (data.session) {
+      onAuthenticated();
+      return;
+    }
+
+    setMsg({
+      ok: true,
+      text: "Account created! Check your email to confirm it, then sign in with your password.",
+    });
+  }
+
   const tabs: { id: Tab; label: string }[] = [
     { id: "google", label: "Google" },
-    { id: "email", label: "Email" },
+    { id: "email", label: "Email link" },
+    { id: "password", label: "Password" },
+  ];
+
+  const passwordModes: { id: PasswordMode; label: string }[] = [
+    { id: "signin", label: "Sign in" },
+    { id: "signup", label: "Create account" },
   ];
 
   return (
@@ -129,6 +285,7 @@ export function AuthForm() {
                   id="email"
                   type="email"
                   required
+                  autoComplete="email"
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -142,6 +299,9 @@ export function AuthForm() {
               >
                 {loading ? "Sending…" : "Send magic link"}
               </button>
+              <p className="text-xs text-[#6B7280]">
+                Link slow to arrive? Use the <span className="font-semibold text-[#E8500A]">Password</span> tab instead.
+              </p>
             </form>
           ) : (
             <div className="space-y-4 text-center">
@@ -159,6 +319,105 @@ export function AuthForm() {
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Email + password */}
+      {tab === "password" && (
+        <div>
+          {/* Sign in / Create account toggle */}
+          <div className="mb-5 flex gap-1 rounded-lg border border-[#E2E6EA] p-1">
+            {passwordModes.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                aria-pressed={passwordMode === m.id}
+                onClick={() => {
+                  setPasswordMode(m.id);
+                  setPassword("");
+                  setConfirmPassword("");
+                  setMsg(null);
+                }}
+                className={`flex-1 rounded-md py-2 text-xs font-semibold transition-all ${
+                  passwordMode === m.id
+                    ? "bg-[#E8500A] text-white shadow-sm"
+                    : "text-[#6B7280] hover:text-[#1A1F2E]"
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={submitPassword} className="space-y-4">
+            <div>
+              <label htmlFor="pw-email" className="mb-1.5 block text-sm font-medium text-[#374151]">
+                Email address
+              </label>
+              <input
+                id="pw-email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="pw-password" className="mb-1.5 block text-sm font-medium text-[#374151]">
+                Password
+              </label>
+              <input
+                id="pw-password"
+                type="password"
+                required
+                minLength={passwordMode === "signup" ? MIN_PASSWORD_LENGTH : undefined}
+                autoComplete={passwordMode === "signin" ? "current-password" : "new-password"}
+                placeholder={passwordMode === "signup" ? "At least 8 characters" : "Your password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+
+            {passwordMode === "signup" && (
+              <div>
+                <label htmlFor="pw-confirm" className="mb-1.5 block text-sm font-medium text-[#374151]">
+                  Confirm password
+                </label>
+                <input
+                  id="pw-confirm"
+                  type="password"
+                  required
+                  minLength={MIN_PASSWORD_LENGTH}
+                  autoComplete="new-password"
+                  placeholder="Re-enter your password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={
+                loading || !email || !password || (passwordMode === "signup" && !confirmPassword)
+              }
+              className="btn-primary w-full rounded-lg py-3 text-sm font-semibold disabled:opacity-60"
+            >
+              {loading
+                ? passwordMode === "signin"
+                  ? "Signing in…"
+                  : "Creating account…"
+                : passwordMode === "signin"
+                  ? "Sign in"
+                  : "Create account"}
+            </button>
+          </form>
         </div>
       )}
 
