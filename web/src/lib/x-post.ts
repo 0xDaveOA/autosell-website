@@ -276,7 +276,7 @@ export function buildRoundupXCaption(
       "\n"
     );
 
-  let kept = [...lines];
+  const kept = [...lines];
   while (kept.length > 1 && tweetLength(compose(kept, true), 1) > X_MAX_CHARS) kept.pop();
   if (tweetLength(compose(kept, true), 1) <= X_MAX_CHARS) return compose(kept, true);
 

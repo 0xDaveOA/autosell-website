@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { verifyPaystackSignature } from "@/lib/paystack-verify";
+import { isFeaturedPackage } from "@/lib/car-submission-insert";
 
 export const runtime = "nodejs";
 
@@ -56,11 +57,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "no service" }, { status: 503 });
   }
 
+  const { data: row } = await service
+    .from("car_submissions")
+    .select("package_type")
+    .eq("id", sid)
+    .maybeSingle();
+
   const { error } = await service
     .from("car_submissions")
     .update({
       paystack_reference: ref,
       paystack_payment_status: "paid",
+      // Paid Premium/Complete buys featured placement; free listings never do.
+      ...(isFeaturedPackage(row?.package_type) ? { featured: true } : {}),
     })
     .eq("id", sid);
 

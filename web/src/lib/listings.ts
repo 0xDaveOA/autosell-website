@@ -66,6 +66,7 @@ export async function fetchPublishedListings(
     .from("car_submissions")
     .select("*")
     .in("status", statuses)
+    .order("featured", { ascending: false })
     .order("created_at", { ascending: false });
 
   const make = filters.make?.trim();
@@ -209,7 +210,10 @@ export async function fetchPublishedListingsPage(
 
     let dataBuilder = supabase.from("car_submissions").select("*");
     dataBuilder = applyYearSql(applyBaseFilters(dataBuilder));
-    dataBuilder = dataBuilder.order("created_at", { ascending: false }).range(from, to);
+    dataBuilder = dataBuilder
+      .order("featured", { ascending: false })
+      .order("created_at", { ascending: false })
+      .range(from, to);
 
     const { data, error } = await dataBuilder;
     if (error) {
@@ -227,7 +231,9 @@ export async function fetchPublishedListingsPage(
 
   let memoryBuilder = supabase.from("car_submissions").select("*");
   memoryBuilder = applyBaseFilters(memoryBuilder);
-  memoryBuilder = memoryBuilder.order("created_at", { ascending: false });
+  memoryBuilder = memoryBuilder
+    .order("featured", { ascending: false })
+    .order("created_at", { ascending: false });
 
   const { data, error } = await memoryBuilder;
   if (error) {

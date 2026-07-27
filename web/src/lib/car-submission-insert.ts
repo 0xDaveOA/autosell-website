@@ -14,6 +14,17 @@ export function isAdminListingStatus(s: unknown): s is AdminListingStatus {
   return typeof s === "string" && (ADMIN_LISTING_STATUSES as readonly string[]).includes(s);
 }
 
+/** Packages that buy promoted ("featured") placement. `free` never qualifies. */
+export const FEATURED_PACKAGE_TYPES = ["premium", "complete"] as const;
+
+/** True when a paid package_type earns featured placement on the homepage / /cars. */
+export function isFeaturedPackage(packageType: unknown): boolean {
+  return (
+    typeof packageType === "string" &&
+    (FEATURED_PACKAGE_TYPES as readonly string[]).includes(packageType.trim().toLowerCase())
+  );
+}
+
 /** Public fields accepted from the sell form / API (no id, timestamps). */
 export type CarSubmissionInsertInput = {
   car_make: string;
@@ -34,6 +45,8 @@ export type CarSubmissionInsertInput = {
   additional_info?: string;
   photos?: string[] | null;
   photo_metadata?: object[] | null;
+  /** Admin/payment-controlled promoted placement. Never accepted from the public sell form. */
+  featured?: boolean;
 };
 
 export type BuildInsertResult =
@@ -137,6 +150,7 @@ export function buildCarSubmissionRow(input: CarSubmissionInsertInput): BuildIns
     preferred_contact,
     additional_info: (input.additional_info ?? "").trim() || null,
     status: "new",
+    featured: Boolean(input.featured),
     photos,
     photo_metadata,
   };

@@ -73,6 +73,7 @@ export function AdminListingForm({
   const [status, setStatus] = useState<AdminListingStatus>(
     (initial?.status as AdminListingStatus) || "completed"
   );
+  const [featured, setFeatured] = useState<boolean>(Boolean(initial?.featured));
   const [notes, setNotes] = useState(initial?.notes ?? "");
 
   const [photos, setPhotos] = useState<string[]>(initial ? normalizePhotos(initial.photos) : []);
@@ -191,6 +192,7 @@ export function AdminListingForm({
         photos,
         status,
         notes,
+        featured,
         ...(isEdit ? { full: true } : {}),
       };
       const url = isEdit ? `/api/admin/submissions/${mode.row.id}` : "/api/admin/submissions";
@@ -424,6 +426,26 @@ export function AdminListingForm({
                 onChange={(v) => setStatus(v as AdminListingStatus)}
                 options={[...ADMIN_LISTING_STATUSES]}
               />
+            </div>
+            <div className="mt-4 rounded-lg border border-[var(--color-border)] bg-neutral-50/60 px-3 py-3">
+              <label className="flex cursor-pointer items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={featured}
+                  onChange={(e) => setFeatured(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-primary)]"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-[var(--color-secondary)]">
+                    Featured on homepage
+                  </span>
+                  <span className="mt-0.5 block text-xs text-neutral-500">
+                    Pins this car above other listings on the homepage and /cars, with a “Featured”
+                    badge. Paid Premium/Complete listings are featured automatically — tick this by
+                    hand for MoMo or cash payers. Stays on until you untick it.
+                  </span>
+                </span>
+              </label>
             </div>
             <div className="mt-4">
               <label className={labelCls}>Admin notes</label>

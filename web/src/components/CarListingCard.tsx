@@ -90,6 +90,18 @@ export function CarListingCard({ car }: { car: CarSubmission }) {
           {badgeLabel(car.status)}
         </span>
 
+        {car.featured ? (
+          <span
+            className={`browse-featured-badge absolute left-3 z-[6] inline-flex items-center gap-1 rounded-lg bg-gradient-to-br from-[#FF6B35] to-[#F7931E] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-md ring-1 ring-white/40 backdrop-blur-sm ${
+              isLegacyHot(car) ? "top-12" : "top-3"
+            }`}
+            title="Featured listing — promoted placement"
+          >
+            <span aria-hidden>⭐</span>
+            Featured
+          </span>
+        ) : null}
+
         {isLegacyHot(car) ? (
           <span
             className="browse-hot-badge absolute -left-1 -top-1 z-[6] flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#FF6B35] to-[#F7931E] text-lg shadow-lg ring-[3px] ring-white"

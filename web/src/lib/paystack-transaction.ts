@@ -1,4 +1,5 @@
 import { createServiceSupabase } from "@/lib/supabase/service";
+import { isFeaturedPackage } from "@/lib/car-submission-insert";
 
 type VerifyResponse = {
   status?: boolean;
@@ -41,19 +42,34 @@ export async function verifyAndSyncPaystackReference(
   if (txStatus === "success") {
     const service = createServiceSupabase();
     if (service && Number.isFinite(submissionId) && submissionId > 0) {
+      const { data: row } = await service
+        .from("car_submissions")
+        .select("package_type")
+        .eq("id", submissionId)
+        .maybeSingle();
+
       await service
         .from("car_submissions")
         .update({
           paystack_reference: json.data?.reference ?? ref,
           paystack_payment_status: "paid",
+          // Paid Premium/Complete buys featured placement; free listings never do.
+          ...(isFeaturedPackage(row?.package_type) ? { featured: true } : {}),
         })
         .eq("id", submissionId);
     } else if (service) {
+      const { data: row } = await service
+        .from("car_submissions")
+        .select("package_type")
+        .eq("paystack_reference", ref)
+        .maybeSingle();
+
       await service
         .from("car_submissions")
         .update({
           paystack_reference: ref,
           paystack_payment_status: "paid",
+          ...(isFeaturedPackage(row?.package_type) ? { featured: true } : {}),
         })
         .eq("paystack_reference", ref);
     }

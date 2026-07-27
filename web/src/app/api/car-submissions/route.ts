@@ -37,7 +37,12 @@ export async function POST(req: Request) {
     );
   }
 
-  const built = buildCarSubmissionRow(input as CarSubmissionInsertInput);
+  // `featured` is earned by a verified Paystack payment or set by admin —
+  // never trust it from the public sell form.
+  const built = buildCarSubmissionRow({
+    ...(input as CarSubmissionInsertInput),
+    featured: false,
+  });
   if (!built.ok) {
     return NextResponse.json({ error: built.error }, { status: 400 });
   }

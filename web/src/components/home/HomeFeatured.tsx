@@ -10,7 +10,7 @@ export async function HomeFeatured() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="section-label">Latest listings</div>
+            <div className="section-label">Featured &amp; latest</div>
             <h2 className="font-display text-2xl font-bold text-[#1A1F2E] md:text-3xl">Featured Cars For Sale</h2>
             <p className="mt-2 max-w-xl text-[#6B7280]">
               Live listings from sellers across Ghana — updated as soon as they are published.

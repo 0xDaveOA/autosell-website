@@ -19,6 +19,8 @@ export type CarSubmission = {
   preferred_contact: string | null;
   additional_info: string | null;
   status: string;
+  /** Promoted placement — sorts ahead of other listings and shows a "Featured" badge. */
+  featured?: boolean;
   photos: string[] | string | null;
   photo_metadata: unknown[] | null;
   notes?: string | null;
