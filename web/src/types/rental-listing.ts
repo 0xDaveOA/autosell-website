@@ -37,9 +37,36 @@ export type RentalListing = {
   updated_at?: string | null;
 };
 
+export type RentalPartnerSummary = Pick<
+  RentalPartner,
+  "id" | "business_name" | "location" | "whatsapp_number" | "contact_phone" | "status"
+>;
+
 export type RentalListingWithPartner = RentalListing & {
-  rental_partners: Pick<
-    RentalPartner,
-    "id" | "business_name" | "location" | "whatsapp_number" | "contact_phone" | "status"
-  > | null;
+  rental_partners: RentalPartnerSummary | null;
+};
+
+/**
+ * What the public site is allowed to see — mirrors the `rental_listings_public`
+ * view (scripts/supabase-security-hardening-1-views.sql). Internal notes and the
+ * partner's email/subscription columns never leave the server.
+ *
+ * A full `RentalListingWithPartner` is still assignable here, so admin code can
+ * pass complete rows to public components unchanged.
+ */
+export type PublicRentalListing = Omit<
+  RentalListing,
+  | "notes"
+  | "photo_metadata"
+  | "updated_at"
+  | "paystack_reference"
+  | "meta_social_posted_at"
+  | "meta_fb_post_id"
+  | "meta_ig_media_id"
+  | "meta_social_last_error"
+  | "x_posted_at"
+  | "x_post_id"
+  | "x_last_error"
+> & {
+  rental_partners: RentalPartnerSummary | null;
 };

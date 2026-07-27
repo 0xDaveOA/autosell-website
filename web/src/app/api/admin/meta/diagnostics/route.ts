@@ -3,6 +3,8 @@ import { assertAdminCookie, AdminApiAuthError } from "@/lib/admin-api-auth";
 import { runMetaDiagnostics } from "@/lib/meta-social-diagnostics";
 
 export const runtime = "nodejs";
+// Response carries seller PII / account data — never let a proxy or CDN keep a copy.
+export const dynamic = "force-dynamic";
 /** Up to three Graph round-trips. */
 export const maxDuration = 60;
 

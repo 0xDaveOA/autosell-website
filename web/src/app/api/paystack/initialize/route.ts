@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { getSiteUrl } from "@/lib/site-url";
 import { paystackAmountForPackage, pesewasFromGhs } from "@/lib/paystack-config";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -22,6 +23,18 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { error: "NO_PAYSTACK", message: "Paystack is not configured (PAYSTACK_SECRET_KEY)." },
       { status: 503 }
+    );
+  }
+
+  // This endpoint is unauthenticated by design (the seller has not signed in at
+  // this point in the flow) and takes a sequential, guessable submission id, so
+  // throttling is what stops it being walked to enumerate listings or to
+  // repeatedly clobber other sellers' pending payment references.
+  const { limited, retryAfter } = rateLimit(`paystack-init:${clientIp(req)}`, 10, 10 * 60_000);
+  if (limited) {
+    return NextResponse.json(
+      { error: "Too many payment attempts. Please try again shortly." },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } }
     );
   }
 
@@ -69,10 +82,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "This listing is already marked as paid." }, { status: 409 });
   }
 
-  const emailRaw =
-    typeof body.email === "string" && body.email.includes("@")
-      ? body.email.trim()
-      : String(row.seller_email ?? "").trim();
+  /**
+   * Only the seller's own email may receive the payment page.
+   *
+   * Previously any caller could pass an arbitrary `email`, so guessing a
+   * submission id was enough to have Paystack send a payment page for someone
+   * else's listing to an address of the attacker's choosing. The submitted
+   * address now has to match the one already on the row; it is only used as a
+   * fallback when the row has no email at all.
+   */
+  const rowEmail = String(row.seller_email ?? "").trim();
+  const bodyEmail = typeof body.email === "string" ? body.email.trim() : "";
+
+  if (rowEmail && bodyEmail && bodyEmail.toLowerCase() !== rowEmail.toLowerCase()) {
+    return NextResponse.json(
+      { error: "Email does not match this submission." },
+      { status: 400 }
+    );
+  }
+
+  const emailRaw = rowEmail || (bodyEmail.includes("@") ? bodyEmail : "");
 
   if (!emailRaw || !emailRaw.includes("@")) {
     return NextResponse.json(

@@ -20,9 +20,20 @@ function loginWithError(origin: string, message: string) {
   return NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(message)}`);
 }
 
-/** Only allow same-site relative paths for `next`. */
+/**
+ * Only allow same-site relative paths for `next`.
+ *
+ * `next` is attacker-reachable (AuthForm copies `/login?redirect=…` into it),
+ * and it lands in `${origin}${next}` — so anything that can escape the origin is
+ * an open redirect fired right after a successful sign-in. Rejected forms:
+ *   "@evil.com"   → https://autosellgh.com@evil.com  (userinfo trick)
+ *   "//evil.com"  → protocol-relative URL
+ *   "/\evil.com"  → backslash variant some browsers normalise to "//"
+ */
 function safeNext(value: string | null): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/dashboard";
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+    return "/dashboard";
+  }
   return value;
 }
 

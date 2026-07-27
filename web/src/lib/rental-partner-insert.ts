@@ -1,3 +1,5 @@
+import { validatePhotoUrls } from "@/lib/validate-photo-url";
+
 /** Max photos accepted per vehicle from the public rental signup form. */
 export const RENTAL_SIGNUP_MAX_PHOTOS_PER_VEHICLE = 6;
 
@@ -137,8 +139,17 @@ export function buildRentalVehicleRow(
   const seatsRaw = (input.seats ?? "").trim();
   const seats = seatsRaw ? Number.parseInt(seatsRaw, 10) : null;
 
-  const photos = input.photos?.length ? input.photos : null;
-  const photo_metadata = input.photo_metadata?.length ? input.photo_metadata : null;
+  // Only accept URLs that point at our own Supabase Storage bucket — see
+  // lib/validate-photo-url.ts for why an unvalidated URL here was exploitable.
+  const photoCheck = validatePhotoUrls(input.photos, "rentals");
+  if (!photoCheck.ok) {
+    return { ok: false, error: photoCheck.error };
+  }
+  const photos = photoCheck.photos;
+  const photo_metadata =
+    Array.isArray(input.photo_metadata) && input.photo_metadata.length
+      ? input.photo_metadata.slice(0, RENTAL_SIGNUP_MAX_PHOTOS_PER_VEHICLE * 2)
+      : null;
 
   const row: Record<string, unknown> = {
     partner_id: partnerId,

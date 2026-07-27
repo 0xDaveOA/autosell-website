@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
+// Response carries seller PII / account data — never let a proxy or CDN keep a copy.
+export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ id: string }> };
 

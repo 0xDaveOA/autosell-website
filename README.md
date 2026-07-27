@@ -24,32 +24,28 @@ The live marketplace runs in the **`web/`** Next.js app (Supabase-backed). Legac
 
 ```
 autosell-website/
-├── web/                # Production Next.js app (browse, sell, admin)
-├── index.html          # Legacy static homepage (banner links to autosellgh.com)
-├── admin.html          # Legacy static admin dashboard
-├── styles.css          # Stylesheet for static pages
-├── script.js           # JavaScript for static pages
+├── web/                # Production Next.js app (browse, sell, admin) — the only deployable
+├── docs/               # Setup guides (Paystack, Meta auto-post, deploys)
 └── README.md           # This file
 ```
+
+> The legacy static prototype (`index.html`, `admin.html`, `styles.css`, `script.js`) was removed
+> during the security-hardening pass — `admin.html` contained a hardcoded `admin`/`admin123` login
+> that was enforced only in the browser. It remains in git history if you need to refer back to it.
 
 ## 🚀 Quick Start
 
 ### 1. Local Development
 ```bash
-# Navigate to project directory
-cd autosell-website
-
-# Start local server (Python)
-py -m http.server 8000
-
-# Or with Node.js
-npx http-server -p 8000
+cd web
+npm install
+npm run dev
 ```
 
 ### 2. Access Your Website
-- **Legacy static homepage**: `http://localhost:8000/index.html`
-- **Sell flow (production)**: [https://autosellgh.com/sell](https://autosellgh.com/sell); locally run `npm run dev` in `web/` and open **`http://localhost:3000/sell`**
-- **Legacy static admin**: `http://localhost:8000/admin.html`
+- **Home**: `http://localhost:3000` — production: [autosellgh.com](https://autosellgh.com)
+- **Sell flow**: `http://localhost:3000/sell`
+- **Admin dashboard**: `http://localhost:3000/admin` (password from `ADMIN_PASSWORD`)
 
 ## 🔧 Supabase Setup
 

@@ -3,31 +3,19 @@ import { fetchPublishedListings } from "@/lib/listings";
 import { fetchActiveRentalListings } from "@/lib/rental-listings";
 import { normalizePhotos } from "@/types/car-submission";
 import type { AssistantSearchResult } from "@/types/assistant";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const LIMIT = 4;
 
-// Best-effort per-instance rate limiter. On Vercel each instance keeps its own
-// map, so this is not a hard global limit — acceptable for a read-only query
-// capped at 4 rows that is no heavier than the public /cars page.
+// Read-only query capped at 4 rows, no heavier than the public /cars page.
 const WINDOW_MS = 60_000;
 const MAX_REQ = 20;
-const hits = new Map<string, { count: number; resetAt: number }>();
 
 function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const entry = hits.get(ip);
-  if (!entry || entry.resetAt <= now) {
-    hits.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    if (hits.size > 5000) {
-      for (const [k, v] of hits) if (v.resetAt <= now) hits.delete(k);
-    }
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > MAX_REQ;
+  return rateLimit(`assistant-search:${ip}`, MAX_REQ, WINDOW_MS).limited;
 }
 
 /** Strip ilike wildcards and anything that isn't a letter, digit, space, or common name punctuation. */

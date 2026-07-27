@@ -1,5 +1,10 @@
+import { validatePhotoUrls } from "@/lib/validate-photo-url";
+
 /** Max photos accepted from the public sell form (enforced in UI + POST /api/car-submissions). */
 export const SELL_FORM_MAX_PHOTOS = 6;
+
+/** Cap on the untyped JSONB metadata array that rides along with photos. */
+const MAX_PHOTO_METADATA = 12;
 
 export const ADMIN_LISTING_STATUSES = [
   "new",
@@ -53,6 +58,40 @@ export type BuildInsertResult =
   | { ok: true; row: Record<string, unknown> }
   | { ok: false; error: string };
 
+/**
+ * Per-field caps. The columns are unbounded `text`, so without these a single
+ * request could store megabytes. Sized to match the caps the account-side edit
+ * route already applies (api/user/listings/[id]/route.ts).
+ */
+const MAX_LENGTHS: Record<string, number> = {
+  car_make: 60,
+  car_model: 80,
+  year: 20,
+  location: 200,
+  package_type: 20,
+  car_condition: 60,
+  transmission: 40,
+  fuel_type: 40,
+  car_description: 2000,
+  seller_name: 120,
+  seller_phone: 30,
+  seller_email: 200,
+  preferred_contact: 40,
+  additional_info: 2000,
+};
+
+/**
+ * Reads a field as a trimmed, length-capped string.
+ *
+ * Every field used to be read as `input.x.trim()`, so a payload like
+ * {"car_make": 123} threw a TypeError that escaped the route as an unhandled 500.
+ */
+function field(input: CarSubmissionInsertInput, name: keyof typeof MAX_LENGTHS): string {
+  const raw = (input as unknown as Record<string, unknown>)[name];
+  if (typeof raw !== "string") return "";
+  return raw.trim().slice(0, MAX_LENGTHS[name]);
+}
+
 function parseMoneyCedis(raw: string): number | null {
   const cleaned = raw.replace(/[,\s]/g, "").replace(/^₵/, "").trim();
   if (!cleaned) return null;
@@ -72,53 +111,55 @@ function parseMileageKm(raw: string): number | null {
  * (including "Older") — if your DB column is INTEGER only, add a migration to use TEXT or year_numeric.
  */
 export function buildCarSubmissionRow(input: CarSubmissionInsertInput): BuildInsertResult {
-  const car_make = input.car_make.trim();
-  const car_model = input.car_model.trim();
+  const car_make = field(input, "car_make");
+  const car_model = field(input, "car_model");
   if (!car_make || !car_model) {
     return { ok: false, error: "Make and model are required." };
   }
 
-  const year = input.year.trim();
+  const year = field(input, "year");
   if (!year) {
     return { ok: false, error: "Year is required." };
   }
 
-  const price = parseMoneyCedis(input.price);
+  const price = parseMoneyCedis(typeof input.price === "string" ? input.price : String(input.price ?? ""));
   if (price == null) {
     return { ok: false, error: "Enter a valid asking price (numbers only, e.g. 85000)." };
   }
 
-  const mileage = parseMileageKm(input.mileage);
+  const mileage = parseMileageKm(
+    typeof input.mileage === "string" ? input.mileage : String(input.mileage ?? "")
+  );
   if (mileage == null) {
     return { ok: false, error: "Enter a valid mileage in km (whole numbers)." };
   }
 
-  const location = input.location.trim();
+  const location = field(input, "location");
   if (!location) {
     return { ok: false, error: "Location is required." };
   }
 
-  const seller_name = input.seller_name.trim();
-  const seller_phone = input.seller_phone.trim();
+  const seller_name = field(input, "seller_name");
+  const seller_phone = field(input, "seller_phone");
   if (!seller_name || !seller_phone) {
     return { ok: false, error: "Name and phone are required." };
   }
 
-  const seller_email = input.seller_email.trim();
-  const preferred_contact = input.preferred_contact.trim();
+  const seller_email = field(input, "seller_email");
+  const preferred_contact = field(input, "preferred_contact");
   if (!preferred_contact) {
     return { ok: false, error: "Preferred contact is required." };
   }
 
-  const package_type = input.package_type.trim();
+  const package_type = field(input, "package_type");
   if (!["free", "premium", "complete"].includes(package_type)) {
     return { ok: false, error: "Invalid package selection." };
   }
 
-  const car_condition = input.car_condition.trim();
-  const transmission = input.transmission.trim();
-  const fuel_type = input.fuel_type.trim();
-  const car_description = input.car_description.trim();
+  const car_condition = field(input, "car_condition");
+  const transmission = field(input, "transmission");
+  const fuel_type = field(input, "fuel_type");
+  const car_description = field(input, "car_description");
   if (!car_condition || !car_description) {
     return { ok: false, error: "Condition and description are required." };
   }
@@ -129,8 +170,17 @@ export function buildCarSubmissionRow(input: CarSubmissionInsertInput): BuildIns
     return { ok: false, error: "Fuel type is required." };
   }
 
-  const photos = input.photos?.length ? input.photos : null;
-  const photo_metadata = input.photo_metadata?.length ? input.photo_metadata : null;
+  // Only accept URLs that point at our own Supabase Storage bucket.
+  const photoCheck = validatePhotoUrls(input.photos, "submissions");
+  if (!photoCheck.ok) {
+    return { ok: false, error: photoCheck.error };
+  }
+  const photos = photoCheck.photos;
+  // Attacker-supplied JSON used to be written straight into the JSONB column.
+  const photo_metadata =
+    Array.isArray(input.photo_metadata) && input.photo_metadata.length
+      ? input.photo_metadata.slice(0, MAX_PHOTO_METADATA)
+      : null;
 
   const row: Record<string, unknown> = {
     car_make,
@@ -148,7 +198,7 @@ export function buildCarSubmissionRow(input: CarSubmissionInsertInput): BuildIns
     seller_phone,
     seller_email: seller_email.length > 0 ? seller_email : null,
     preferred_contact,
-    additional_info: (input.additional_info ?? "").trim() || null,
+    additional_info: field(input, "additional_info") || null,
     status: "new",
     featured: Boolean(input.featured),
     photos,
@@ -172,12 +222,25 @@ function parseYearNumeric(year: string): number | null {
   return Number.isFinite(n) && n >= 1950 && n <= 2100 ? n : null;
 }
 
+/**
+ * Client-safe message for an insert failure.
+ *
+ * Postgres `details`/`hint` can name columns, constraints and policies, so they
+ * are logged server-side rather than returned. The RLS case keeps its operator
+ * hint because it only ever fires on a misconfigured deployment, and it is the
+ * one error where the site owner needs to be told what to fix.
+ */
 export function formatSupabaseInsertError(err: { message: string; details?: string; hint?: string }): string {
-  const parts = [err.message, err.details, err.hint].filter(Boolean);
-  let msg = parts.join(" — ");
-  if (/row-level security/i.test(msg) || /RLS/i.test(msg)) {
-    msg +=
-      " If you are the site owner, add SUPABASE_SERVICE_ROLE_KEY to the server environment, or allow INSERT on car_submissions for the anon role in Supabase.";
+  console.error("[car-submission-insert] supabase error", err);
+
+  const isRls = /row-level security/i.test(err.message) || /\bRLS\b/i.test(err.message);
+  if (isRls) {
+    return (
+      "Could not save your listing because of a database permission rule. " +
+      "If you are the site owner, add SUPABASE_SERVICE_ROLE_KEY to the server environment, " +
+      "or allow INSERT on car_submissions for the anon role in Supabase."
+    );
   }
-  return msg;
+
+  return "Could not save your listing. Please check your details and try again.";
 }

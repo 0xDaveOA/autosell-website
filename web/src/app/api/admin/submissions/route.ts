@@ -11,6 +11,8 @@ import { scheduleMetaAutoPostIfNeeded } from "@/lib/meta-social-auto-post";
 import { scheduleXAutoPostIfNeeded } from "@/lib/x-auto-post";
 
 export const runtime = "nodejs";
+// Response carries seller PII / account data — never let a proxy or CDN keep a copy.
+export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function GET() {

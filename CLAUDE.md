@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 AutoSell Ghana — a Next.js car marketplace platform for Ghana's automotive market. Sellers submit listings through a multi-step form, pay optionally via Paystack (GHS), and admin staff approve/publish listings. Published listings auto-post to Facebook/Instagram via Meta Graph API.
 
-The repo is a monorepo: `web/` is the production Next.js app. Legacy static files (`index.html`, `admin.html`, `styles.css`, `script.js`) in the root are kept for backward compatibility only.
+The repo is a monorepo: `web/` is the production Next.js app and the only deployable. The legacy static prototype that used to sit in the repo root (`index.html`, `admin.html`, `styles.css`, `script.js`, `robots.txt`, `sitemap.xml`) was deleted in the security-hardening pass — `admin.html` shipped a hardcoded `admin`/`admin123` login guarded only by `localStorage`. Recover from git history if you ever need to refer back to it; do not reintroduce it.
 
 ## Commands
 

@@ -6,6 +6,8 @@ import { runMetaAutoPost } from "@/lib/meta-social-auto-post";
 import { getListingStatuses } from "@/lib/listings";
 
 export const runtime = "nodejs";
+// Response carries seller PII / account data — never let a proxy or CDN keep a copy.
+export const dynamic = "force-dynamic";
 /** Meta Graph (FB + IG) can take several seconds. */
 export const maxDuration = 60;
 

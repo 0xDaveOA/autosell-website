@@ -1,5 +1,6 @@
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { isFeaturedPackage } from "@/lib/car-submission-insert";
+import { isPaidAmountSufficient } from "@/lib/paystack-config";
 
 type VerifyResponse = {
   status?: boolean;
@@ -7,6 +8,9 @@ type VerifyResponse = {
   data?: {
     status?: string;
     reference?: string;
+    /** Pesewas (GHS × 100), per Paystack's API. */
+    amount?: number;
+    currency?: string;
     metadata?: { submission_id?: number | string; submissionId?: number | string };
   };
 };
@@ -41,12 +45,34 @@ export async function verifyAndSyncPaystackReference(
 
   if (txStatus === "success") {
     const service = createServiceSupabase();
-    if (service && Number.isFinite(submissionId) && submissionId > 0) {
+    const paidAmount = json.data?.amount;
+    const currency = json.data?.currency;
+    const currencyOk = !currency || currency.toUpperCase() === "GHS";
+
+    /**
+     * Guard against underpayment: Paystack confirming *a* successful charge is
+     * not the same as it confirming the *right* charge. Without this an
+     * attacker could pay GHS 1 against a GHS 200 package reference.
+     */
+    const markPaid = async (match: { column: "id" | "paystack_reference"; value: number | string }) => {
+      if (!service) return false;
+
       const { data: row } = await service
         .from("car_submissions")
         .select("package_type")
-        .eq("id", submissionId)
+        .eq(match.column, match.value)
         .maybeSingle();
+
+      if (!row) return false;
+      if (!currencyOk || !isPaidAmountSufficient(row.package_type, paidAmount)) {
+        console.error("[paystack verify] charge does not cover package price", {
+          ref,
+          package_type: row.package_type,
+          amount: paidAmount,
+          currency,
+        });
+        return false;
+      }
 
       await service
         .from("car_submissions")
@@ -54,25 +80,22 @@ export async function verifyAndSyncPaystackReference(
           paystack_reference: json.data?.reference ?? ref,
           paystack_payment_status: "paid",
           // Paid Premium/Complete buys featured placement; free listings never do.
-          ...(isFeaturedPackage(row?.package_type) ? { featured: true } : {}),
+          ...(isFeaturedPackage(row.package_type) ? { featured: true } : {}),
         })
-        .eq("id", submissionId);
-    } else if (service) {
-      const { data: row } = await service
-        .from("car_submissions")
-        .select("package_type")
-        .eq("paystack_reference", ref)
-        .maybeSingle();
+        .eq(match.column, match.value);
 
-      await service
-        .from("car_submissions")
-        .update({
-          paystack_reference: ref,
-          paystack_payment_status: "paid",
-          ...(isFeaturedPackage(row?.package_type) ? { featured: true } : {}),
-        })
-        .eq("paystack_reference", ref);
+      return true;
+    };
+
+    const synced =
+      Number.isFinite(submissionId) && submissionId > 0
+        ? await markPaid({ column: "id", value: submissionId })
+        : await markPaid({ column: "paystack_reference", value: ref });
+
+    if (!synced) {
+      return { ok: false, error: "Payment could not be matched to this listing. Please contact support." };
     }
+
     return { ok: true, status: "paid", submissionId: Number.isFinite(submissionId) ? submissionId : undefined };
   }
 

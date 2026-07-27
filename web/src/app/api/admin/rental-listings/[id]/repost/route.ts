@@ -5,6 +5,8 @@ import { isMetaAutoPostConfigured } from "@/lib/meta-social-config";
 import { runRentalMetaAutoPost } from "@/lib/meta-social-rental-auto-post";
 
 export const runtime = "nodejs";
+// Response carries seller PII / account data — never let a proxy or CDN keep a copy.
+export const dynamic = "force-dynamic";
 /** Meta Graph (FB + IG) can take several seconds. */
 export const maxDuration = 60;
 

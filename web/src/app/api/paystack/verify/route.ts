@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { verifyAndSyncPaystackReference } from "@/lib/paystack-transaction";
 
 export const runtime = "nodejs";
+// Response carries seller PII / account data — never let a proxy or CDN keep a copy.
+export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   const secret = process.env.PAYSTACK_SECRET_KEY?.trim();

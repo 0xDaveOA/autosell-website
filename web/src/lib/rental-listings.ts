@@ -1,7 +1,42 @@
-import type { RentalListingWithPartner } from "@/types/rental-listing";
+import type { PublicRentalListing } from "@/types/rental-listing";
 import { createClient } from "@/lib/supabase/server";
 
-const RENTAL_SELECT = "*, rental_partners!inner(id, business_name, location, whatsapp_number, contact_phone, status)";
+/**
+ * PII-free view over rental_listings ⋈ rental_partners — see
+ * scripts/supabase-security-hardening-1-views.sql. It bakes in both the
+ * `status = 'active'` and `partner.status = 'approved'` gates and flattens the
+ * partner's four contact fields, so anon needs no grant on either base table.
+ *
+ * (The previous `rental_partners!inner(...)` embed exposed every partner column
+ * to anyone with the anon key, including contact_email and internal notes.)
+ */
+const RENTAL_PUBLIC_SOURCE = "rental_listings_public";
+
+/** Flat `partner_*` columns from the view → the nested shape components expect. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function toPublicRental(row: any): PublicRentalListing {
+  const {
+    partner_id_ref,
+    partner_business_name,
+    partner_location,
+    partner_whatsapp_number,
+    partner_contact_phone,
+    partner_status,
+    ...listing
+  } = row;
+
+  return {
+    ...listing,
+    rental_partners: {
+      id: partner_id_ref,
+      business_name: partner_business_name,
+      location: partner_location,
+      whatsapp_number: partner_whatsapp_number,
+      contact_phone: partner_contact_phone,
+      status: partner_status,
+    },
+  } as PublicRentalListing;
+}
 
 export function getRentalListingStatuses(): string[] {
   const raw = process.env.NEXT_PUBLIC_RENTAL_LISTING_STATUSES ?? "active";
@@ -34,7 +69,7 @@ export type RentalListingFilters = {
 };
 
 export type RentalListingsPage = {
-  listings: RentalListingWithPartner[];
+  listings: PublicRentalListing[];
   total: number;
   page: number;
   pageSize: number;
@@ -42,7 +77,8 @@ export type RentalListingsPage = {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function applyFilters(q: any, statuses: string[], filters: RentalListingFilters): any {
-  let query = q.in("status", statuses).eq("rental_partners.status", "approved");
+  // The view already restricts to approved partners — no join filter needed.
+  let query = q.in("status", statuses);
 
   const make = filters.make?.trim();
   if (make) query = query.ilike("car_make", `%${make}%`);
@@ -86,7 +122,7 @@ function applyFilters(q: any, statuses: string[], filters: RentalListingFilters)
 export async function fetchActiveRentalListings(
   filters: RentalListingFilters = {},
   options: { limit?: number } = {}
-): Promise<RentalListingWithPartner[]> {
+): Promise<PublicRentalListing[]> {
   let supabase;
   try {
     supabase = await createClient();
@@ -96,7 +132,7 @@ export async function fetchActiveRentalListings(
   const statuses = getRentalListingStatuses();
   if (statuses.length === 0) return [];
 
-  let query = supabase.from("rental_listings").select(RENTAL_SELECT).order("created_at", { ascending: false });
+  let query = supabase.from(RENTAL_PUBLIC_SOURCE).select("*").order("created_at", { ascending: false });
   query = applyFilters(query, statuses, filters);
   if (options.limit != null) query = query.limit(options.limit);
 
@@ -105,7 +141,7 @@ export async function fetchActiveRentalListings(
     console.error("fetchActiveRentalListings", error);
     return [];
   }
-  return (data ?? []) as RentalListingWithPartner[];
+  return (data ?? []).map(toPublicRental);
 }
 
 export async function fetchActiveRentalListingsPage(
@@ -127,7 +163,7 @@ export async function fetchActiveRentalListingsPage(
     return { listings: [], total: 0, page: 1, pageSize };
   }
 
-  let countBuilder = supabase.from("rental_listings").select("*, rental_partners!inner(status)", {
+  let countBuilder = supabase.from(RENTAL_PUBLIC_SOURCE).select("*", {
     count: "exact",
     head: true,
   });
@@ -145,7 +181,7 @@ export async function fetchActiveRentalListingsPage(
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
 
-  let dataBuilder = supabase.from("rental_listings").select(RENTAL_SELECT);
+  let dataBuilder = supabase.from(RENTAL_PUBLIC_SOURCE).select("*");
   dataBuilder = applyFilters(dataBuilder, statuses, filters);
   dataBuilder = dataBuilder.order("created_at", { ascending: false }).range(from, to);
 
@@ -155,7 +191,7 @@ export async function fetchActiveRentalListingsPage(
     return { listings: [], total: 0, page: 1, pageSize };
   }
 
-  return { listings: (data ?? []) as RentalListingWithPartner[], total, page, pageSize };
+  return { listings: (data ?? []).map(toPublicRental), total, page, pageSize };
 }
 
 const SITEMAP_RENTAL_CAP = 2500;
@@ -171,10 +207,9 @@ export async function fetchActiveRentalListingIdsForSitemap(): Promise<number[]>
   if (statuses.length === 0) return [];
 
   const query = supabase
-    .from("rental_listings")
-    .select("id, rental_partners!inner(status)")
+    .from(RENTAL_PUBLIC_SOURCE)
+    .select("id")
     .in("status", statuses)
-    .eq("rental_partners.status", "approved")
     .order("created_at", { ascending: false })
     .limit(SITEMAP_RENTAL_CAP);
 
@@ -186,7 +221,7 @@ export async function fetchActiveRentalListingIdsForSitemap(): Promise<number[]>
   return (data ?? []).map((r: { id: number }) => r.id);
 }
 
-export async function fetchActiveRentalListingById(id: number): Promise<RentalListingWithPartner | null> {
+export async function fetchActiveRentalListingById(id: number): Promise<PublicRentalListing | null> {
   let supabase;
   try {
     supabase = await createClient();
@@ -195,16 +230,15 @@ export async function fetchActiveRentalListingById(id: number): Promise<RentalLi
   }
   const statuses = getRentalListingStatuses();
   const { data, error } = await supabase
-    .from("rental_listings")
-    .select(RENTAL_SELECT)
+    .from(RENTAL_PUBLIC_SOURCE)
+    .select("*")
     .eq("id", id)
     .in("status", statuses)
-    .eq("rental_partners.status", "approved")
     .maybeSingle();
 
   if (error) {
     console.error("fetchActiveRentalListingById", error);
     return null;
   }
-  return (data as RentalListingWithPartner) ?? null;
+  return data ? toPublicRental(data) : null;
 }

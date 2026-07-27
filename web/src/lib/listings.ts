@@ -1,6 +1,13 @@
-import type { CarSubmission } from "@/types/car-submission";
+import type { PublicCarListing } from "@/types/car-submission";
 import { parseListingYear } from "@/types/car-submission";
 import { createClient } from "@/lib/supabase/server";
+
+/**
+ * PII-free view over `car_submissions` — see scripts/supabase-security-hardening-1-views.sql.
+ * Public reads must go through this: anon has no grant on the base table, which
+ * is what stops seller name/phone/email being dumped straight from PostgREST.
+ */
+const PUBLIC_LISTINGS_SOURCE = "car_listings_public";
 
 export function getListingStatuses(): string[] {
   const raw = process.env.NEXT_PUBLIC_LISTING_STATUSES ?? "completed";
@@ -39,7 +46,7 @@ export function getListingYearColumn(): string | undefined {
 }
 
 export type PublishedListingsPage = {
-  listings: CarSubmission[];
+  listings: PublicCarListing[];
   total: number;
   page: number;
   pageSize: number;
@@ -48,7 +55,7 @@ export type PublishedListingsPage = {
 export async function fetchPublishedListings(
   filters: ListingFilters = {},
   options: { limit?: number } = {}
-): Promise<CarSubmission[]> {
+): Promise<PublicCarListing[]> {
   let supabase;
   try {
     supabase = await createClient();
@@ -63,7 +70,7 @@ export async function fetchPublishedListings(
   const sqlYear = Boolean(yearCol && hasYearFilter);
 
   let query = supabase
-    .from("car_submissions")
+    .from(PUBLIC_LISTINGS_SOURCE)
     .select("*")
     .in("status", statuses)
     .order("featured", { ascending: false })
@@ -103,7 +110,7 @@ export async function fetchPublishedListings(
     return [];
   }
 
-  let rows = (data ?? []) as CarSubmission[];
+  let rows = (data ?? []) as PublicCarListing[];
 
   if (!sqlYear && hasYearFilter) {
     if (filters.minYear != null) {
@@ -192,7 +199,7 @@ export async function fetchPublishedListingsPage(
 
   if (!hasYearFilter || sqlYear) {
     let countBuilder = supabase
-      .from("car_submissions")
+      .from(PUBLIC_LISTINGS_SOURCE)
       .select("*", { count: "exact", head: true });
     countBuilder = applyYearSql(applyBaseFilters(countBuilder));
 
@@ -208,7 +215,7 @@ export async function fetchPublishedListingsPage(
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
-    let dataBuilder = supabase.from("car_submissions").select("*");
+    let dataBuilder = supabase.from(PUBLIC_LISTINGS_SOURCE).select("*");
     dataBuilder = applyYearSql(applyBaseFilters(dataBuilder));
     dataBuilder = dataBuilder
       .order("featured", { ascending: false })
@@ -222,14 +229,14 @@ export async function fetchPublishedListingsPage(
     }
 
     return {
-      listings: (data ?? []) as CarSubmission[],
+      listings: (data ?? []) as PublicCarListing[],
       total,
       page,
       pageSize,
     };
   }
 
-  let memoryBuilder = supabase.from("car_submissions").select("*");
+  let memoryBuilder = supabase.from(PUBLIC_LISTINGS_SOURCE).select("*");
   memoryBuilder = applyBaseFilters(memoryBuilder);
   memoryBuilder = memoryBuilder
     .order("featured", { ascending: false })
@@ -241,7 +248,7 @@ export async function fetchPublishedListingsPage(
     return { listings: [], total: 0, page: 1, pageSize };
   }
 
-  let rows = (data ?? []) as CarSubmission[];
+  let rows = (data ?? []) as PublicCarListing[];
 
   if (filters.minYear != null) {
     rows = rows.filter((r) => {
@@ -279,7 +286,7 @@ export async function fetchPublishedListingIdsForSitemap(): Promise<number[]> {
   if (statuses.length === 0) return [];
 
   const { data, error } = await supabase
-    .from("car_submissions")
+    .from(PUBLIC_LISTINGS_SOURCE)
     .select("id")
     .in("status", statuses)
     .order("created_at", { ascending: false })
@@ -295,7 +302,7 @@ export async function fetchPublishedListingIdsForSitemap(): Promise<number[]> {
 
 export async function fetchPublishedListingById(
   id: number
-): Promise<CarSubmission | null> {
+): Promise<PublicCarListing | null> {
   let supabase;
   try {
     supabase = await createClient();
@@ -304,7 +311,7 @@ export async function fetchPublishedListingById(
   }
   const statuses = getListingStatuses();
   const { data, error } = await supabase
-    .from("car_submissions")
+    .from(PUBLIC_LISTINGS_SOURCE)
     .select("*")
     .eq("id", id)
     .in("status", statuses)
@@ -314,5 +321,5 @@ export async function fetchPublishedListingById(
     console.error("fetchPublishedListingById", error);
     return null;
   }
-  return (data as CarSubmission) ?? null;
+  return (data as PublicCarListing) ?? null;
 }

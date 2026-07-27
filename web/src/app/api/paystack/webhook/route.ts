@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { verifyPaystackSignature } from "@/lib/paystack-verify";
 import { isFeaturedPackage } from "@/lib/car-submission-insert";
+import { isPaidAmountSufficient } from "@/lib/paystack-config";
 
 export const runtime = "nodejs";
 
@@ -15,6 +16,9 @@ type PaystackHook = {
   data?: {
     reference?: string;
     status?: string;
+    /** Pesewas (GHS × 100), per Paystack's API. */
+    amount?: number;
+    currency?: string;
     metadata?: { submission_id?: string | number; submissionId?: string | number };
   };
 };
@@ -62,6 +66,28 @@ export async function POST(req: Request) {
     .select("package_type")
     .eq("id", sid)
     .maybeSingle();
+
+  if (!row) {
+    return NextResponse.json({ ok: true, skipped: true });
+  }
+
+  // Never mark a listing paid on an underpayment. Without this a GHS 1 charge
+  // settled a GHS 200 package.
+  const currency = payload.data?.currency;
+  if (currency && currency.toUpperCase() !== "GHS") {
+    console.error("[paystack webhook] unexpected currency", { sid, ref, currency });
+    return NextResponse.json({ ok: true, skipped: true });
+  }
+
+  if (!isPaidAmountSufficient(row.package_type, payload.data?.amount)) {
+    console.error("[paystack webhook] amount does not cover package price", {
+      sid,
+      ref,
+      package_type: row.package_type,
+      amount: payload.data?.amount,
+    });
+    return NextResponse.json({ ok: true, skipped: true, reason: "amount_mismatch" });
+  }
 
   const { error } = await service
     .from("car_submissions")

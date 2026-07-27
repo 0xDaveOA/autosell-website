@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { CarSubmission } from "@/types/car-submission";
+import type { PublicCarListing } from "@/types/car-submission";
 import { normalizePhotos, parseListingYear } from "@/types/car-submission";
 import { listingEnquiryWaLink } from "@/lib/whatsapp";
 import { getSiteUrl } from "@/lib/site-url";
@@ -19,11 +19,11 @@ function badgeLabel(status: string): string {
   return status.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function isLegacyHot(car: CarSubmission): boolean {
+function isLegacyHot(car: PublicCarListing): boolean {
   return Boolean(car.car_description?.includes("Highlighted on legacy homepage"));
 }
 
-export function CarListingCard({ car }: { car: CarSubmission }) {
+export function CarListingCard({ car }: { car: PublicCarListing }) {
   const photos = useMemo(() => normalizePhotos(car.photos), [car.photos]);
   const [idx, setIdx] = useState(0);
   const [imgErr, setImgErr] = useState(false);

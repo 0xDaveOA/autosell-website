@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { RentalListingWithPartner } from "@/types/rental-listing";
+import type { PublicRentalListing } from "@/types/rental-listing";
 import { normalizePhotos, parseListingYear } from "@/types/rental-listing";
 import { rentalEnquiryWaLink } from "@/lib/whatsapp";
 import { getSiteUrl } from "@/lib/site-url";
@@ -20,7 +20,7 @@ function formatPrice(rental: { listing_type: string; daily_rate: number; monthly
   return parts.join(" · ") || `₵${rental.daily_rate.toLocaleString("en-GH")}/day`;
 }
 
-export function RentalListingCard({ rental }: { rental: RentalListingWithPartner }) {
+export function RentalListingCard({ rental }: { rental: PublicRentalListing }) {
   const photos = useMemo(() => normalizePhotos(rental.photos), [rental.photos]);
   const [idx, setIdx] = useState(0);
   const [imgErr, setImgErr] = useState(false);

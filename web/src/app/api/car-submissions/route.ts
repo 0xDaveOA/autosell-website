@@ -8,10 +8,21 @@ import type { CarSubmissionInsertInput } from "@/lib/car-submission-insert";
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { createClient } from "@/lib/supabase/server";
 import { notifyNewListing } from "@/lib/notify-email";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  // Anonymous endpoint that writes a DB row and sends an email per call.
+  // 5 submissions per 10 minutes per IP is generous for a real seller.
+  const { limited, retryAfter } = rateLimit(`car-submission:${clientIp(req)}`, 5, 10 * 60_000);
+  if (limited) {
+    return NextResponse.json(
+      { error: "Too many submissions from this device. Please try again shortly." },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } }
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();

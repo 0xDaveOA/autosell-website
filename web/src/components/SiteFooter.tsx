@@ -95,8 +95,16 @@ export function SiteFooter() {
             </ul>
           </div>
         </div>
-        <div className="flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 md:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 md:flex-row">
           <p className="text-xs text-[#6B7280]">© {y} AutoSell Ltd. All rights reserved.</p>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy" className="text-xs text-[#9CA3AF] transition-colors hover:text-white">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="text-xs text-[#9CA3AF] transition-colors hover:text-white">
+              Terms of Service
+            </Link>
+          </div>
           <p className="text-xs text-[#4B5563]">Built for the Ghana automotive community</p>
         </div>
       </div>

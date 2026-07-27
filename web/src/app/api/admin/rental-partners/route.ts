@@ -9,6 +9,8 @@ import {
 import type { RentalPartnerInsertInput } from "@/lib/rental-partner-insert";
 
 export const runtime = "nodejs";
+// Response carries seller PII / account data — never let a proxy or CDN keep a copy.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {

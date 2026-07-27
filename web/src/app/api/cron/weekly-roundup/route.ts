@@ -1,8 +1,18 @@
 import { NextResponse } from "next/server";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { isWeeklyRoundupEnabled, runWeeklyRoundup } from "@/lib/weekly-roundup";
 
 export const runtime = "nodejs";
+
+/** Constant-time `Authorization: Bearer <secret>` check. */
+function bearerMatches(header: string | null, secret: string): boolean {
+  if (!header) return false;
+  // Hash both sides so the digests are equal-length regardless of input.
+  const a = createHash("sha256").update(header, "utf8").digest();
+  const b = createHash("sha256").update(`Bearer ${secret}`, "utf8").digest();
+  return timingSafeEqual(a, b);
+}
 /** Meta Graph (FB + IG) can take several seconds. */
 export const maxDuration = 60;
 
@@ -23,7 +33,9 @@ export async function GET(request: Request) {
       { status: 503 }
     );
   }
-  if (request.headers.get("authorization") !== `Bearer ${secret}`) {
+  // Constant-time compare: a plain `!==` short-circuits on the first differing
+  // byte, which leaks the secret through response timing on a public endpoint.
+  if (!bearerMatches(request.headers.get("authorization"), secret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

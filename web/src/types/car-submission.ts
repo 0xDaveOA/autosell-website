@@ -37,6 +37,36 @@ export type CarSubmission = {
   updated_at?: string | null;
 };
 
+/**
+ * What the public site is allowed to see — mirrors the `car_listings_public`
+ * view (scripts/supabase-security-hardening-1-views.sql). Seller contact details and
+ * internal bookkeeping never leave the server, so anything rendered on /cars
+ * must type against this, not `CarSubmission`.
+ *
+ * A full `CarSubmission` is still assignable here, so admin code that holds
+ * complete rows can pass them to public components unchanged.
+ */
+export type PublicCarListing = Omit<
+  CarSubmission,
+  | "seller_name"
+  | "seller_phone"
+  | "seller_email"
+  | "preferred_contact"
+  | "additional_info"
+  | "notes"
+  | "photo_metadata"
+  | "updated_at"
+  | "paystack_reference"
+  | "paystack_payment_status"
+  | "meta_social_posted_at"
+  | "meta_fb_post_id"
+  | "meta_ig_media_id"
+  | "meta_social_last_error"
+  | "x_posted_at"
+  | "x_post_id"
+  | "x_last_error"
+>;
+
 export function normalizePhotos(photos: CarSubmission["photos"]): string[] {
   if (!photos) return [];
   if (Array.isArray(photos)) return photos.filter(Boolean) as string[];
