@@ -65,11 +65,13 @@ export default function TermsPage() {
         purpose, and to promote the marketplace generally.
       </p>
       <p>
-        You can withdraw this at any time by contacting us — see our{" "}
+        This promotion is part of the advertising service rather than an optional extra. You may
+        withdraw your listing at any time by contacting us — see our{" "}
         <Link className="seo-inline-link" href="/privacy">
           Privacy Policy
-        </Link>
-        . We will delete our own posts, but we cannot recover copies other people have already shared.
+        </Link>{" "}
+        — and we will delete our own posts, but we cannot recover copies other people have already
+        shared.
       </p>
 
       <h2>4. Packages and payment</h2>

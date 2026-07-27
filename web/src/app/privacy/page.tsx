@@ -122,8 +122,11 @@ export default function PrivacyPolicyPage() {
         will delete our posts, but we cannot recall copies that others have already shared.
       </p>
       <p>
-        If you do not want your listing posted to social media, tell us when you submit it or contact
-        us at the address in section 1, and we will publish it on the website only.
+        Promoting listings across these channels is an integral part of the advertising service — it
+        is how we reach buyers — so it is not a separate option you can switch off while keeping the
+        listing live. If you would rather your vehicle was not promoted this way, please do not submit
+        a listing. You can ask us to withdraw your listing and delete the associated posts at any time
+        (see section 8).
       </p>
 
       <h2>5. Why we are allowed to use your data</h2>

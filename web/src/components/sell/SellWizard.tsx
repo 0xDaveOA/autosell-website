@@ -649,49 +649,41 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
                 submit we’ll send you to Paystack to pay (amounts configured on the server).
               </p>
             )}
-            <div className="rounded-lg border border-[#E2E6EA] bg-[#F9FAFB] p-4">
-              <p className="mb-3 text-xs leading-relaxed text-[#6B7280]">
-                <strong className="text-[#1A1F2E]">Before you submit.</strong> Once our team approves
-                your listing, your <strong>vehicle details, photos, price and location</strong> are
-                published on autosellgh.com and posted automatically to AutoSell Ghana&apos;s Facebook,
-                Instagram and X accounts.{" "}
-                <strong className="text-[#1A1F2E]">
-                  Your name, phone number and email are never published
-                </strong>{" "}
-                — buyers reach you through AutoSell. You can ask us to remove your listing and our
-                social posts at any time.
-              </p>
-              <label className="flex items-start gap-3 text-sm text-[#4B5563]">
-                <input
-                  type="checkbox"
-                  checked={agree}
-                  onChange={(e) => setAgree(e.target.checked)}
-                  className="mt-1 h-4 w-4 shrink-0 rounded border-[#E2E6EA] text-[#E8500A] focus:ring-[#E8500A]"
-                />
-                <span>
-                  I confirm I have the right to sell this vehicle, I agree to the{" "}
-                  <a
-                    href="/terms"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#E8500A] underline underline-offset-2 hover:text-[#c8420a]"
-                  >
-                    Terms of Service
-                  </a>{" "}
-                  and{" "}
-                  <a
-                    href="/privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#E8500A] underline underline-offset-2 hover:text-[#c8420a]"
-                  >
-                    Privacy Policy
-                  </a>
-                  , and I consent to my listing being published and posted to social media as
-                  described above. *
-                </span>
-              </label>
-            </div>
+            {/*
+              Publishing to our social channels is part of the advertising service, not a
+              separate opt-in — so there is no extra consent control here. What the seller
+              is told is carried by the linked Terms (section 3 grants the social media
+              licence) and Privacy Policy (section 4 describes the posting).
+            */}
+            <label className="flex items-start gap-3 text-sm text-[#4B5563]">
+              <input
+                type="checkbox"
+                checked={agree}
+                onChange={(e) => setAgree(e.target.checked)}
+                className="mt-1 h-4 w-4 shrink-0 rounded border-[#E2E6EA] text-[#E8500A] focus:ring-[#E8500A]"
+              />
+              <span>
+                I have the right to sell this vehicle and I agree to the{" "}
+                <a
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#E8500A] underline underline-offset-2 hover:text-[#c8420a]"
+                >
+                  Terms of Service
+                </a>{" "}
+                and{" "}
+                <a
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#E8500A] underline underline-offset-2 hover:text-[#c8420a]"
+                >
+                  Privacy Policy
+                </a>
+                . *
+              </span>
+            </label>
           </div>
         )}
 
