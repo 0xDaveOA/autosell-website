@@ -260,6 +260,11 @@ body {
   .mobile-menu.open {
     transform: translateX(0);
   }
+  .mobile-menu-close {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+  }
 }
 
 .listing-card {
