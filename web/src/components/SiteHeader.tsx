@@ -137,7 +137,7 @@ export function SiteHeader() {
               </div>
             ) : (
               <Link href="/login" className="rounded-lg border border-white/20 px-4 py-2 text-sm font-medium text-[#D1D5DB] transition-all hover:border-white/40 hover:text-white">
-                Sign in
+                Sign up
               </Link>
             )}
             <Link href="/sell" className="btn-primary rounded-lg px-5 py-2 text-sm">
@@ -216,7 +216,7 @@ export function SiteHeader() {
               onClick={() => setMenuOpen(false)}
               className="flex items-center justify-center rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white"
             >
-              Sign in
+              Sign up
             </Link>
           )}
         </div>

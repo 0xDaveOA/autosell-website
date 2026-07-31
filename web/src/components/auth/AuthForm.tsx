@@ -89,7 +89,8 @@ export function AuthForm() {
   const [emailSent, setEmailSent] = useState(false);
 
   // Password state
-  const [passwordMode, setPasswordMode] = useState<PasswordMode>("signin");
+  // Defaults to sign-up: the header CTA that leads here says "Sign up".
+  const [passwordMode, setPasswordMode] = useState<PasswordMode>("signup");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -230,8 +231,10 @@ export function AuthForm() {
 
   return (
     <div className="w-full max-w-md rounded-2xl border border-[#E2E6EA] bg-white p-8 shadow-lg">
-      <h1 className="font-display mb-1 text-2xl font-bold text-[#1A1F2E]">Sign in to AutoSell</h1>
-      <p className="mb-6 text-sm text-[#6B7280]">Same account for buying, selling, and renting.</p>
+      <h1 className="font-display mb-1 text-2xl font-bold text-[#1A1F2E]">Create your AutoSell account</h1>
+      <p className="mb-6 text-sm text-[#6B7280]">
+        New here or coming back — same account for buying, selling, and renting.
+      </p>
 
       {/* Tabs */}
       <div className="mb-6 flex gap-1 rounded-xl bg-[#F4F6F8] p-1">
@@ -254,7 +257,9 @@ export function AuthForm() {
       {/* Google */}
       {tab === "google" && (
         <div className="space-y-4">
-          <p className="text-sm text-[#6B7280]">Sign in with your Google account — fast and secure.</p>
+          <p className="text-sm text-[#6B7280]">
+            Continue with Google — works whether you&apos;re new or returning.
+          </p>
           <button
             type="button"
             disabled={loading}
