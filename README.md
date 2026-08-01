@@ -1,166 +1,117 @@
-# AutoSell Ltd - Car Advertising Website
+# AutoSell Ghana
 
-The live marketplace runs in the **`web/`** Next.js app (Supabase-backed). Legacy static pages in this repo remain for backward compatibility — use **https://autosellgh.com** for production listings and **`/sell`** for submissions.
+Ghana's car marketplace — buy, sell, and rent vehicles, plus affiliate flight and hotel search.
 
-## 🚗 Features
+**Production: [autosellgh.com](https://autosellgh.com)**
 
-- **Modern Design**: Clean, professional interface with mobile-first responsive design
-- **Car Listings**: Browse featured cars with image slideshows
-- **Sell Your Car**: Professional form for car advertising submissions
-- **Admin Dashboard**: Manage submissions, update status, and view statistics
-- **Photo Uploads**: Multiple photo uploads with Supabase storage
-- **WhatsApp Integration**: Direct contact with sellers
-- **Mobile Optimized**: Fully responsive design for all devices
+The entire live site is the Next.js app in **`web/`**, backed by Supabase. It is the only deployable in this repo.
 
-## 🛠️ Technology Stack
+> The legacy static prototype (`index.html`, `admin.html`, `styles.css`, `script.js`) was removed during
+> the security-hardening pass — `admin.html` contained a hardcoded `admin`/`admin123` login enforced
+> only in the browser. It remains in git history if you need to refer back to it.
 
-- **Frontend**: HTML5, CSS3, JavaScript (ES6+)
-- **Backend**: Supabase (PostgreSQL + Storage)
-- **Styling**: Custom CSS with CSS Variables
-- **Icons**: Font Awesome 6.4.0
-- **Fonts**: Inter (Google Fonts)
+## What's on the site
 
-## 📁 File Structure
+**Buy** — Browse cars at `/cars`, with pagination, filters, and a photo gallery on each detail page. Paid listings surface first on the homepage.
+
+**Sell** — A 4-step wizard at `/sell`. Sellers upload photos, choose a package, and optionally pay by card or mobile money through Paystack. Admin reviews every submission before it goes live.
+
+**Rent** — Rental businesses sign up at `/rent-with-us`, get vetted, then manage a fleet of daily-rate and lease vehicles shown at `/rentals`.
+
+**Flights & Hotels** — Search forms that deep-link out to Skyscanner and Booking.com. No inventory of our own.
+
+**Accounts** — Sign up with Google or email and password. `/dashboard` gives sellers My Listings, rental partners My Fleet, and everyone a Saved tab for hearted listings.
+
+**Automatic promotion** — When a listing is published it posts itself to the AutoSell Facebook Page, Instagram, and X. A Monday-morning cron posts a weekly roundup of the newest cars and emails an admin summary with WhatsApp broadcast text ready to copy.
+
+**Admin** — `/admin` for car submissions, `/admin/rentals` for partners and their vehicles. Password-protected, with post-status badges and a Meta setup checker.
+
+## Pricing
+
+| Package | Price | Includes |
+|---|---|---|
+| Free | GHS 0 | Standard listing |
+| Premium | GHS 50 | Featured homepage placement |
+| Complete | GHS 200 | Everything, full service |
+
+Payment is feature-flagged — set `NEXT_PUBLIC_PAYSTACK_ENABLED=true` to turn it on.
+
+## Tech stack
+
+- **Framework**: Next.js 16 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS 4
+- **Database & Auth**: Supabase (PostgreSQL, Storage, Auth)
+- **Payments**: Paystack (GHS)
+- **Email**: Resend
+- **Social**: Meta Graph API (Facebook + Instagram), X API
+- **Hosting**: Vercel
+
+## Repo layout
 
 ```
 autosell-website/
-├── web/                # Production Next.js app (browse, sell, admin) — the only deployable
-├── docs/               # Setup guides (Paystack, Meta auto-post, deploys)
+├── web/                # The Next.js app — the only deployable
+│   ├── src/app/        # Routes (App Router)
+│   ├── src/components/ # UI, grouped by vertical
+│   ├── src/lib/        # Supabase clients, payments, social posting, emails
+│   ├── scripts/        # SQL migrations + seed scripts
+│   └── .env.example    # Authoritative, commented env var list
+├── docs/               # Setup guides (Paystack, Meta, X, deploys, marketing)
+├── CLAUDE.md           # Architecture reference for AI coding agents
 └── README.md           # This file
 ```
 
-> The legacy static prototype (`index.html`, `admin.html`, `styles.css`, `script.js`) was removed
-> during the security-hardening pass — `admin.html` contained a hardcoded `admin`/`admin123` login
-> that was enforced only in the browser. It remains in git history if you need to refer back to it.
+## Quick start
 
-## 🚀 Quick Start
-
-### 1. Local Development
 ```bash
 cd web
 npm install
+cp .env.example .env.local   # then fill in the Supabase keys
 npm run dev
 ```
 
-### 2. Access Your Website
-- **Home**: `http://localhost:3000` — production: [autosellgh.com](https://autosellgh.com)
-- **Sell flow**: `http://localhost:3000/sell`
-- **Admin dashboard**: `http://localhost:3000/admin` (password from `ADMIN_PASSWORD`)
+Open http://localhost:3000. The sell flow is at `/sell` and the admin dashboard at `/admin` (password from `ADMIN_PASSWORD`).
 
-## 🔧 Supabase Setup
+### Minimum env vars
 
-### Database Table
-The `car_submissions` table includes:
-- Car details (make, model, year, price, mileage, condition)
-- Seller information (name, phone, email, location)
-- Photos (array of URLs)
-- Status tracking (new, contacted, completed)
-- Timestamps and metadata
-
-### Storage Bucket
-- **Bucket Name**: `car-photos`
-- **Public Access**: Enabled for photo viewing
-- **File Structure**: `car_photos/timestamp_index_filename`
-
-### Security Policies
-- **Public Inserts**: Anyone can submit car listings
-- **Public Reads**: Admin dashboard can view submissions
-- **Public Updates**: Status changes allowed
-- **Photo Uploads**: Public upload and download access
-
-## 🎨 Customization
-
-### Colors
-```css
-:root {
-    --primary-accent: #FF6600;      /* Orange */
-    --secondary-accent: #003049;    /* Dark Blue */
-    --highlight: #00B894;           /* Green */
-    --neutral-background: #F9F9F9; /* Light Gray */
-    --text-color: #1A1A1A;         /* Dark Text */
-}
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+ADMIN_PASSWORD=
+ADMIN_JWT_SECRET=
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-### Adding New Cars
-Edit `script.js` and add to the `sampleCars` array:
-```javascript
-{
-    id: 7,
-    title: "Your Car Model",
-    price: "₵150,000",
-    year: "2020",
-    mileage: "50,000 km",
-    location: "Your City",
-    images: ["path/to/image1.jpg", "path/to/image2.jpg"],
-    status: "Available"
-}
-```
+Everything else — Paystack, Resend, Meta, X, the weekly cron — is optional and no-ops cleanly when unset. See `web/.env.example` for the full annotated list.
 
-## 📱 Mobile Features
+## Database
 
-- **Touch Gestures**: Swipe through car photos
-- **Responsive Design**: Optimized for all screen sizes
-- **Mobile Navigation**: Hamburger menu for small screens
-- **Touch-Friendly**: Large buttons and touch targets
+Migrations are plain SQL in `web/scripts/`, run by hand in the Supabase SQL editor. Each file's header states when it must run relative to a deploy — **read them before running**, particularly the two-part security hardening pair, which will empty the public listing pages if run out of order.
 
-## 🔒 Security Features
+Public pages read from the `car_listings_public` and `rental_listings_public` views, which deliberately exclude seller names, phone numbers, emails, and payment state. Adding a column that the public site needs to show means adding it to the view too.
 
-- **Input Validation**: Form validation on both client and server
-- **File Type Restrictions**: Only image files allowed
-- **SQL Injection Protection**: Supabase handles security
-- **Rate Limiting**: Built-in Supabase protections
+Photos live in the `car-photos` Storage bucket, images only, 50 MB cap.
 
-## 🚀 Deployment
+## Deployment
 
-### Option 1: Static Hosting
-- Upload files to any static hosting service
-- Update Supabase URL and keys in HTML files
-- Ensure CORS is properly configured
+Deployed on Vercel from `main`. Set every env var in the Vercel dashboard, and point `NEXT_PUBLIC_SITE_URL` at the production domain — SEO canonicals, OAuth redirects, and Paystack callbacks all depend on it. Step-by-step notes in [`docs/how-to-push.md`](docs/how-to-push.md).
 
-### Option 2: GitHub Pages
-```bash
-# Create repository
-git init
-git add .
-git commit -m "Initial commit"
-git remote add origin https://github.com/username/autosell-website.git
-git push -u origin main
+## Docs
 
-# Enable GitHub Pages in repository settings
-```
+- [`docs/paystack-setup.md`](docs/paystack-setup.md) — payment configuration
+- [`docs/meta-auto-post-setup.md`](docs/meta-auto-post-setup.md) / [`docs/meta-auto-post-verification.md`](docs/meta-auto-post-verification.md) — Facebook & Instagram posting
+- [`docs/x-auto-post-setup.md`](docs/x-auto-post-setup.md) — X posting
+- [`docs/how-to-push.md`](docs/how-to-push.md) — deploys
+- [`docs/marketing-playbook.md`](docs/marketing-playbook.md) — go-to-market notes
+- [`CLAUDE.md`](CLAUDE.md) — full architecture reference
 
-### Option 3: Netlify/Vercel
-- Connect your GitHub repository
-- Automatic deployments on push
-- Custom domain support
-
-## 📞 Support
+## Contact
 
 - **WhatsApp**: +233 50 567 7556
 - **Facebook**: AutoSell Ltd
 - **Instagram**: @autosell_ltd
 
-## 🔄 Updates
+## License
 
-### Version 2.0 (Current)
-- Complete Supabase integration
-- Modern UI/UX design
-- Mobile-first responsive design
-- Admin dashboard functionality
-- Photo upload system
-
-### Future Enhancements
-- User authentication system
-- Advanced search and filtering
-- Payment integration
-- SMS notifications
-- Analytics dashboard
-
-## 📄 License
-
-© 2024 AutoSell Ltd. All rights reserved.
-
----
-
-**Built with ❤️ for the Ghana automotive community**
-
+© 2026 AutoSell Ltd. All rights reserved.
