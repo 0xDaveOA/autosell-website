@@ -4,6 +4,7 @@ import { HomeVerticals } from "@/components/home/HomeVerticals";
 import { HomeFeatured } from "@/components/home/HomeFeatured";
 import { HomeRentalsShowcase } from "@/components/home/HomeRentalsShowcase";
 import { HomeTravelBanner } from "@/components/home/HomeTravelBanner";
+import { FeaturedPromo } from "@/components/home/FeaturedPromo";
 import {
   HomeWhyUs,
   HomeSellBanner,
@@ -13,11 +14,18 @@ import {
   HomeContact,
 } from "@/components/home/HomeMarketing";
 
-export const dynamic = "force-dynamic";
+// ISR — the homepage reads no searchParams, so it can be cached and
+// regenerated every 5 minutes instead of rebuilt per request.
+export const revalidate = 300;
 
 export default function HomePage() {
   return (
     <>
+      {/* Promo popup for paid listings — self-hides when nothing is featured. */}
+      <Suspense fallback={null}>
+        <FeaturedPromo />
+      </Suspense>
+
       <HomeHero />
 
       <HomeVerticals />

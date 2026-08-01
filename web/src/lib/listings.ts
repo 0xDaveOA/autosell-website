@@ -135,6 +135,37 @@ export async function fetchPublishedListings(
 }
 
 /**
+ * Only the promoted (paid) listings, newest first — used by the homepage promo popup.
+ * `featured` is NOT NULL DEFAULT false and indexed alongside created_at, so this
+ * hits idx_car_submissions_featured_created. Returns [] on any failure so a promo
+ * problem can never take the homepage down.
+ */
+export async function fetchFeaturedListings(limit = 5): Promise<PublicCarListing[]> {
+  let supabase;
+  try {
+    supabase = await createClient();
+  } catch {
+    return [];
+  }
+  const statuses = getListingStatuses();
+  if (statuses.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from(PUBLIC_LISTINGS_SOURCE)
+    .select("*")
+    .eq("featured", true)
+    .in("status", statuses)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error("fetchFeaturedListings", error);
+    return [];
+  }
+  return (data ?? []) as PublicCarListing[];
+}
+
+/**
  * Paginated listings for /cars. Uses Supabase count + range when year filters run in SQL or when there is no year filter.
  * Falls back to in-memory year filtering only when year filters are set and CAR_SUBMISSIONS_YEAR_COLUMN is unset.
  */
