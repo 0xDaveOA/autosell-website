@@ -60,7 +60,6 @@ export function RentalListingCard({ rental }: { rental: PublicRentalListing }) {
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             sizes="(max-width:640px) 100vw, (max-width:1280px) 50vw, 360px"
-            unoptimized={src.startsWith("http")}
             onError={() => setImgErr(true)}
           />
         ) : (

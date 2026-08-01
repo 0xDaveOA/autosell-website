@@ -7,8 +7,11 @@ import { normalizePhotos, parseListingYear } from "@/types/rental-listing";
 import { CarGallery } from "@/components/CarGallery";
 import { rentalEnquiryWaLink } from "@/lib/whatsapp";
 import { getSiteUrl } from "@/lib/site-url";
+import { PixelViewContent } from "@/components/PixelViewContent";
+import { VehicleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 
-export const dynamic = "force-dynamic";
+// ISR — see the note in app/cars/[id]/page.tsx.
+export const revalidate = 300;
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -85,6 +88,28 @@ export default async function RentalDetailPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
+      <PixelViewContent id={`r${rental.id}`} value={rental.daily_rate} name={title} />
+      <VehicleJsonLd
+        path="rentals"
+        perDay
+        id={rental.id}
+        make={rental.car_make}
+        model={rental.car_model}
+        year={parseListingYear(rental.year)}
+        price={rental.daily_rate}
+        location={rental.location}
+        description={rental.description}
+        photos={photos}
+        transmission={rental.transmission}
+        fuelType={rental.fuel_type}
+      />
+      <BreadcrumbJsonLd
+        trail={[
+          { name: "Home", href: "/" },
+          { name: "Rentals", href: "/rentals" },
+          { name: title, href: `/rentals/${rental.id}` },
+        ]}
+      />
       <nav className="mb-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#6B7280]">
         <Link href="/" className="transition-colors hover:text-[#E8500A]">
           Home

@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { BRAND_LOGO_SRC } from "@/lib/brand";
+import { OrganizationJsonLd } from "@/components/JsonLd";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -64,6 +65,7 @@ export default function RootLayout({
         <style>{`:root { --font-clash: 'Clash Display', sans-serif; }`}</style>
       </head>
       <body className="flex min-h-full flex-col antialiased">
+        <OrganizationJsonLd />
         <Analytics />
         <SiteHeader />
         <main className="flex-1">{children}</main>

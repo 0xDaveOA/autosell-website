@@ -7,8 +7,14 @@ import { normalizePhotos, parseListingYear } from "@/types/car-submission";
 import { CarGallery } from "@/components/CarGallery";
 import { listingEnquiryWaLink } from "@/lib/whatsapp";
 import { getSiteUrl } from "@/lib/site-url";
+import { PixelViewContent } from "@/components/PixelViewContent";
+import { VehicleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 
-export const dynamic = "force-dynamic";
+// ISR: listing pages are cached and regenerated at most every 5 minutes.
+// Previously force-dynamic, which meant every crawl and every visitor hit
+// Supabase and paid full TTFB — bad for LCP, and LCP is a ranking factor.
+// Trade-off: a newly published or newly hidden listing can lag by up to 5 min.
+export const revalidate = 300;
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -79,6 +85,28 @@ export default async function CarDetailPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
+      <PixelViewContent id={car.id} value={car.price} name={title} />
+      <VehicleJsonLd
+        path="cars"
+        id={car.id}
+        make={car.car_make}
+        model={car.car_model}
+        year={parseListingYear(car.year)}
+        price={car.price}
+        mileageKm={car.mileage}
+        location={car.location}
+        description={car.car_description}
+        photos={photos}
+        transmission={car.transmission}
+        fuelType={car.fuel_type}
+      />
+      <BreadcrumbJsonLd
+        trail={[
+          { name: "Home", href: "/" },
+          { name: "Cars", href: "/cars" },
+          { name: title, href: `/cars/${car.id}` },
+        ]}
+      />
       <nav className="mb-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#6B7280]">
         <Link href="/" className="transition-colors hover:text-[#E8500A]">
           Home

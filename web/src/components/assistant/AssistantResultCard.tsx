@@ -28,7 +28,6 @@ export function AssistantResultCard({
             fill
             className="object-cover"
             sizes="72px"
-            unoptimized={result.photo.startsWith("http")}
             onError={() => setImgErr(true)}
           />
         ) : (

@@ -26,7 +26,6 @@ export function CarGallery({ images, title }: { images: string[]; title: string 
           className="object-contain md:object-cover"
           sizes="(max-width:768px) 100vw, 896px"
           priority
-          unoptimized={main.startsWith("http")}
         />
         {images.length > 1 && (
           <>
@@ -62,11 +61,10 @@ export function CarGallery({ images, title }: { images: string[]; title: string 
             >
               <Image
                 src={url}
-                alt=""
+                alt={`${title} — view photo ${idx + 1}`}
                 fill
                 className="object-cover"
                 sizes="96px"
-                unoptimized={url.startsWith("http")}
               />
             </button>
           ))}
