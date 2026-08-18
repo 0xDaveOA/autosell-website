@@ -130,6 +130,9 @@ export function FeaturedPromoPopup({ cars }: { cars: PublicCarListing[] }) {
               fill
               className="object-cover"
               sizes="(max-width:640px) 100vw, 448px"
+              // Normalised to WebP at upload (lib/image-resize.ts); the optimizer
+              // has nothing left to do, so serve straight from Supabase (zero cost).
+              unoptimized
               loading={safeIndex === 0 ? "eager" : "lazy"}
             />
           ) : (

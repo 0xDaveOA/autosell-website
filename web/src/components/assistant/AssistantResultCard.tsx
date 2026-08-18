@@ -28,6 +28,9 @@ export function AssistantResultCard({
             fill
             className="object-cover"
             sizes="72px"
+            // Normalised to WebP at upload (lib/image-resize.ts); the optimizer
+            // has nothing left to do, so serve straight from Supabase (zero cost).
+            unoptimized
             onError={() => setImgErr(true)}
           />
         ) : (

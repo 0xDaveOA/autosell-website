@@ -25,6 +25,9 @@ export function CarGallery({ images, title }: { images: string[]; title: string 
           fill
           className="object-contain md:object-cover"
           sizes="(max-width:768px) 100vw, 896px"
+          // Normalised to WebP at upload (lib/image-resize.ts); the optimizer
+          // has nothing left to do, so serve straight from Supabase (zero cost).
+          unoptimized
           priority
         />
         {images.length > 1 && (
@@ -65,6 +68,9 @@ export function CarGallery({ images, title }: { images: string[]; title: string 
                 fill
                 className="object-cover"
                 sizes="96px"
+                // Normalised to WebP at upload (lib/image-resize.ts); the optimizer
+                // has nothing left to do, so serve straight from Supabase (zero cost).
+                unoptimized
               />
             </button>
           ))}

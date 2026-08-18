@@ -3,11 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
-import {
-  buildCarSubmissionRow,
-  formatSupabaseInsertError,
-  SELL_FORM_MAX_PHOTOS,
-} from "@/lib/car-submission-insert";
+import { normalisePhoto } from "@/lib/image-resize";
+import { WhatsAppGroupCta } from "@/components/WhatsAppGroupCta";
+import { buildCarSubmissionRow, SELL_FORM_MAX_PHOTOS } from "@/lib/car-submission-insert";
 import type { CarSubmissionInsertInput } from "@/lib/car-submission-insert";
 import { ChevronLeft, ChevronRight, Upload, Check, X } from "lucide-react";
 import { waLink } from "@/lib/whatsapp";
@@ -124,11 +122,15 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
 
     const toUpload = files.slice(0, SELL_FORM_MAX_PHOTOS);
     for (let i = 0; i < toUpload.length; i++) {
-      const file = toUpload[i];
-      if (!file.type.startsWith("image/")) {
-        errors.push(`${file.name}: not an image file`);
+      const original = toUpload[i];
+      if (!original.type.startsWith("image/")) {
+        errors.push(`${original.name}: not an image file`);
         continue;
       }
+      // Resize to the card ratio and re-encode before upload — keeps phone
+      // photos from arriving as 8 MB originals. Falls back to the original file
+      // if the browser can't decode it.
+      const file = await normalisePhoto(original);
       const timestamp = Date.now();
       const randomId = Math.random().toString(36).slice(2, 15);
       const carFolder = `${carMake}_${carModel}_${timestamp}`.replace(/\s+/g, "_").replace(/[^\w-]/g, "_");
@@ -140,7 +142,7 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
         upsert: false,
       });
       if (upErr) {
-        errors.push(`${file.name}: ${upErr.message}`);
+        errors.push(`${original.name}: ${upErr.message}`);
         continue;
       }
 
@@ -150,8 +152,9 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
         metadata.push({
           url: urlData.publicUrl,
           filename: fileName,
-          originalName: file.name,
+          originalName: original.name,
           size: file.size,
+          originalSize: original.size,
           type: file.type,
           uploadedAt: new Date().toISOString(),
         });
@@ -246,19 +249,12 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
         submissionId = json.submissionId;
       } else {
         const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-        if (res.status === 503 && data.error === "NO_SERVICE_ROLE") {
-          if (!supabase) throw new Error("Supabase is not configured for direct submit.");
-          const { data: anonRow, error: insErr } = await supabase
-            .from("car_submissions")
-            .insert([built.row])
-            .select("id")
-            .maybeSingle();
-          if (insErr) throw new Error(formatSupabaseInsertError(insErr));
-          insertOk = true;
-          submissionId = anonRow?.id as number | undefined;
-        } else {
-          throw new Error(data.error || data.message || `Submit failed (${res.status})`);
+        // The old browser-side insert fallback was removed: it bypassed the API
+        // entirely, which would let a signed-out visitor create a listing.
+        if (res.status === 401) {
+          throw new Error("Your session expired. Please sign in again to submit your listing.");
         }
+        throw new Error(data.error || data.message || `Submit failed (${res.status})`);
       }
 
       if (!insertOk) return;
@@ -361,6 +357,8 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
           <p className="mt-3 text-xs text-[#6B7280]">
             Prefilled message includes your name and submission reference — just tap send.
           </p>
+
+          <WhatsAppGroupCta body="See new listings first, ask questions, and reach buyers across Ghana." />
 
           <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm">
             <Link

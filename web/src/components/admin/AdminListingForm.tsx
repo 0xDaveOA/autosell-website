@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X, Upload, Plus, Trash2, GripVertical } from "lucide-react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { normalisePhoto } from "@/lib/image-resize";
 import type { CarSubmission } from "@/types/car-submission";
 import { normalizePhotos } from "@/types/car-submission";
 import {
@@ -96,9 +97,12 @@ export function AdminListingForm({
     setError(null);
     try {
       const uploaded: string[] = [];
-      const folder = `admin-uploads/${Date.now()}`;
-      for (const file of Array.from(list)) {
-        if (!file.type.startsWith("image/")) continue;
+      // Must live under submissions/ — the storage INSERT policy and
+      // lib/validate-photo-url.ts both only accept submissions/ or rentals/.
+      const folder = `submissions/admin/${Date.now()}`;
+      for (const original of Array.from(list)) {
+        if (!original.type.startsWith("image/")) continue;
+        const file = await normalisePhoto(original);
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "_");
         const path = `${folder}/${Date.now()}-${safeName}`;
         const { error: upErr } = await supabase.storage

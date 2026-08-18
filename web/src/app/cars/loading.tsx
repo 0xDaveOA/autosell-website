@@ -15,7 +15,7 @@ export default function CarsLoading() {
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="listing-card flex animate-pulse flex-col bg-white sm:flex-row">
-              <div className="aspect-[16/10] w-full bg-neutral-200 sm:min-h-[168px] sm:w-[260px] md:w-[280px]" />
+              <div className="aspect-[16/11] w-full bg-neutral-200 sm:min-h-[168px] sm:w-[260px] md:w-[280px]" />
               <div className="flex flex-1 flex-col gap-4 p-4 md:p-5">
                 <div className="h-5 w-2/3 rounded bg-neutral-200" />
                 <div className="h-8 w-1/3 rounded bg-neutral-200" />

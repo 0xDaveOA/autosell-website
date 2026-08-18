@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { normalisePhoto } from "@/lib/image-resize";
+import { WhatsAppGroupCta } from "@/components/WhatsAppGroupCta";
 import {
   RENTAL_SIGNUP_MAX_PHOTOS_PER_VEHICLE,
   RENTAL_SIGNUP_MAX_VEHICLES,
@@ -163,11 +165,13 @@ export function RentalPartnerSignupWizard() {
     const errors: string[] = [];
 
     const toUpload = vehicle.files.slice(0, RENTAL_SIGNUP_MAX_PHOTOS_PER_VEHICLE);
-    for (const file of toUpload) {
-      if (!file.type.startsWith("image/")) {
-        errors.push(`${file.name}: not an image file`);
+    for (const original of toUpload) {
+      if (!original.type.startsWith("image/")) {
+        errors.push(`${original.name}: not an image file`);
         continue;
       }
+      // Resize to the card ratio before upload — see lib/image-resize.ts.
+      const file = await normalisePhoto(original);
       const timestamp = Date.now();
       const randomId = Math.random().toString(36).slice(2, 15);
       const safeBase = (file.name.replace(/[^\w.\-]+/g, "_").slice(0, 120) || "photo").replace(/^\./, "photo");
@@ -178,7 +182,7 @@ export function RentalPartnerSignupWizard() {
         upsert: false,
       });
       if (upErr) {
-        errors.push(`${file.name}: ${upErr.message}`);
+        errors.push(`${original.name}: ${upErr.message}`);
         continue;
       }
 
@@ -188,8 +192,9 @@ export function RentalPartnerSignupWizard() {
         metadata.push({
           url: urlData.publicUrl,
           filename: fileName,
-          originalName: file.name,
+          originalName: original.name,
           size: file.size,
+          originalSize: original.size,
           type: file.type,
           uploadedAt: new Date().toISOString(),
         });
@@ -325,6 +330,8 @@ export function RentalPartnerSignupWizard() {
             </svg>
             WhatsApp AutoSell now
           </a>
+
+          <WhatsAppGroupCta body="Stay in touch with the AutoSell team and reach customers across Ghana." />
 
           <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm">
             <Link
