@@ -58,3 +58,14 @@ export function rentalEnquiryWaLink(opts: {
   }
   return waLink(msg);
 }
+
+/**
+ * Invite link for the AutoSell WhatsApp group (a `chat.whatsapp.com` URL).
+ * Returns null when unset so every call site can hide its CTA rather than
+ * rendering a dead link.
+ */
+export function waGroupLink(): string | null {
+  const raw = process.env.NEXT_PUBLIC_WHATSAPP_GROUP_URL?.trim();
+  if (!raw) return null;
+  return raw.startsWith("https://chat.whatsapp.com/") ? raw : null;
+}

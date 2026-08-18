@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { verifyAndSyncPaystackReference } from "@/lib/paystack-transaction";
 import { waLink } from "@/lib/whatsapp";
+import { WhatsAppGroupCta } from "@/components/WhatsAppGroupCta";
 
 type SP = Promise<{ trxref?: string; reference?: string }>;
 
@@ -73,6 +74,14 @@ export default async function PayCallbackPage({ searchParams }: { searchParams: 
           Back to home
         </Link>
       </div>
+
+      {/* Paid sellers land here instead of the sell success screen, so the group
+          invite has to appear here too or they would never see it. */}
+      {paymentState === "paid" ? (
+        <div className="mx-auto max-w-md">
+          <WhatsAppGroupCta body="See new listings first, ask questions, and reach buyers across Ghana." />
+        </div>
+      ) : null}
     </div>
   );
 }
