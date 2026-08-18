@@ -70,15 +70,26 @@ export async function POST(req: Request) {
     );
   }
 
-  // Attach user_id if a Supabase session exists in cookies
+  // Listing requires an account. The /sell page gates this too, but this is the
+  // backstop — the endpoint is public and must not accept anonymous listings.
   let userId: string | null = null;
   try {
     const userClient = await createClient();
     const { data: { user } } = await userClient.auth.getUser();
     userId = user?.id ?? null;
-  } catch { /* no session — anonymous submission is fine */ }
+  } catch { /* treated as signed out below */ }
 
-  const row = userId ? { ...built.row, user_id: userId } : built.row;
+  if (!userId) {
+    return NextResponse.json(
+      {
+        error: "AUTH_REQUIRED",
+        message: "Please sign in to list a car.",
+      },
+      { status: 401 }
+    );
+  }
+
+  const row = { ...built.row, user_id: userId };
   const { data, error } = await service.from("car_submissions").insert([row]).select("id").maybeSingle();
   if (error) {
     return NextResponse.json({ error: formatSupabaseInsertError(error) }, { status: 422 });
