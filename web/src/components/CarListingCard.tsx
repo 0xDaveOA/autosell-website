@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Gauge, MapPin, Calendar } from "lucide-react";
+import { ChevronLeft, ChevronRight, Camera, MapPin } from "lucide-react";
 import type { PublicCarListing } from "@/types/car-submission";
 import { normalizePhotos, parseListingYear } from "@/types/car-submission";
 import { listingEnquiryWaLink } from "@/lib/whatsapp";
@@ -14,6 +14,18 @@ function formatCedis(n: number): string {
   return `₵${n.toLocaleString("en-GH")}`;
 }
 
+/**
+ * Condition is free text in the DB and the two write paths disagree on casing
+ * ("Needs Work" from the sell wizard, "Needs work" from admin), so match on a
+ * lowercased value.
+ */
+function conditionTone(condition: string): string {
+  const c = condition.toLowerCase();
+  if (c.includes("excellent") || c.includes("very good")) return "bg-[#E8F6F1] text-[#00694a]";
+  if (c.includes("fair") || c.includes("needs")) return "bg-[#FEF3C7] text-[#92400E]";
+  return "bg-[#F3F4F6] text-[#4B5563]";
+}
+
 export function CarListingCard({ car }: { car: PublicCarListing }) {
   const photos = useMemo(() => normalizePhotos(car.photos), [car.photos]);
   const [idx, setIdx] = useState(0);
@@ -22,7 +34,10 @@ export function CarListingCard({ car }: { car: PublicCarListing }) {
   const safeIdx = photos.length ? idx % photos.length : 0;
   const src = photos[safeIdx];
   const title = `${car.car_make} ${car.car_model}`.trim();
-  const yearLabel = parseListingYear(car.year) ?? String(car.year ?? "—");
+  const year = parseListingYear(car.year) ?? (car.year ? String(car.year) : null);
+  const condition = car.car_condition?.trim();
+
+  const subtitle = [year, car.transmission?.trim()].filter(Boolean).join(" · ");
 
   const waHref = listingEnquiryWaLink({
     id: car.id,
@@ -41,18 +56,9 @@ export function CarListingCard({ car }: { car: PublicCarListing }) {
     [photos.length]
   );
 
-  const goTo = useCallback(
-    (i: number) => {
-      if (photos.length <= 1) return;
-      setImgErr(false);
-      setIdx(i);
-    },
-    [photos.length]
-  );
-
   return (
-    <article className="browse-car-card group flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(16,24,40,0.10)]">
-      <div className="browse-car-media relative aspect-[16/11] w-full overflow-hidden bg-[#F3F4F6]">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(16,24,40,0.10)]">
+      <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#F3F4F6]">
         {src && !imgErr ? (
           <Image
             src={src}
@@ -79,9 +85,17 @@ export function CarListingCard({ car }: { car: PublicCarListing }) {
           </div>
         )}
 
+        {photos.length > 1 ? (
+          <span className="absolute left-3 top-3 z-[5] inline-flex items-center gap-1 rounded-lg bg-black/55 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+            <Camera className="h-3.5 w-3.5" aria-hidden />
+            <span className="sr-only">Photos: </span>
+            {photos.length}
+          </span>
+        ) : null}
+
         {car.featured ? (
           <span
-            className="absolute left-3 top-3 z-[6] inline-flex items-center gap-1 rounded-md bg-[var(--orange)] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white"
+            className="absolute right-3 top-3 z-[6] inline-flex items-center rounded-md bg-[var(--orange)] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white"
             title="Featured listing — promoted placement"
           >
             Featured
@@ -116,59 +130,46 @@ export function CarListingCard({ car }: { car: PublicCarListing }) {
             >
               <ChevronRight className="h-5 w-5 text-[var(--orange)]" aria-hidden />
             </button>
-
-            <div
-              className="browse-car-dots absolute bottom-3 left-1/2 z-[5] flex -translate-x-1/2 gap-1.5"
-              role="group"
-              aria-label="Gallery"
-            >
-              {photos.map((_, i) => (
-                <button
-                  key={`${car.id}-dot-${i}`}
-                  type="button"
-                  aria-label={`Show photo ${i + 1}`}
-                  aria-current={i === safeIdx}
-                  className={`h-1.5 rounded-full transition-all ${
-                    i === safeIdx ? "w-5 bg-white" : "w-1.5 bg-white/55 hover:bg-white/80"
-                  }`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    goTo(i);
-                  }}
-                />
-              ))}
-            </div>
           </>
         ) : null}
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <div className="font-display text-xl font-bold leading-none tracking-tight text-[#1A1F2E]">
-          {formatCedis(car.price)}
-        </div>
-
         <Link
           href={`/cars/${car.id}`}
-          className="mt-1.5 line-clamp-1 text-sm font-medium text-[#374151] transition-colors hover:text-[var(--orange)]"
+          className="font-display line-clamp-1 text-base font-bold tracking-tight text-[#1A1F2E] transition-colors hover:text-[var(--orange)]"
         >
           {title}
         </Link>
+        {subtitle ? <p className="mt-0.5 line-clamp-1 text-sm text-[#6B7280]">{subtitle}</p> : null}
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6B7280]">
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="h-3.5 w-3.5" aria-hidden />
-            {yearLabel}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Gauge className="h-3.5 w-3.5" aria-hidden />
-            {car.mileage.toLocaleString()} km
-          </span>
-          <span className="inline-flex min-w-0 items-center gap-1">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="truncate">{car.location}</span>
-          </span>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-wide text-[#9CA3AF]">Price</div>
+            <div className="font-display mt-0.5 text-xl font-bold leading-tight tracking-tight text-[#1A1F2E]">
+              {formatCedis(car.price)}
+            </div>
+          </div>
+
+          <div className="space-y-0.5 text-sm text-[#4B5563]">
+            <div>{car.mileage.toLocaleString()} km</div>
+            {car.fuel_type?.trim() ? <div>{car.fuel_type}</div> : null}
+            <div className="flex min-w-0 items-center gap-1">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" aria-hidden />
+              <span className="truncate">{car.location}</span>
+            </div>
+          </div>
         </div>
+
+        {condition ? (
+          <div className="mt-3">
+            <span
+              className={`inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-medium ${conditionTone(condition)}`}
+            >
+              {condition} condition
+            </span>
+          </div>
+        ) : null}
 
         <div className="mt-auto flex items-center gap-2 pt-4">
           <Link

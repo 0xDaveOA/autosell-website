@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Calendar, Car, MapPin } from "lucide-react";
+import { ChevronLeft, ChevronRight, Camera, MapPin } from "lucide-react";
 import type { PublicRentalListing } from "@/types/rental-listing";
 import { normalizePhotos, parseListingYear } from "@/types/rental-listing";
 import { rentalEnquiryWaLink } from "@/lib/whatsapp";
@@ -26,6 +26,14 @@ function typeLabel(t: string): string | null {
   return null;
 }
 
+/** with_driver_available / self_drive_available are the only non-null extras on rentals. */
+function drivingLabel(withDriver: boolean, selfDrive: boolean): string | null {
+  if (withDriver && selfDrive) return "Driver or self-drive";
+  if (withDriver) return "With driver";
+  if (selfDrive) return "Self-drive";
+  return null;
+}
+
 export function RentalListingCard({ rental }: { rental: PublicRentalListing }) {
   const photos = useMemo(() => normalizePhotos(rental.photos), [rental.photos]);
   const [idx, setIdx] = useState(0);
@@ -34,8 +42,11 @@ export function RentalListingCard({ rental }: { rental: PublicRentalListing }) {
   const safeIdx = photos.length ? idx % photos.length : 0;
   const src = photos[safeIdx];
   const title = `${rental.car_make} ${rental.car_model}`.trim();
-  const yearLabel = parseListingYear(rental.year) ?? String(rental.year ?? "—");
+  const year = parseListingYear(rental.year) ?? (rental.year ? String(rental.year) : null);
   const badge = typeLabel(rental.listing_type);
+  const driving = drivingLabel(rental.with_driver_available, rental.self_drive_available);
+
+  const subtitle = [year, rental.vehicle_category?.trim()].filter(Boolean).join(" · ");
 
   const waHref = rentalEnquiryWaLink({
     id: rental.id,
@@ -58,7 +69,7 @@ export function RentalListingCard({ rental }: { rental: PublicRentalListing }) {
   );
 
   return (
-    <article className="browse-car-card group flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(16,24,40,0.10)]">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(16,24,40,0.10)]">
       <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#F3F4F6]">
         {src && !imgErr ? (
           <Image
@@ -85,8 +96,16 @@ export function RentalListingCard({ rental }: { rental: PublicRentalListing }) {
           </div>
         )}
 
+        {photos.length > 1 ? (
+          <span className="absolute left-3 top-3 z-[5] inline-flex items-center gap-1 rounded-lg bg-black/55 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+            <Camera className="h-3.5 w-3.5" aria-hidden />
+            <span className="sr-only">Photos: </span>
+            {photos.length}
+          </span>
+        ) : null}
+
         {badge ? (
-          <span className="absolute left-3 top-3 z-[6] inline-flex items-center rounded-md bg-[#00875a] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+          <span className="absolute right-3 top-3 z-[6] inline-flex items-center rounded-md bg-[#00875a] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
             {badge}
           </span>
         ) : null}
@@ -124,36 +143,45 @@ export function RentalListingCard({ rental }: { rental: PublicRentalListing }) {
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <div className="font-display text-lg font-bold leading-none tracking-tight text-[#1A1F2E]">
-          {formatPrice(rental)}
-        </div>
-
         <Link
           href={`/rentals/${rental.id}`}
-          className="mt-1.5 line-clamp-1 text-sm font-medium text-[#374151] transition-colors hover:text-[var(--orange)]"
+          className="font-display line-clamp-1 text-base font-bold tracking-tight text-[#1A1F2E] transition-colors hover:text-[var(--orange)]"
         >
           {title}
         </Link>
+        {subtitle ? <p className="mt-0.5 line-clamp-1 text-sm text-[#6B7280]">{subtitle}</p> : null}
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6B7280]">
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="h-3.5 w-3.5" aria-hidden />
-            {yearLabel}
-          </span>
-          {rental.vehicle_category ? (
-            <span className="inline-flex items-center gap-1">
-              <Car className="h-3.5 w-3.5" aria-hidden />
-              {rental.vehicle_category}
-            </span>
-          ) : null}
-          <span className="inline-flex min-w-0 items-center gap-1">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="truncate">
-              {rental.location}
-              {rental.rental_partners?.business_name ? ` · ${rental.rental_partners.business_name}` : ""}
-            </span>
-          </span>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-wide text-[#9CA3AF]">From</div>
+            <div className="font-display mt-0.5 text-lg font-bold leading-tight tracking-tight text-[#1A1F2E]">
+              {formatPrice(rental)}
+            </div>
+          </div>
+
+          <div className="space-y-0.5 text-sm text-[#4B5563]">
+            {rental.seats ? <div>{rental.seats} seats</div> : null}
+            {rental.transmission?.trim() ? <div>{rental.transmission}</div> : null}
+            <div className="flex min-w-0 items-center gap-1">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" aria-hidden />
+              <span className="truncate">{rental.location}</span>
+            </div>
+          </div>
         </div>
+
+        {driving ? (
+          <div className="mt-3">
+            <span className="inline-flex items-center rounded-lg bg-[#F3F4F6] px-2.5 py-1 text-xs font-medium text-[#4B5563]">
+              {driving}
+            </span>
+          </div>
+        ) : null}
+
+        {rental.rental_partners?.business_name ? (
+          <p className="mt-2 truncate text-xs text-[#9CA3AF]">
+            By {rental.rental_partners.business_name}
+          </p>
+        ) : null}
 
         <div className="mt-auto flex items-center gap-2 pt-4">
           <Link

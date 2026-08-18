@@ -323,9 +323,6 @@ body {
   right: 10px;
 }
 
-.browse-dot-active {
-  background: var(--orange);
-}
 
 .browse-btn-contact {
   background: linear-gradient(135deg, #ff6600, #4a90e2);
