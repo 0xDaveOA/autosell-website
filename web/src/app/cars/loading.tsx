@@ -47,9 +47,9 @@ export default function CarsLoading() {
                   <div className="mt-3 h-6 w-32 rounded-lg bg-neutral-200" />
 
                   {/* actions */}
-                  <div className="mt-auto flex gap-2 pt-4">
-                    <div className="h-10 flex-1 rounded-lg bg-neutral-200" />
-                    <div className="h-10 w-10 shrink-0 rounded-lg bg-neutral-200" />
+                  <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
+                    <div className="h-10 rounded-lg bg-neutral-200" />
+                    <div className="h-10 rounded-lg bg-neutral-200" />
                   </div>
                 </div>
               </div>
