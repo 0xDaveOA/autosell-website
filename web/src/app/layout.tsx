@@ -54,8 +54,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  /*
+   * suppressHydrationWarning below is scoped to <html>'s own attributes only —
+   * it does not mask real mismatches inside the app. Wallet and password-manager
+   * extensions stamp attributes onto <html> before React hydrates (Bybit adds
+   * data-bybit-*), which otherwise throws a hydration error in dev for anyone
+   * running one.
+   */
   return (
-    <html lang="en" className={`${plusJakarta.variable} h-full`}>
+    <html lang="en" className={`${plusJakarta.variable} h-full`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link
