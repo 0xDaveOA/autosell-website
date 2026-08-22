@@ -34,8 +34,9 @@ type Step = 0 | 1 | 2 | 3;
 /**
  * Named photo slots. Order is deliberate: Front is uploaded first and so becomes
  * photos[0] — the card image, the Facebook/Instagram post image, and the
- * WhatsApp link preview. Hints push sellers toward landscape shots of the whole
- * car, which is what keeps those images looking right.
+ * WhatsApp link preview. Hints describe the angle only; portrait photos are
+ * fully supported (image-resize.ts fits rather than crops), landscape simply
+ * fills more of the frame.
  */
 const PHOTO_SLOTS = [
   { key: "front", label: "Front", hint: "Whole car, head-on" },
@@ -546,9 +547,9 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
                 Four photos, four angles
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-[#6B7280]">
-                Hold your phone <strong className="text-[#4B5563]">sideways</strong> and fit the
-                whole car in the frame. The <strong className="text-[#4B5563]">Front</strong> photo
-                becomes the main image buyers see on the site and on Facebook.
+                Fit the whole car in the frame. The{" "}
+                <strong className="text-[#4B5563]">Front</strong> photo becomes the main image
+                buyers see on the site and on Facebook.
               </p>
             </div>
 
