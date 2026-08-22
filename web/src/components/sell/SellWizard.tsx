@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { normalisePhoto } from "@/lib/image-resize";
@@ -31,6 +31,19 @@ const selectClass =
 
 type Step = 0 | 1 | 2 | 3;
 
+/**
+ * Named photo slots. Order is deliberate: Front is uploaded first and so becomes
+ * photos[0] — the card image, the Facebook/Instagram post image, and the
+ * WhatsApp link preview. Hints push sellers toward landscape shots of the whole
+ * car, which is what keeps those images looking right.
+ */
+const PHOTO_SLOTS = [
+  { key: "front", label: "Front", hint: "Whole car, head-on" },
+  { key: "back", label: "Back", hint: "Whole car from behind" },
+  { key: "interior", label: "Interior", hint: "Dashboard and seats" },
+  { key: "interior2", label: "Interior 2", hint: "Back seats or boot" },
+] as const;
+
 export function SellWizard({ initialPackage }: { initialPackage: string }) {
   const paystackEnabled = isPaystackEnabled();
   const payAmounts = getPublicPaystackAmounts();
@@ -56,7 +69,27 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
   const [carFuelType, setCarFuelType] = useState("");
   const [carDescription, setCarDescription] = useState("");
 
-  const [files, setFiles] = useState<File[]>([]);
+  // One File per named slot. Slot order is upload order, so Front ends up as
+  // photos[0] — the image used on the card, on Facebook and in link previews.
+  const [slots, setSlots] = useState<(File | null)[]>(() =>
+    Array<File | null>(PHOTO_SLOTS.length).fill(null)
+  );
+  const files = useMemo(() => slots.filter((f): f is File => f !== null), [slots]);
+
+  // Created during render so there is no setState-in-effect; the effect only
+  // revokes the previous batch when the slots change or the wizard unmounts.
+  const previews = useMemo(
+    () => slots.map((f) => (f ? URL.createObjectURL(f) : null)),
+    [slots]
+  );
+  useEffect(() => {
+    return () => {
+      previews.forEach((u) => {
+        if (u) URL.revokeObjectURL(u);
+      });
+    };
+  }, [previews]);
+
   const [packageType, setPackageType] = useState(initialPackage);
   const [agree, setAgree] = useState(false);
 
@@ -92,26 +125,22 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
     setStep((s) => (s > 0 ? ((s - 1) as Step) : s));
   }
 
-  function handlePhotoInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function setSlotFile(index: number, file: File | null) {
     setError(null);
-    const picked = Array.from(e.target.files ?? []);
-    e.target.value = "";
-    if (picked.length === 0) {
-      setFiles([]);
-      return;
-    }
-    if (picked.length > SELL_FORM_MAX_PHOTOS) {
-      setError(
-        `Please choose at most ${SELL_FORM_MAX_PHOTOS} photos (${picked.length} selected). Remove extras and try again.`
-      );
-      return;
-    }
-    setFiles(picked);
+    setSlots((prev) => prev.map((f, i) => (i === index ? file : f)));
   }
 
-  function removePhotoAt(index: number) {
-    setError(null);
-    setFiles((prev) => prev.filter((_, i) => i !== index));
+  function handleSlotChange(index: number, e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = e.target.files?.[0] ?? null;
+    // Reset so re-picking the same file still fires a change event.
+    e.target.value = "";
+    // A cancelled dialog must not clear a photo the seller already chose.
+    if (!picked) return;
+    if (!picked.type.startsWith("image/")) {
+      setError("That file isn't an image — please choose a photo.");
+      return;
+    }
+    setSlotFile(index, picked);
   }
 
   async function uploadPhotos(): Promise<{ urls: string[]; metadata: object[] }> {
@@ -512,64 +541,70 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
 
         {step === 1 && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-[#E8500A]/20 bg-gradient-to-br from-[#FFF8F3] to-[#F4F9FC] px-4 py-3 text-sm text-[#374151] shadow-sm">
+            <div className="rounded-xl border border-[#E2E6EA] bg-white px-4 py-3 text-sm">
               <p className="font-display font-semibold text-[#1A1F2E]">
-                Photo checklist (max {SELL_FORM_MAX_PHOTOS})
+                Four photos, four angles
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-[#6B7280]">
-                Upload up to six images for an organised listing:{" "}
-                <strong className="text-[#4B5563]">front</strong>,{" "}
-                <strong className="text-[#4B5563]">driver side</strong>,{" "}
-                <strong className="text-[#4B5563]">passenger side</strong>,{" "}
-                <strong className="text-[#4B5563]">two interior</strong> (e.g. dashboard and seats), and{" "}
-                <strong className="text-[#4B5563]">rear</strong>. Add them in that order if you can — the{" "}
-                <strong className="text-[#4B5563]">first</strong> photo becomes the main image on the site.
+                Hold your phone <strong className="text-[#4B5563]">sideways</strong> and fit the
+                whole car in the frame. The <strong className="text-[#4B5563]">Front</strong> photo
+                becomes the main image buyers see on the site and on Facebook.
               </p>
             </div>
-            <div className="rounded-xl border border-[#E2E6EA] bg-white p-6 shadow-sm">
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E2E6EA] bg-[#F4F6F8] px-4 py-10 text-center transition-colors hover:border-[#E8500A]/40 hover:bg-[#FFF0EB]/50">
-                <Upload className="h-10 w-10 text-[#E8500A]" aria-hidden />
-                <span className="font-display mt-2 text-sm font-semibold text-[#1A1F2E]">
-                  Click to choose photos
-                </span>
-                <span className="mt-1 text-xs text-[#6B7280]">
-                  JPG / PNG — optional, up to {SELL_FORM_MAX_PHOTOS} files (select multiple at once)
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  className="sr-only"
-                  onChange={handlePhotoInputChange}
-                />
-              </label>
-              {files.length > 0 && (
-                <div className="mt-4">
-                  <p className="mb-2 text-xs font-medium text-[#6B7280]">
-                    Selected: {files.length} / {SELL_FORM_MAX_PHOTOS}
-                  </p>
-                  <ul className="grid grid-cols-1 gap-2 text-xs text-[#4B5563] sm:grid-cols-2">
-                    {files.map((f, idx) => (
-                      <li
-                        key={`${f.name}-${idx}-${f.size}`}
-                        className="flex items-center gap-2 rounded-lg border border-[#E2E6EA] bg-[#F4F6F8] px-2 py-1.5"
-                      >
-                        <span className="min-w-0 flex-1 truncate" title={f.name}>
-                          {idx + 1}. {f.name}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => removePhotoAt(idx)}
-                          className="shrink-0 rounded-md p-1 text-[#6B7280] hover:bg-[#E5E7EB] hover:text-[#1A1F2E]"
-                          aria-label={`Remove ${f.name}`}
-                        >
-                          <X className="h-4 w-4" aria-hidden />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+
+            <div className="rounded-xl border border-[#E2E6EA] bg-white p-4 shadow-sm sm:p-6">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {PHOTO_SLOTS.map((slot, i) => {
+                  const file = slots[i];
+                  const preview = previews[i];
+                  return (
+                    <div key={slot.key}>
+                      {file && preview ? (
+                        <div className="group/slot relative aspect-[16/11] overflow-hidden rounded-lg border border-[#E2E6EA] bg-[#F3F4F6]">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={preview}
+                            alt={`${slot.label} preview`}
+                            className="h-full w-full object-contain"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setSlotFile(i, null)}
+                            aria-label={`Remove ${slot.label} photo`}
+                            className="absolute right-1.5 top-1.5 rounded-md bg-black/60 p-1 text-white transition-colors hover:bg-black/80"
+                          >
+                            <X className="h-3.5 w-3.5" aria-hidden />
+                          </button>
+                          <span className="absolute inset-x-0 bottom-0 bg-black/55 px-2 py-1 text-[11px] font-semibold text-white">
+                            {slot.label}
+                          </span>
+                        </div>
+                      ) : (
+                        <label className="flex aspect-[16/11] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#E2E6EA] bg-[#F9FAFB] px-2 text-center transition-colors hover:border-[#E8500A]/40 hover:bg-[#FFF0EB]/50">
+                          <Upload className="h-5 w-5 text-[#E8500A]" aria-hidden />
+                          <span className="font-display mt-1 text-xs font-semibold text-[#1A1F2E]">
+                            {slot.label}
+                          </span>
+                          <span className="mt-0.5 text-[10px] leading-tight text-[#6B7280]">
+                            {slot.hint}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="sr-only"
+                            onChange={(e) => handleSlotChange(i, e)}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p className="mt-3 text-xs text-[#6B7280]">
+                {files.length} of {SELL_FORM_MAX_PHOTOS} added — photos are optional, but listings
+                with all four get far more enquiries.
+              </p>
             </div>
           </div>
         )}

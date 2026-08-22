@@ -8,7 +8,7 @@ export function CarGallery({ images, title }: { images: string[]; title: string 
   const [i, setI] = useState(0);
   if (images.length === 0) {
     return (
-      <div className="flex aspect-[16/10] items-center justify-center rounded-xl border border-[#E2E6EA] bg-[#F4F6F8] text-sm text-[#6B7280]">
+      <div className="flex aspect-[16/11] items-center justify-center rounded-xl border border-[#E2E6EA] bg-[#F4F6F8] text-sm text-[#6B7280]">
         No photos for this listing yet.
       </div>
     );
@@ -18,12 +18,12 @@ export function CarGallery({ images, title }: { images: string[]; title: string 
 
   return (
     <div className="space-y-4">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-[#E2E6EA] bg-[#F4F6F8] shadow-sm">
+      <div className="relative aspect-[16/11] overflow-hidden rounded-xl border border-[#E2E6EA] bg-[#F4F6F8] shadow-sm">
         <Image
           src={main}
           alt={`${title} — photo ${i + 1}`}
           fill
-          className="object-contain md:object-cover"
+          className="object-contain"
           sizes="(max-width:768px) 100vw, 896px"
           // Normalised to WebP at upload (lib/image-resize.ts); the optimizer
           // has nothing left to do, so serve straight from Supabase (zero cost).

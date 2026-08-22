@@ -1,7 +1,7 @@
 import { validatePhotoUrls } from "@/lib/validate-photo-url";
 
 /** Max photos accepted from the public sell form (enforced in UI + POST /api/car-submissions). */
-export const SELL_FORM_MAX_PHOTOS = 6;
+export const SELL_FORM_MAX_PHOTOS = 4;
 
 /** Cap on the untyped JSONB metadata array that rides along with photos. */
 const MAX_PHOTO_METADATA = 12;

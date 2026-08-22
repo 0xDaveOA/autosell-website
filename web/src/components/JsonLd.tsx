@@ -1,5 +1,8 @@
 import { getSiteUrl } from "@/lib/site-url";
 
+/** Google shows a handful at most; keep it independent of the seller upload cap. */
+const MAX_JSONLD_IMAGES = 6;
+
 /**
  * Structured data helpers.
  *
@@ -121,7 +124,7 @@ export function VehicleJsonLd(p: VehicleProps) {
         model: p.model,
         ...(p.year ? { vehicleModelDate: String(p.year), productionDate: String(p.year) } : {}),
         ...(p.description ? { description: p.description.slice(0, 500) } : {}),
-        ...(p.photos.length ? { image: p.photos.slice(0, 6) } : {}),
+        ...(p.photos.length ? { image: p.photos.slice(0, MAX_JSONLD_IMAGES) } : {}),
         ...(p.mileageKm
           ? {
               mileageFromOdometer: {

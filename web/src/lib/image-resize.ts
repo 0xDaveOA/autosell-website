@@ -19,12 +19,6 @@ const TARGET_RATIO = 16 / 11;
 /** Below this the output would look soft, so we accept a little upscaling. */
 const MIN_W = 640;
 const QUALITY = 0.82;
-/**
- * Source ratios at or above this get a light centre-crop (a 4:3 phone photo
- * loses ~8% of its height — unnoticeable). Anything squarer or portrait would
- * lose a third to a half of the car, so it gets letterboxed instead.
- */
-const CROP_THRESHOLD = 1.2;
 const BLUR_PX = 28;
 
 function outputSize(bitmap: ImageBitmap): { w: number; h: number } {
@@ -102,32 +96,26 @@ export async function normalisePhoto(file: File): Promise<File> {
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
 
-    const srcRatio = bitmap.width / bitmap.height;
+    // Never crop. Fill the frame with a blurred, zoomed copy so the card still
+    // reads as a solid block of colour, then lay the WHOLE photo on top — the
+    // entire car stays visible whatever shape the seller's photo is.
+    const bg = coverRect(bitmap.width, bitmap.height, w, h);
+    // Browsers without canvas filter support simply ignore this, leaving an
+    // unblurred zoomed backdrop — still a filled frame, just less pretty.
+    ctx.filter = `blur(${BLUR_PX}px)`;
+    // Overdraw slightly so the blur doesn't feather in transparent edges.
+    ctx.drawImage(bitmap, bg.x - BLUR_PX, bg.y - BLUR_PX, bg.w + BLUR_PX * 2, bg.h + BLUR_PX * 2);
+    ctx.filter = "none";
 
-    if (srcRatio >= CROP_THRESHOLD) {
-      const r = coverRect(bitmap.width, bitmap.height, w, h);
-      ctx.drawImage(bitmap, r.x, r.y, r.w, r.h);
-    } else {
-      // Portrait or square: fill the frame with a blurred, zoomed copy so the
-      // card still reads as a solid block of colour, then lay the whole photo
-      // on top so none of the car is lost.
-      const bg = coverRect(bitmap.width, bitmap.height, w, h);
-      // Browsers without canvas filter support simply ignore this, leaving an
-      // unblurred zoomed backdrop — still a filled frame, just less pretty.
-      ctx.filter = `blur(${BLUR_PX}px)`;
-      // Overdraw slightly so the blur doesn't feather in transparent edges.
-      ctx.drawImage(bitmap, bg.x - BLUR_PX, bg.y - BLUR_PX, bg.w + BLUR_PX * 2, bg.h + BLUR_PX * 2);
-      ctx.filter = "none";
-
-      const fg = containRect(bitmap.width, bitmap.height, w, h);
-      ctx.drawImage(bitmap, fg.x, fg.y, fg.w, fg.h);
-    }
+    const fg = containRect(bitmap.width, bitmap.height, w, h);
+    ctx.drawImage(bitmap, fg.x, fg.y, fg.w, fg.h);
 
     const out = await canvasToBlob(canvas);
     if (!out) return file;
 
-    // If the re-encode somehow came out larger, keep the original.
-    if (out.blob.size >= file.size && srcRatio >= CROP_THRESHOLD) return file;
+    // Deliberately no "keep the original if it re-encoded larger" shortcut:
+    // that returned an un-normalised file with an arbitrary shape, which the
+    // card then cropped. Uniform output matters more than a rare extra KB.
 
     return new File([out.blob], renamed(file.name, out.ext), {
       type: out.blob.type,
