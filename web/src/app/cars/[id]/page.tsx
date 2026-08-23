@@ -5,8 +5,8 @@ import { MapPin, ArrowLeft } from "lucide-react";
 import { fetchPublishedListingById } from "@/lib/listings";
 import { normalizePhotos, parseListingYear } from "@/types/car-submission";
 import { CarGallery } from "@/components/CarGallery";
-import { listingEnquiryWaLink } from "@/lib/whatsapp";
 import { getSiteUrl } from "@/lib/site-url";
+import { ContactSellerDialog } from "@/components/cars/ContactSellerDialog";
 import { PixelViewContent } from "@/components/PixelViewContent";
 import { VehicleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 
@@ -66,13 +66,9 @@ export default async function CarDetailPage({ params }: Props) {
   const photos = normalizePhotos(car.photos);
   const title = `${car.car_make} ${car.car_model}`.trim();
   const yearLabel = parseListingYear(car.year) ?? String(car.year ?? "—");
-  const waEnquiry = listingEnquiryWaLink({
-    id: n,
-    title,
-    price: car.price,
-    location: car.location,
-    siteUrl: getSiteUrl(),
-  });
+  // Sold cars keep their detail page so old Facebook and WhatsApp links still
+  // resolve — they just can't be enquired about any more.
+  const isSold = car.status === "sold";
 
   const specs = [
     { icon: "📅", label: "Year", value: yearLabel },
@@ -99,6 +95,7 @@ export default async function CarDetailPage({ params }: Props) {
         photos={photos}
         transmission={car.transmission}
         fuelType={car.fuel_type}
+        sold={isSold}
       />
       <BreadcrumbJsonLd
         trail={[
@@ -127,7 +124,13 @@ export default async function CarDetailPage({ params }: Props) {
         <aside className="lg:col-span-2">
           <div className="listing-card flex-col border-[#E2E6EA] bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className="tag-available">{car.status}</span>
+              {isSold ? (
+                <span className="inline-flex items-center rounded-full bg-[#1A1F2E] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-white">
+                  Sold
+                </span>
+              ) : (
+                <span className="tag-available">{car.status}</span>
+              )}
             </div>
 
             <h1 className="font-display text-2xl font-bold leading-tight text-[#1A1F2E] md:text-3xl">
@@ -158,21 +161,36 @@ export default async function CarDetailPage({ params }: Props) {
               <span>{car.location}</span>
             </div>
 
-            <a
-              href={waEnquiry}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-whatsapp font-display mt-8 flex w-full items-center justify-center gap-2 rounded-lg py-3.5 text-base font-semibold"
-            >
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-              </svg>
-              WhatsApp AutoSell
-            </a>
-
-            <p className="mt-3 text-center text-xs text-[#9CA3AF]">
-              Message AutoSell on WhatsApp — we&apos;ll help you with this listing and connect you with the seller.
-            </p>
+            {isSold ? (
+              <div className="mt-8 rounded-lg border border-[#E2E6EA] bg-[#F8FAFC] p-4 text-center">
+                <p className="font-display text-base font-bold text-[#1A1F2E]">
+                  This car has been sold
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#6B7280]">
+                  The seller has confirmed the sale, so it&apos;s no longer available. Plenty more
+                  where this came from.
+                </p>
+                <Link
+                  href="/cars"
+                  className="font-display mt-4 inline-flex items-center justify-center rounded-lg bg-[#1A1F2E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2A3142]"
+                >
+                  Browse available cars
+                </Link>
+              </div>
+            ) : (
+              <>
+                <ContactSellerDialog
+                  listingId={car.id}
+                  title={title}
+                  price={car.price}
+                  location={car.location}
+                />
+                <p className="mt-3 text-center text-xs text-[#9CA3AF]">
+                  You&apos;ll get the seller&apos;s number straight away. Sign in first so we know
+                  who&apos;s asking.
+                </p>
+              </>
+            )}
 
             <Link
               href="/cars"

@@ -3,6 +3,7 @@ import { createServiceSupabase } from "@/lib/supabase/service";
 import { verifyPaystackSignature } from "@/lib/paystack-verify";
 import { isFeaturedPackage } from "@/lib/car-submission-insert";
 import { isPaidAmountSufficient } from "@/lib/paystack-config";
+import { markInspectionPaid } from "@/lib/inspection-payment";
 
 export const runtime = "nodejs";
 
@@ -19,7 +20,12 @@ type PaystackHook = {
     /** Pesewas (GHS × 100), per Paystack's API. */
     amount?: number;
     currency?: string;
-    metadata?: { submission_id?: string | number; submissionId?: string | number };
+    metadata?: {
+      submission_id?: string | number;
+      submissionId?: string | number;
+      /** "inspection" routes to the inspection handler; anything else is a listing payment. */
+      kind?: string;
+    };
   };
 };
 
@@ -49,6 +55,27 @@ export async function POST(req: Request) {
 
   const ref = payload.data?.reference;
   const meta = payload.data?.metadata;
+
+  /**
+   * Paystack posts every event to this one URL, so this is where the two
+   * products diverge. Inspections settle through their own module with their own
+   * price check; everything below this block is the original listing-payment
+   * path and must stay that way.
+   */
+  if (meta?.kind === "inspection") {
+    if (!ref) return NextResponse.json({ ok: true, skipped: true });
+    const result = await markInspectionPaid({
+      reference: ref,
+      paidPesewas: payload.data?.amount,
+      currency: payload.data?.currency,
+    });
+    if (!result.ok) {
+      console.error("[paystack webhook] inspection settle failed", { ref, error: result.error });
+      return NextResponse.json({ ok: true, skipped: true, reason: "inspection_not_settled" });
+    }
+    return NextResponse.json({ ok: true, kind: "inspection", status: result.status });
+  }
+
   const sidRaw = meta?.submission_id ?? meta?.submissionId;
   const sid = typeof sidRaw === "number" ? sidRaw : Number.parseInt(String(sidRaw ?? ""), 10);
 

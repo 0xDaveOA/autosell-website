@@ -88,6 +88,8 @@ type VehicleProps = {
   path: "cars" | "rentals";
   /** Rentals are priced per day, sales are one-off. */
   perDay?: boolean;
+  /** Sold cars keep their page but must stop appearing as buyable in search. */
+  sold?: boolean;
 };
 
 /** A single vehicle, with its offer. Drives price/availability rich results. */
@@ -101,7 +103,7 @@ export function VehicleJsonLd(p: VehicleProps) {
     url,
     priceCurrency: "GHS",
     price: p.price,
-    availability: "https://schema.org/InStock",
+    availability: p.sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
     seller: { "@type": "Organization", name: "AutoSell Ghana" },
   };
   if (p.perDay) {
