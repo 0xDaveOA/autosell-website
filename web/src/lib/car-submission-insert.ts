@@ -12,6 +12,9 @@ export const ADMIN_LISTING_STATUSES = [
   "completed",
   "rejected",
   "archived",
+  // Sellers normally set this themselves from the dashboard; admin can too, for
+  // the ones who just phone in to say the car's gone.
+  "sold",
 ] as const;
 export type AdminListingStatus = (typeof ADMIN_LISTING_STATUSES)[number];
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SeoArticleShell } from "@/components/seo/SeoArticleShell";
 import { getPublicPaystackAmounts } from "@/lib/paystack-public";
+import { COMMISSION_BANDS } from "@/lib/commission";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
 };
 
-const LAST_UPDATED = "27 July 2026";
+const LAST_UPDATED = "23 August 2026";
 
 export default function TermsPage() {
   const { premium, complete } = getPublicPaystackAmounts();
@@ -121,6 +122,47 @@ export default function TermsPage() {
           is a good outcome, not a ground for refund.
         </li>
       </ul>
+
+      <h2>4a. Reporting a sale, and our commission</h2>
+      <p>
+        When your vehicle sells — whether or not the buyer came from AutoSell — you must{" "}
+        <strong>tell us promptly</strong> and mark the listing as sold from your dashboard. Stale
+        listings waste buyers&rsquo; time and damage trust in every other listing on the site.
+      </p>
+      <p>
+        We charge a commission on a completed sale, calculated on the{" "}
+        <strong>actual sale price</strong> rather than your asking price:
+      </p>
+      <ul>
+        {COMMISSION_BANDS.map((b) => (
+          <li key={b.rangeLabel}>
+            {b.rangeLabel} — <strong>{b.amountLabel}</strong>
+          </li>
+        ))}
+      </ul>
+      <p>
+        Commission is invoiced after you report the sale and is payable by mobile money or cash. It
+        is separate from any listing package fee, which pays for advertising whether or not the
+        vehicle sells.
+      </p>
+
+      <h2>4b. Vehicle inspections</h2>
+      <p>
+        We offer buyers an optional pre-purchase inspection carried out by a mechanic we work with.
+        The inspection is an <strong>independent opinion on the vehicle&rsquo;s condition at the
+        time it is examined</strong>. It is not a warranty, not a guarantee of roadworthiness, and
+        not a valuation, and it does not transfer any liability for the vehicle to us.
+      </p>
+      <p>
+        Inspections are available only in the areas listed at the time of booking.{" "}
+        <strong>
+          If we are unable to carry out an inspection you have paid for — because the seller
+          declines access, the vehicle is unavailable, or we cannot reach it — you receive a full
+          refund.
+        </strong>{" "}
+        Sellers are not obliged to permit an inspection, and declining one is not itself evidence of
+        a problem with the vehicle.
+      </p>
 
       <h2>5. Things you must not do</h2>
       <ul>

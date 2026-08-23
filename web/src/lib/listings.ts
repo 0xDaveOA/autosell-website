@@ -17,6 +17,19 @@ export function getListingStatuses(): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Statuses a single listing's detail page will still resolve.
+ *
+ * Browse, the homepage and the sitemap all use `getListingStatuses()` and so
+ * drop sold cars automatically. Detail pages must not: Facebook posts, WhatsApp
+ * shares and Google results from weeks ago point at /cars/{id}, and those should
+ * load and say SOLD rather than 404.
+ */
+export function getDetailListingStatuses(): string[] {
+  const statuses = getListingStatuses();
+  return statuses.includes("sold") ? statuses : [...statuses, "sold"];
+}
+
 export type ListingFilters = {
   make?: string;
   location?: string;
@@ -340,7 +353,7 @@ export async function fetchPublishedListingById(
   } catch {
     return null;
   }
-  const statuses = getListingStatuses();
+  const statuses = getDetailListingStatuses();
   const { data, error } = await supabase
     .from(PUBLIC_LISTINGS_SOURCE)
     .select("*")

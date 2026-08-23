@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { CarSubmission } from "@/types/car-submission";
+import { MarkAsSoldDialog } from "@/components/dashboard/MarkAsSoldDialog";
 
 const STATUS_COLORS: Record<string, string> = {
   completed: "bg-[#E8F6F1] text-[#00875a]",
@@ -8,6 +9,7 @@ const STATUS_COLORS: Record<string, string> = {
   contacted: "bg-[#EFF6FF] text-[#2563EB]",
   rejected: "bg-[#FEF2F2] text-[#DC2626]",
   archived: "bg-[#F4F6F8] text-[#6B7280]",
+  sold: "bg-[#1A1F2E] text-white",
 };
 
 function statusLabel(s: string) {
@@ -17,6 +19,7 @@ function statusLabel(s: string) {
     completed: "Published",
     rejected: "Rejected",
     archived: "Archived",
+    sold: "Sold",
   };
   return map[s] ?? s;
 }
@@ -80,12 +83,24 @@ export async function MyListings({ userId }: Props) {
             {statusLabel(car.status)}
           </span>
 
-          <Link
-            href={`/dashboard/listings/${car.id}/edit`}
-            className="shrink-0 rounded-lg border border-[#E8500A] px-4 py-1.5 text-sm font-semibold text-[#E8500A] transition-colors hover:bg-[#E8500A] hover:text-white"
-          >
-            Edit
-          </Link>
+          {/* Only a published car can be reported sold — a pending or rejected one
+              has never been in front of a buyer. */}
+          {car.status === "completed" && (
+            <MarkAsSoldDialog
+              listingId={car.id}
+              title={`${car.car_make} ${car.car_model}`.trim()}
+              askingPrice={Number(car.price)}
+            />
+          )}
+
+          {car.status !== "sold" && (
+            <Link
+              href={`/dashboard/listings/${car.id}/edit`}
+              className="shrink-0 rounded-lg border border-[#E8500A] px-4 py-1.5 text-sm font-semibold text-[#E8500A] transition-colors hover:bg-[#E8500A] hover:text-white"
+            >
+              Edit
+            </Link>
+          )}
         </div>
       ))}
     </div>

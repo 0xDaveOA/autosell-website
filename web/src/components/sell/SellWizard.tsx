@@ -12,6 +12,7 @@ import { waLink } from "@/lib/whatsapp";
 
 import { TRANSMISSION_OPTIONS, FUEL_TYPE_OPTIONS } from "@/lib/listing-filters";
 import { getPublicPaystackAmounts, isPaystackEnabled } from "@/lib/paystack-public";
+import { COMMISSION_BANDS } from "@/lib/commission";
 
 function buildYearOptions(): string[] {
   const y = new Date().getFullYear();
@@ -683,6 +684,36 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
                 submit we’ll send you to Paystack to pay (amounts configured on the server).
               </p>
             )}
+            {/*
+              The commission has to be disclosed HERE, before they list — it sits
+              directly above the agree checkbox so it forms part of what they accept.
+              Springing it after a sale would be both unfair and unenforceable, and
+              a seller who first hears the number when they've already been paid
+              simply won't tell us the car sold.
+            */}
+            <div className="rounded-xl border border-[#E2E6EA] bg-[#F8FAFC] p-4">
+              <p className="font-display text-sm font-semibold text-[#1A1F2E]">
+                When your car sells
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#6B7280]">
+                Tell us straight away and we&apos;ll mark it Sold so you stop getting enquiries.
+                We charge a commission based on what the car actually sold for — not your asking
+                price:
+              </p>
+              <table className="mt-3 w-full text-xs">
+                <tbody>
+                  {COMMISSION_BANDS.map((b) => (
+                    <tr key={b.rangeLabel} className="text-[#4B5563]">
+                      <td className="py-0.5">{b.rangeLabel}</td>
+                      <td className="py-0.5 text-right font-semibold text-[#1A1F2E]">
+                        {b.amountLabel}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
             {/*
               Publishing to our social channels is part of the advertising service, not a
               separate opt-in — so there is no extra consent control here. What the seller

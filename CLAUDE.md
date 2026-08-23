@@ -69,6 +69,7 @@ All routing uses the App Router.
 
 - `/admin` — Car submissions dashboard
 - `/admin/rentals` — Rental partners + rental listings dashboard
+- `/admin/leads` — Inspection bookings + contact reveals
 - `/admin/login`
 
 **SEO article pages** — `/buy-toyota-ghana`, `/cars-for-sale-in-accra`, `/used-cars-kumasi`, `/car-dealers-ghana`, `/sell-my-car-fast-ghana`, `/free-car-valuation-ghana`, `/car-rental-ghana`. Generated from metadata in `lib/seo-guide-*.ts`, sharing `components/seo/SeoArticleShell.tsx`.
@@ -78,6 +79,11 @@ All routing uses the App Router.
 | Route | Auth | Purpose |
 |---|---|---|
 | `POST /api/car-submissions` | Public (rate-limited 5/10min per IP) | Submit listing + photos |
+| `POST /api/listings/[id]/contact` | Supabase session (10/hr per user) | Reveal seller phone, log the reveal |
+| `POST /api/inspections/initialize` | Supabase session | Start Paystack checkout for an inspection |
+| `GET /api/inspections/verify` | Public (reference-scoped) | Settle an inspection payment |
+| `POST /api/user/listings/[id]/sold` | Supabase session | Owner marks their car sold |
+| `GET/PATCH /api/admin/leads`, `.../[id]` | JWT cookie | Inspection bookings + contact reveals |
 | `POST /api/rental-partners` | Public | Partner signup + vehicle submission |
 | `GET /api/assistant/search` | Public (rate-limited 20/min per IP) | Assistant widget listing search |
 | `GET/POST /api/paystack/*` | Public | Payment initialize/verify/webhook |
@@ -103,6 +109,10 @@ Admin routes verify the JWT cookie via `lib/admin-api-auth.ts`. The admin passwo
 - `rental_listings` — rental vehicles: `daily_rate`, `monthly_rate`, `listing_type`, `with_driver_available` / `self_drive_available`, `seats`, `vehicle_category`, `status`, `featured`, photos, `meta_*` columns.
 - `profiles` — user profile row keyed to `auth.users`.
 - `saved_listings` — heart/save join table, RLS-scoped to the owning user.
+- `contact_reveals` — one row per seller-phone reveal (buyer, listing, intent). Also the abuse trail.
+- `inspection_bookings` — paid/quoted pre-purchase inspections. Holds buyer phone numbers.
+
+`contact_reveals` and `inspection_bookings` hold buyer PII and have **no grant to `anon` or `authenticated`** — RLS on, no permissive policy. All access is server-side via the service role. Never give either a public view.
 
 **Public views (important)**
 
@@ -122,6 +132,8 @@ Visibility is controlled by `NEXT_PUBLIC_LISTING_STATUSES` (default `completed`)
 
 Running part 2 early empties `/cars` and `/rentals`. `supabase-security-hardening-ROLLBACK.sql` is the emergency undo (part 2 changes only grants and policies, no DDL on data). `supabase-featured-column.sql` must likewise be run before deploying featured-ordering code.
 
+`supabase-sold-and-inspections.sql` (contact reveals, inspection bookings, sold columns) must also be run **before** deploying — it recreates `car_listings_public` to include `sold`, so confirm `/cars` still renders after running it.
+
 ### Key `lib/` Modules
 
 - `supabase/` — Three client factories: browser (anon key), server (anon key + cookie), service (service role key — server only)
@@ -130,6 +142,9 @@ Running part 2 early empties `/cars` and `/rentals`. `supabase-security-hardenin
 - `listing-filters.ts` — Shared filter parsing for browse pages
 - `car-submission-insert.ts` / `rental-partner-insert.ts` — Validate and build DB rows from form data
 - `paystack-*.ts` — Config, amount lookup, transaction init, verification (constant-time HMAC + amount validation)
+- `inspection.ts` / `inspection-payment.ts` — Inspection price, covered cities, offer copy; parallel Paystack settlement with its own amount guard
+- `commission.ts` — Sale-price commission bands; single source for wizard, Terms, dashboard, admin
+- `email-shell.ts` — Shared brand shell for newer transactional emails
 - `meta-*.ts` — Graph API client, config, per-vertical post builders, auto-post orchestration, diagnostics
 - `x-*.ts` — X (Twitter) config, post, auto-post
 - `weekly-roundup.ts` — Builds and dispatches the Monday roundup
@@ -147,7 +162,10 @@ Running part 2 early empties `/cars` and `/rentals`. `supabase-security-hardenin
 new → contacted → completed   (published publicly, auto-posts to FB/IG/X)
                 → rejected     (seller emailed)
                 → archived
+                → sold         (seller-reported; drops off browse, detail page survives)
 ```
+
+`sold` is set by the seller from `/dashboard` via `POST /api/user/listings/[id]/sold`, or by admin. It is in `car_listings_public` **and** excluded from browse: `getListingStatuses()` (default `completed`) gates every browse query, while `getDetailListingStatuses()` adds `sold` so old Facebook/WhatsApp links to `/cars/{id}` still resolve and show a SOLD banner instead of 404-ing.
 
 **Rentals**
 
@@ -162,7 +180,19 @@ Status changes are made by admin via the respective `PATCH` routes.
 
 The Premium tier sells homepage placement, delivered by the `featured` boolean. Paystack success (both redirect-verify and webhook) sets `featured` on premium/complete rows; free listings never are. Featured-first ordering is applied in all listing query paths. Admin can toggle it manually for MoMo/cash customers. The public sell endpoint force-sets `featured: false` so nobody can self-promote.
 
-### Photo Upload Flow
+### Buyer → Seller Contact, and the Two Revenue Lines
+
+Buyers contact sellers **directly**. `ContactSellerDialog` (used by both the card and the detail page) opens an offer for a pre-purchase inspection, then reveals the seller's number.
+
+**The seller's phone is never in `car_listings_public` and never in page HTML.** `POST /api/listings/[id]/contact` fetches it server-side for one listing at a time, requires a Supabase session, refuses anything not `completed`, rate-limits to 10/hr per user, and logs to `contact_reveals`. Keep it that way — putting `seller_phone` back in the view would undo the security hardening.
+
+The number is revealed **before** payment, not after. A buyer who abandons Paystack checkout must not lose what they came for; the offer is instead shown twice — once before the reveal, and again beside the revealed number.
+
+**Inspections (buyer side)** — `lib/inspection.ts` holds price, covered cities and offer copy. Cars in `NEXT_PUBLIC_INSPECTION_CITIES` get a pay-now button; everywhere else gets a quote request. Payments use a **parallel** Paystack path (`/api/inspections/*`, `lib/inspection-payment.ts`) — deliberately not the listing-payment code, which is welded to `car_submissions` and carries the underpayment guard. The one shared file is `/api/paystack/webhook`, which branches on `metadata.kind === "inspection"`; leave the existing branch alone. Amount validation reads `INSPECTION_PRICE_GHS` server-side, never the request body.
+
+**Commission (seller side)** — `lib/commission.ts` is the single source of truth for the price bands, rendered by the sell wizard, `/terms`, the mark-as-sold dialog and admin. Bands apply to the **actual sale price**, not the asking price. `commission_amount` is snapshotted at report time so re-pricing the bands never rewrites what someone already owed. Collection is manual (MoMo/cash) and honour-based — banding is what makes that realistic.
+
+## Photo Upload Flow
 
 Client uploads files directly to Supabase Storage bucket `car-photos` (path: `submissions/{uuid}_filename`). The bucket enforces a MIME allowlist (`jpeg`, `jpg`, `png`, `webp`, `heic`, `heif` — HEIC matters because iPhones default to it) at a 50 MB size cap. `SellWizard` uploads raw files with no client-side compression, so tightening either limit risks rejecting ordinary phone photos. Public URLs are stored in the `photos` JSONB array and validated against the Storage host on render.
 
@@ -212,6 +242,12 @@ X_ACCESS_TOKEN=
 X_ACCESS_SECRET=
 WEEKLY_ROUNDUP_ENABLED=false
 CRON_SECRET=
+
+# Pre-purchase inspections (independent of NEXT_PUBLIC_PAYSTACK_ENABLED)
+NEXT_PUBLIC_INSPECTION_ENABLED=false
+NEXT_PUBLIC_INSPECTION_PRICE_GHS=450   # shown in the UI
+INSPECTION_PRICE_GHS=450               # authoritative, server-side charge check
+NEXT_PUBLIC_INSPECTION_CITIES=Accra,Tema
 ```
 
 ## Deployment

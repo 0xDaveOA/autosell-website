@@ -78,6 +78,7 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
     new: rows.filter((r) => r.status === "new").length,
     contacted: rows.filter((r) => r.status === "contacted").length,
     completed: rows.filter((r) => r.status === "completed").length,
+    sold: rows.filter((r) => r.status === "sold").length,
     rejected: rows.filter((r) => r.status === "rejected").length,
     archived: rows.filter((r) => r.status === "archived").length,
   };
@@ -147,6 +148,9 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
             <Link href="/admin/rentals" className="text-sm text-neutral-600 hover:text-[var(--color-primary)]">
               Rentals
             </Link>
+            <Link href="/admin/leads" className="text-sm text-neutral-600 hover:text-[var(--color-primary)]">
+              Leads
+            </Link>
             <Link href="/" className="text-sm text-neutral-600 hover:text-[var(--color-primary)]">
               View site
             </Link>
@@ -194,6 +198,7 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
             ["New", stats.new],
             ["Contacted", stats.contacted],
             ["Live", stats.completed],
+            ["Sold", stats.sold],
             ["Rejected", stats.rejected],
             ["Archived", stats.archived],
           ].map(([l, n]) => (
@@ -237,6 +242,7 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
               <option value="new">New</option>
               <option value="contacted">Contacted</option>
               <option value="completed">Completed (live)</option>
+              <option value="sold">Sold</option>
               <option value="rejected">Rejected</option>
               <option value="archived">Archived</option>
             </select>
@@ -371,6 +377,9 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
               <option value="new">New</option>
               <option value="contacted">Contacted</option>
               <option value="completed">Completed (live)</option>
+              {/* For sellers who phone in rather than using the dashboard button.
+                  Set this way there's no sold_price, so commission is agreed by hand. */}
+              <option value="sold">Sold</option>
               <option value="rejected">Rejected</option>
               <option value="archived">Archived</option>
             </select>
