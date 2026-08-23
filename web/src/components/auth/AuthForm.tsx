@@ -116,9 +116,25 @@ export function AuthForm() {
     setMsg({ ok: false, text: SUPABASE_UNAVAILABLE });
   }
 
+  /**
+   * Where Supabase should send the user back to.
+   *
+   * The origin in the address bar wins over NEXT_PUBLIC_SITE_URL, and that
+   * order matters: PKCE keeps its code verifier in a HOST-ONLY cookie, so a
+   * callback addressed to a different host than the one sign-in started on
+   * arrives without it and the exchange fails. Vercel's apex→www redirect
+   * happens to rescue that today, which is luck rather than design.
+   *
+   * It also means localhost and preview deploys return to themselves with no
+   * env juggling — a stale localhost value in a shared setting is precisely
+   * what broke Google and magic-link sign-in in production.
+   */
   function callbackUrl() {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin;
-    return `${siteUrl}/auth/callback?next=${encodeURIComponent(redirectTo)}`;
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.autosellgh.com");
+    return `${origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`;
   }
 
   function onAuthenticated() {

@@ -4,7 +4,26 @@ import { ADMIN_COOKIE, verifyAdminToken } from "@/lib/admin-session";
 
 /** Next.js 16+ replaces `middleware` naming with `proxy` — same matcher behaviour. */
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
+
+  /**
+   * Rescue a sign-in code that landed on the homepage.
+   *
+   * When Supabase is handed a redirect URL that isn't on its allow list it does
+   * not error — it silently falls back to the project's Site URL, delivering a
+   * perfectly good code to `/?code=…` where nothing reads it. That misconfigured
+   * Site URL took down Google and magic-link sign-in in production, and the app
+   * had no way to say so.
+   *
+   * Forwarding to the real handler turns that failure into a working sign-in.
+   * These params have no other meaning on `/`, so this costs nothing when the
+   * configuration is correct.
+   */
+  if (pathname === "/" && (searchParams.has("code") || searchParams.has("token_hash"))) {
+    const callback = request.nextUrl.clone();
+    callback.pathname = "/auth/callback";
+    return NextResponse.redirect(callback);
+  }
 
   // Admin auth — JWT cookie (completely separate from Supabase Auth)
   if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
