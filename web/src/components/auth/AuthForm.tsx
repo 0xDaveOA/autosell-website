@@ -26,6 +26,27 @@ function humaniseCallbackError(raw: string): string {
   const hit = known[raw.trim().toLowerCase()];
   if (hit) return hit;
 
+  /**
+   * Some Supabase failures arrive as developer-facing prose rather than a slug,
+   * and the raw text is worse than useless to a customer — the PKCE one advises
+   * them to "use @supabase/ssr on both the server and client".
+   *
+   * The verifier lives in a cookie on the browser that started sign-in, so this
+   * fires whenever a link is opened somewhere else: requested on a phone,
+   * clicked on a laptop, or opened from a mail app's built-in browser. That is
+   * ordinary behaviour, not an error worth alarming anyone about.
+   */
+  const lower = raw.toLowerCase();
+  if (lower.includes("code verifier") || lower.includes("code challenge")) {
+    return "Please open the link in the same browser you asked for it from — or request a new one here.";
+  }
+  if (lower.includes("expired")) {
+    return "That link has expired. Please request a new one.";
+  }
+  if (lower.includes("already been used") || lower.includes("already used")) {
+    return "That link has already been used. Please request a new one.";
+  }
+
   // Slug-shaped values (e.g. "invalid_request") become a readable sentence.
   const text = raw.includes(" ") ? raw.trim() : raw.replace(/[_+]+/g, " ").trim();
   if (!text) return known.auth_failed;
