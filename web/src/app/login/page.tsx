@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AuthForm } from "@/components/auth/AuthForm";
 
 export const metadata: Metadata = {
-  title: "Sign up — AutoSell Ghana",
+  title: "Sign In / Sign Up — AutoSell Ghana",
   description: "Sign in or create your AutoSell Ghana account to manage listings, track your cars, and save favourites.",
 };
 

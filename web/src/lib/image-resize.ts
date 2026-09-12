@@ -19,7 +19,6 @@ const TARGET_RATIO = 16 / 11;
 /** Below this the output would look soft, so we accept a little upscaling. */
 const MIN_W = 640;
 const QUALITY = 0.82;
-const BLUR_PX = 28;
 
 function outputSize(bitmap: ImageBitmap): { w: number; h: number } {
   // Never upscale beyond what the source can actually fill, but never go below
@@ -32,14 +31,6 @@ function outputSize(bitmap: ImageBitmap): { w: number; h: number } {
 /** Scale-to-cover geometry, centred. */
 function coverRect(srcW: number, srcH: number, dstW: number, dstH: number) {
   const scale = Math.max(dstW / srcW, dstH / srcH);
-  const w = srcW * scale;
-  const h = srcH * scale;
-  return { x: (dstW - w) / 2, y: (dstH - h) / 2, w, h };
-}
-
-/** Scale-to-fit geometry, centred. */
-function containRect(srcW: number, srcH: number, dstW: number, dstH: number) {
-  const scale = Math.min(dstW / srcW, dstH / srcH);
   const w = srcW * scale;
   const h = srcH * scale;
   return { x: (dstW - w) / 2, y: (dstH - h) / 2, w, h };
@@ -96,19 +87,10 @@ export async function normalisePhoto(file: File): Promise<File> {
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
 
-    // Never crop. Fill the frame with a blurred, zoomed copy so the card still
-    // reads as a solid block of colour, then lay the WHOLE photo on top — the
-    // entire car stays visible whatever shape the seller's photo is.
-    const bg = coverRect(bitmap.width, bitmap.height, w, h);
-    // Browsers without canvas filter support simply ignore this, leaving an
-    // unblurred zoomed backdrop — still a filled frame, just less pretty.
-    ctx.filter = `blur(${BLUR_PX}px)`;
-    // Overdraw slightly so the blur doesn't feather in transparent edges.
-    ctx.drawImage(bitmap, bg.x - BLUR_PX, bg.y - BLUR_PX, bg.w + BLUR_PX * 2, bg.h + BLUR_PX * 2);
-    ctx.filter = "none";
-
-    const fg = containRect(bitmap.width, bitmap.height, w, h);
-    ctx.drawImage(bitmap, fg.x, fg.y, fg.w, fg.h);
+    // Cover-crop only — fill the 16:11 card with the photo itself. No blurred
+    // backdrop behind a fitted copy (that read as "photo as background").
+    const cover = coverRect(bitmap.width, bitmap.height, w, h);
+    ctx.drawImage(bitmap, cover.x, cover.y, cover.w, cover.h);
 
     const out = await canvasToBlob(canvas);
     if (!out) return file;

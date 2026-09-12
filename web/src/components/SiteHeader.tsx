@@ -145,9 +145,20 @@ export function SiteHeader() {
                 </button>
               </div>
             ) : (
-              <Link href="/login" className="rounded-lg border border-white/20 px-4 py-2 text-sm font-medium text-[#D1D5DB] transition-all hover:border-white/40 hover:text-white">
-                Sign up
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/login?mode=signin"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-[#D1D5DB] transition-colors hover:text-white"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/login?mode=signup"
+                  className="rounded-lg border border-white/20 px-4 py-2 text-sm font-medium text-white transition-all hover:border-white/40 hover:bg-white/10"
+                >
+                  Sign Up
+                </Link>
+              </div>
             )}
             <Link href="/sell" className="btn-primary rounded-lg px-5 py-2 text-sm">
               List a Car
@@ -239,13 +250,22 @@ export function SiteHeader() {
               </button>
             </>
           ) : (
-            <Link
-              href="/login"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center justify-center rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white"
-            >
-              Sign up
-            </Link>
+            <>
+              <Link
+                href="/login?mode=signin"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-center rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/login?mode=signup"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-center rounded-xl bg-[#E8500A] px-5 py-3 text-sm font-semibold text-white"
+              >
+                Sign Up
+              </Link>
+            </>
           )}
         </div>
       </div>

@@ -103,15 +103,16 @@ export function AuthForm() {
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect") ?? "/dashboard";
   const callbackError = searchParams.get("error") ?? searchParams.get("error_description");
-  const [tab, setTab] = useState<Tab>("google");
+  const modeParam = searchParams.get("mode");
+  const initialPasswordMode: PasswordMode = modeParam === "signin" ? "signin" : "signup";
+  const [tab, setTab] = useState<Tab>(modeParam === "signin" || modeParam === "signup" ? "password" : "google");
 
   // Email state
   const [email, setEmail] = useState("");
   const [emailSent, setEmailSent] = useState(false);
 
-  // Password state
-  // Defaults to sign-up: the header CTA that leads here says "Sign up".
-  const [passwordMode, setPasswordMode] = useState<PasswordMode>("signup");
+  // Password state — initial mode comes from ?mode=signin|signup in the header links.
+  const [passwordMode, setPasswordMode] = useState<PasswordMode>(initialPasswordMode);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
