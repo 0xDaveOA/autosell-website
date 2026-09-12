@@ -64,7 +64,7 @@ export function CarListingCard({ car }: { car: PublicCarListing }) {
             src={src}
             alt={`${title} — photo ${safeIdx + 1}`}
             fill
-            className="object-cover object-center scale-[1.55] transition-transform duration-500 group-hover:scale-[1.6]"
+            className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
             sizes="(max-width:640px) 100vw, (max-width:1280px) 50vw, 360px"
             // Normalised to WebP at upload (lib/image-resize.ts); the optimizer
             // has nothing left to do, so serve straight from Supabase (zero cost).
