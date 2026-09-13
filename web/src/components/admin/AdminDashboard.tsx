@@ -9,6 +9,7 @@ import { LogOut, Plus, RefreshCw } from "lucide-react";
 import { AdminListingForm, type AdminListingFormMode } from "@/components/admin/AdminListingForm";
 import { MetaPostBadge } from "@/components/admin/MetaPostBadge";
 import { MetaSetupCheck } from "@/components/admin/MetaSetupCheck";
+import { AdminSellerUpsellLinks } from "@/components/admin/AdminSellerUpsellLinks";
 
 export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: boolean }) {
   const [rows, setRows] = useState<CarSubmission[]>([]);
@@ -251,7 +252,7 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
 
         <div className="mt-6 overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-white shadow-sm">
           {loading ? (
-            <p className="p-8 text-center text-neutral-500">Loading…</p>
+            <p className="p-8 text-center text-neutral-500">Loadingâ€¦</p>
           ) : filtered.length === 0 ? (
             <p className="p-8 text-center text-neutral-500">No rows.</p>
           ) : (
@@ -288,7 +289,7 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
                         <div>{r.seller_phone}</div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 font-semibold text-[var(--color-primary)]">
-                        ₵{r.price.toLocaleString()}
+                        â‚µ{r.price.toLocaleString()}
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex gap-1">
@@ -303,11 +304,11 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
                               <Image src={u} alt="" fill className="object-cover" unoptimized />
                             </a>
                           ))}
-                          {pics.length === 0 && <span className="text-xs text-neutral-400">—</span>}
+                          {pics.length === 0 && <span className="text-xs text-neutral-400">â€”</span>}
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-xs text-neutral-600">
-                        {(r.paystack_payment_status ?? "—").toString() || "—"}
+                        {(r.paystack_payment_status ?? "â€”").toString() || "â€”"}
                       </td>
                       <td className="px-3 py-3">
                         <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium capitalize">
@@ -342,6 +343,13 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
                           >
                             Edit details
                           </button>
+                          <AdminSellerUpsellLinks
+                            sellerPhone={r.seller_phone}
+                            sellerName={r.seller_name}
+                            year={r.year}
+                            make={r.car_make}
+                            model={r.car_model}
+                          />
                         </div>
                       </td>
                     </tr>
@@ -404,7 +412,7 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
                 onClick={() => void saveModal()}
                 className="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
-                {saving ? "Saving…" : "Save"}
+                {saving ? "Savingâ€¦" : "Save"}
               </button>
             </div>
           </div>

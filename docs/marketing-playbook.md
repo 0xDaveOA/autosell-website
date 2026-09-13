@@ -375,3 +375,50 @@ Collect five, then we can switch on the testimonials section with real quotes.
 - **Package names differ**: the homepage says Free / Premium / Complete; the "sell my car fast" guide says Basic / Promotion / Complete. Pick one set and make both match.
 - **Dealer pricing** (₵100/month up to 20 listings, ₵250/month unlimited) appears only in the dealers SEO guide — it isn't on the pricing section or in any signup flow. Either build it or remove it.
 - **No TikTok/YouTube** presence despite the Complete tier promising reels on both.
+
+---
+
+## 6. Seller ads upsell - WhatsApp scripts
+
+Copy-paste to sellers after a **free** listing is live and getting views/enquiries. Frame GHS 50 as **shared Meta + WhatsApp ad spend**, not a badge. Sellers can also self-serve via **Run Ads · ₵50** on [https://autosellgh.com/dashboard](https://autosellgh.com/dashboard).
+
+Admin: use the one-tap **Upsell** buttons on each submission row (opens WhatsApp to the seller with the script prefilled).
+
+### 6.1 After interest (views / people asking)
+
+```
+Hi {Name}
+
+Your {Year} {Make} {Model} is live and people are already looking at it.
+
+To put it in front of more serious buyers this week, we can run Meta (Facebook/Instagram) + WhatsApp ads for it.
+
+₵50 - we put money in too. Your car gets featured on Browse + the homepage for ~7 days while the ads run.
+
+Tap Run Ads · ₵50 on your dashboard:
+https://autosellgh.com/dashboard
+
+Or reply here and I'll set it up for you.
+```
+
+### 6.2 Soft follow-up (2-3 days later, still free)
+
+```
+Quick follow-up on your {Make} {Model} -
+
+Buyers are browsing, but ads usually bring faster enquiries.
+
+₵50 covers shared ad spend (Meta + WhatsApp). Same dashboard button: Run Ads · ₵50.
+
+Want me to run it this week?
+```
+
+### 6.3 Seller already asking how to get more buyers
+
+```
+Best next step: Run Ads · ₵50 on your dashboard.
+
+That's real promotion for your listing (not just a badge) - Meta ads + WhatsApp buyer drops, plus featured placement for about a week.
+
+https://autosellgh.com/dashboard
+```
