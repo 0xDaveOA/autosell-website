@@ -289,7 +289,7 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
                         <div>{r.seller_phone}</div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 font-semibold text-[var(--color-primary)]">
-                        â‚µ{r.price.toLocaleString()}
+                        ₵{r.price.toLocaleString()}
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex gap-1">
