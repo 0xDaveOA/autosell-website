@@ -165,8 +165,8 @@ alter table public.rental_partners
 --    unexpected depends on the view the script stops instead of silently
 --    dropping it. The column list is otherwise identical to
 --    supabase-security-hardening-1-views.sql (including listing_type and
---    monthly_rate), and SELECT is re-granted to anon/authenticated, with write
---    privileges revoked.
+--    monthly_rate); grants are reset by the hardening block at the end of this
+--    file.
 -- ---------------------------------------------------------------------------
 drop view if exists public.rental_listings_public;
 
@@ -206,15 +206,6 @@ where l.status in ('active')
 comment on view public.rental_listings_public is
   'Public projection of rental_listings joined to the partner''s public fields (business name, location). Excludes partner phone numbers, internal notes, contact_email and subscription columns.';
 
-grant select on public.rental_listings_public to anon, authenticated;
-
--- Supabase's default privileges give anon/authenticated ALL on newly created
--- relations in public, and a simple joined view is auto-updatable, so a fresh
--- view could accept writes straight into rental_listings / rental_partners.
--- Keep the recreated view read-only for the public roles.
-revoke insert, update, delete, truncate, references, trigger
-  on public.rental_listings_public from anon, authenticated;
-
 -- ---------------------------------------------------------------------------
 -- Verify (optional, run after the script):
 --   select id, business_name, created_at, commission_rate
@@ -239,3 +230,17 @@ revoke insert, update, delete, truncate, references, trigger
 --   where table_name = 'rental_listings_public' order by ordinal_position;
 --   -- partner_whatsapp_number / partner_contact_phone must NOT appear
 -- ---------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------
+-- 4. Hardening for BOTH public views, so a rebuild can never restore write
+--    grants. Supabase's default privileges give anon/authenticated ALL on
+--    newly created relations in public, and these simple views are
+--    auto-updatable, so write grants would let the public roles write straight
+--    into the base tables. Revoke everything, then grant SELECT only.
+--    car_listings_public itself is not changed by this script; it is included
+--    so both public views end up with the same read-only grants.
+-- ---------------------------------------------------------------------------
+revoke all on public.car_listings_public    from anon, authenticated, public;
+revoke all on public.rental_listings_public from anon, authenticated, public;
+grant select on public.car_listings_public    to anon, authenticated;
+grant select on public.rental_listings_public to anon, authenticated;
