@@ -14,7 +14,7 @@ import {
 import { TRANSMISSION_OPTIONS, FUEL_TYPE_OPTIONS } from "@/lib/listing-filters";
 
 const inputCls =
-  "mt-1 w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-sm text-[#1A1F2E] outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/15";
+  "mt-1.5 w-full rounded-xl border border-[#e2e6ea] bg-[#f9fafb] px-3.5 py-2.5 text-sm text-[#1a1f2e] outline-none transition focus:border-[#e8500a] focus:bg-white focus:ring-3 focus:ring-[#e8500a]/12";
 
 const labelCls = "block text-xs font-semibold uppercase tracking-wide text-neutral-500";
 
@@ -99,12 +99,12 @@ export function AdminListingForm({
       const uploaded: string[] = [];
       // Must live under submissions/ — the storage INSERT policy and
       // lib/validate-photo-url.ts both only accept submissions/ or rentals/.
-      const folder = `submissions/admin/${Date.now()}`;
+      const folder = `submissions/admin/${new Date().getTime()}`;
       for (const original of Array.from(list)) {
         if (!original.type.startsWith("image/")) continue;
         const file = await normalisePhoto(original);
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "_");
-        const path = `${folder}/${Date.now()}-${safeName}`;
+        const path = `${folder}/${new Date().getTime()}-${safeName}`;
         const { error: upErr } = await supabase.storage
           .from("car-photos")
           .upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
@@ -221,11 +221,11 @@ export function AdminListingForm({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 py-8">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#1a1f2e]/50 p-3 py-6 backdrop-blur-[2px] sm:p-4 sm:py-8">
       <div className="w-full max-w-3xl rounded-2xl bg-white shadow-2xl">
         <div className="sticky top-0 z-10 flex items-center justify-between rounded-t-2xl border-b bg-white px-6 py-4">
           <div>
-            <h2 className="text-lg font-bold text-[var(--color-secondary)]">
+            <h2 className="font-display text-lg font-bold text-[#1a1f2e]">
               {isEdit ? `Edit listing #${mode.row.id}` : "Add new listing"}
             </h2>
             <p className="text-xs text-neutral-500">
@@ -492,7 +492,7 @@ export function AdminListingForm({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-[var(--color-secondary)]">{title}</h3>
+      <h3 className="mb-3 flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-[#1a1f2e]"><span className="h-1.5 w-1.5 rounded-full bg-[#e8500a]" aria-hidden />{title}</h3>
       {children}
     </section>
   );

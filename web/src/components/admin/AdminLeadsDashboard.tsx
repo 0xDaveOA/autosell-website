@@ -2,7 +2,25 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, RefreshCw } from "lucide-react";
+import {
+  ClipboardCheck,
+  ExternalLink,
+  Eye,
+  FileText,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
+import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  AdminEmptyState,
+  AdminErrorBanner,
+  AdminLoadingSkeleton,
+  StatCard,
+  StatusBadge,
+  formatGhs,
+  formatShortDate,
+} from "@/components/admin/admin-ui";
 
 type Booking = {
   id: number;
@@ -37,10 +55,11 @@ const INTENT_LABEL: Record<string, string> = {
   decline: "Took the number",
 };
 
-function when(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("en-GH", { dateStyle: "medium", timeStyle: "short" });
-}
+const INTENT_STYLE: Record<string, string> = {
+  inspect: "border-[#ffd0bc] bg-[#fff0eb] text-[#c8420a]",
+  quote: "border-sky-200 bg-sky-50 text-sky-800",
+  decline: "border-slate-200 bg-slate-100 text-slate-600",
+};
 
 type LeadsPayload = {
   bookings: Booking[];
@@ -126,105 +145,190 @@ export function AdminLeadsDashboard() {
 
   const title = (id: number) => titles[id] ?? `Listing #${id}`;
   const paidCount = bookings.filter((b) => b.paystack_payment_status === "paid").length;
+  const scheduledOrDone = bookings.filter(
+    (b) => b.status === "scheduled" || b.status === "done"
+  ).length;
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 md:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#1A1F2E]">Inspection leads</h1>
-          <p className="mt-1 text-sm text-[#6B7280]">
-            {paidCount} paid {paidCount === 1 ? "booking" : "bookings"} · {bookings.length} total ·{" "}
-            {reveals.length} contact reveals
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/admin"
-            className="btn-outline font-display rounded-lg px-4 py-2 text-sm font-semibold"
-          >
-            Car submissions
-          </Link>
-          <button
-            type="button"
-            onClick={refresh}
-            className="btn-outline font-display flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden />
-            Refresh
-          </button>
-        </div>
+    <AdminShell
+      active="leads"
+      title="Inspection Leads"
+      subtitle="Paid pre-purchase inspections & buyer contact reveals"
+      onRefresh={() => void refresh()}
+      refreshing={loading}
+    >
+      {error && <AdminErrorBanner message={error} onRetry={() => void refresh()} />}
+
+      {/* KPI overview strip */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
+        <StatCard label="Paid bookings" value={paidCount} tone="green" />
+        <StatCard label="Total bookings" value={bookings.length} tone="slate" />
+        <StatCard label="Scheduled / Done" value={scheduledOrDone} tone="sky" />
+        <StatCard label="Contact reveals" value={reveals.length} tone="orange" />
       </div>
 
-      {error && (
-        <p className="mt-4 rounded-lg bg-[#FEF2F2] px-3 py-2 text-sm text-[#B91C1C]">{error}</p>
-      )}
-
-      {loading ? (
-        <p className="mt-10 flex items-center gap-2 text-sm text-[#6B7280]">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading…
-        </p>
-      ) : (
-        <>
-          {/* ---------------- bookings ---------------- */}
-          <h2 className="font-display mt-10 text-lg font-bold text-[#1A1F2E]">Bookings</h2>
-          {bookings.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-[#E2E6EA] bg-[#F9FAFB] p-6 text-sm text-[#6B7280]">
-              No inspection bookings yet.
+      {/* Inspection bookings section */}
+      <section className="mt-6 overflow-hidden rounded-2xl border border-[#e2e6ea] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+        <div className="flex items-center justify-between border-b border-[#eef0f3] px-4 py-3.5 sm:px-5">
+          <div>
+            <h2 className="font-display text-base font-bold text-[#1a1f2e]">
+              Inspection bookings
+            </h2>
+            <p className="text-xs text-[#6b7280]">
+              Track payment status, assign mechanics, and attach inspection reports.
             </p>
-          ) : (
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[900px] border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-[#E2E6EA] text-left text-xs uppercase tracking-wide text-[#6B7280]">
-                    <th className="py-2 pr-3">When</th>
-                    <th className="py-2 pr-3">Car</th>
-                    <th className="py-2 pr-3">Buyer</th>
-                    <th className="py-2 pr-3">Paid</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2">Report</th>
+          </div>
+          <span className="rounded-full bg-[#f4f6f8] px-2.5 py-0.5 text-xs font-semibold text-[#1a1f2e] tabular-nums">
+            {bookings.length}
+          </span>
+        </div>
+
+        {loading ? (
+          <AdminLoadingSkeleton rows={3} />
+        ) : bookings.length === 0 ? (
+          <AdminEmptyState
+            icon={<ClipboardCheck className="h-6 w-6" aria-hidden />}
+            title="No inspection bookings yet"
+            description="When buyers book a pre-purchase vehicle inspection, their request and payment status will appear here."
+          />
+        ) : (
+          <>
+            {/* Mobile booking cards */}
+            <div className="divide-y divide-[#eef0f3] md:hidden">
+              {bookings.map((b) => (
+                <article key={b.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        href={`/cars/${b.listing_id}`}
+                        title={title(b.listing_id)}
+                        className="flex min-w-0 max-w-full items-center gap-1 font-display text-sm font-bold text-[#1a1f2e] hover:text-[#e8500a]"
+                      >
+                        <span className="min-w-0 truncate">{title(b.listing_id)}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0 opacity-50" aria-hidden />
+                      </Link>
+                      {b.car_location && (
+                        <div className="mt-0.5 flex items-center gap-1 text-xs text-[#6b7280]">
+                          <MapPin className="h-3 w-3 shrink-0 text-[#9ca3af]" aria-hidden />
+                          <span>{b.car_location}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <StatusBadge status={b.paystack_payment_status} />
+                      <div className="mt-1 font-display text-sm font-bold text-[#e8500a] tabular-nums">
+                        {formatGhs(b.amount_ghs)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl bg-[#f9fafb] px-3 py-2 text-xs">
+                    <div className="font-semibold text-[#1a1f2e]">{b.buyer_name ?? "—"}</div>
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[#6b7280]">
+                      {b.buyer_email && (
+                        <span className="inline-flex items-center gap-1">
+                          <Mail className="h-3 w-3 text-[#9ca3af]" aria-hidden />
+                          {b.buyer_email}
+                        </span>
+                      )}
+                      {b.buyer_phone && (
+                        <a
+                          href={`tel:${b.buyer_phone}`}
+                          className="inline-flex items-center gap-1 hover:text-[#e8500a]"
+                        >
+                          <Phone className="h-3 w-3 text-[#9ca3af]" aria-hidden />
+                          {b.buyer_phone}
+                        </a>
+                      )}
+                    </div>
+                    <div className="mt-1 text-[11px] text-[#9ca3af]">
+                      Booked {formatShortDate(b.created_at)}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#6b7280]">
+                        Booking status
+                      </label>
+                      <select
+                        value={b.status}
+                        onChange={(e) => void patch(b.id, { status: e.target.value })}
+                        className="mt-1 w-full rounded-xl border border-[#e2e6ea] bg-white px-3 py-2 text-xs font-semibold capitalize text-[#1a1f2e] outline-none focus:border-[#e8500a]"
+                      >
+                        {BOOKING_STATUSES.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#6b7280]">
+                        Report link
+                      </label>
+                      <input
+                        defaultValue={b.report_url ?? ""}
+                        placeholder="https://…"
+                        onBlur={(e) => {
+                          if (e.target.value !== (b.report_url ?? "")) {
+                            void patch(b.id, { report_url: e.target.value });
+                          }
+                        }}
+                        className="mt-1 w-full rounded-xl border border-[#e2e6ea] bg-[#f9fafb] px-3 py-2 text-xs text-[#1a1f2e] outline-none focus:border-[#e8500a] focus:bg-white"
+                      />
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Desktop booking table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="min-w-full text-left text-sm">
+                <thead className="border-b border-[#e2e6ea] bg-[#f9fafb] text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">
+                  <tr>
+                    <th className="py-3 pl-5 pr-3">Car &amp; Date</th>
+                    <th className="px-3 py-3">Buyer</th>
+                    <th className="px-3 py-3">Payment</th>
+                    <th className="px-3 py-3">Status</th>
+                    <th className="py-3 pl-3 pr-5">Report link</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-[#eef0f3]">
                   {bookings.map((b) => (
-                    <tr key={b.id} className="border-b border-[#F3F4F6] align-top">
-                      <td className="py-3 pr-3 text-xs text-[#6B7280]">{when(b.created_at)}</td>
-                      <td className="py-3 pr-3">
+                    <tr key={b.id} className="align-top transition hover:bg-[#f9fafb]/80">
+                      <td className="py-3.5 pl-5 pr-3">
                         <Link
                           href={`/cars/${b.listing_id}`}
-                          className="font-semibold text-[#1A1F2E] hover:underline"
+                          className="inline-flex items-center gap-1 font-semibold text-[#1a1f2e] hover:text-[#e8500a]"
                         >
-                          {title(b.listing_id)}
+                          <span>{title(b.listing_id)}</span>
+                          <ExternalLink className="h-3 w-3 opacity-40" aria-hidden />
                         </Link>
-                        <div className="text-xs text-[#9CA3AF]">{b.car_location ?? "—"}</div>
-                      </td>
-                      <td className="py-3 pr-3">
-                        <div className="text-[#1A1F2E]">{b.buyer_name ?? "—"}</div>
-                        <div className="text-xs text-[#6B7280]">{b.buyer_email ?? "—"}</div>
-                        {b.buyer_phone && (
-                          <div className="text-xs text-[#6B7280]">{b.buyer_phone}</div>
-                        )}
-                      </td>
-                      <td className="py-3 pr-3">
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                            b.paystack_payment_status === "paid"
-                              ? "bg-[#E8F6F1] text-[#00694a]"
-                              : b.paystack_payment_status === "refunded"
-                                ? "bg-[#FEF3C7] text-[#92400E]"
-                                : "bg-[#F3F4F6] text-[#6B7280]"
-                          }`}
-                        >
-                          {b.paystack_payment_status}
-                        </span>
-                        <div className="mt-1 text-xs text-[#6B7280]">
-                          {b.amount_ghs != null ? `₵${Number(b.amount_ghs).toLocaleString("en-GH")}` : "—"}
+                        <div className="mt-0.5 text-xs text-[#6b7280]">
+                          {b.car_location ?? "—"} · {formatShortDate(b.created_at)}
                         </div>
                       </td>
-                      <td className="py-3 pr-3">
+                      <td className="px-3 py-3.5 text-xs">
+                        <div className="font-semibold text-[#1a1f2e]">{b.buyer_name ?? "—"}</div>
+                        <div className="mt-0.5 text-[#6b7280]">{b.buyer_email ?? "—"}</div>
+                        {b.buyer_phone && (
+                          <div className="mt-0.5 text-[#6b7280]">{b.buyer_phone}</div>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3.5">
+                        <StatusBadge status={b.paystack_payment_status} />
+                        <div className="mt-1 font-display text-sm font-bold text-[#e8500a] tabular-nums">
+                          {formatGhs(b.amount_ghs)}
+                        </div>
+                      </td>
+                      <td className="px-3 py-3.5">
                         <select
+                          aria-label={`Booking status for ${title(b.listing_id)}`}
                           value={b.status}
-                          onChange={(e) => patch(b.id, { status: e.target.value })}
-                          className="rounded-lg border border-[#E2E6EA] bg-white px-2 py-1 text-xs"
+                          onChange={(e) => void patch(b.id, { status: e.target.value })}
+                          className="rounded-lg border border-[#e2e6ea] bg-white px-2.5 py-1.5 text-xs font-semibold capitalize text-[#1a1f2e] outline-none focus:border-[#e8500a]"
                         >
                           {BOOKING_STATUSES.map((s) => (
                             <option key={s} value={s}>
@@ -233,73 +337,137 @@ export function AdminLeadsDashboard() {
                           ))}
                         </select>
                       </td>
-                      <td className="py-3">
-                        <input
-                          defaultValue={b.report_url ?? ""}
-                          placeholder="Report link"
-                          onBlur={(e) => {
-                            if (e.target.value !== (b.report_url ?? "")) {
-                              patch(b.id, { report_url: e.target.value });
-                            }
-                          }}
-                          className="w-40 rounded-lg border border-[#E2E6EA] bg-white px-2 py-1 text-xs"
-                        />
+                      <td className="py-3.5 pl-3 pr-5">
+                        <div className="relative max-w-[220px]">
+                          <FileText
+                            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9ca3af]"
+                            aria-hidden
+                          />
+                          <input
+                            defaultValue={b.report_url ?? ""}
+                            placeholder="Paste report link…"
+                            onBlur={(e) => {
+                              if (e.target.value !== (b.report_url ?? "")) {
+                                void patch(b.id, { report_url: e.target.value });
+                              }
+                            }}
+                            className="w-full rounded-lg border border-[#e2e6ea] bg-[#f9fafb] py-1.5 pl-8 pr-2.5 text-xs text-[#1a1f2e] outline-none focus:border-[#e8500a] focus:bg-white"
+                          />
+                        </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          )}
+          </>
+        )}
+      </section>
 
-          {/* ---------------- reveals ---------------- */}
-          <h2 className="font-display mt-12 text-lg font-bold text-[#1A1F2E]">Contact reveals</h2>
-          <p className="mt-1 text-sm text-[#6B7280]">
-            Every time a buyer took a seller&apos;s number. Useful for checking whether a sale a
-            seller reported really came through AutoSell.
-          </p>
-          {reveals.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-[#E2E6EA] bg-[#F9FAFB] p-6 text-sm text-[#6B7280]">
-              No reveals yet.
+      {/* Contact reveals section */}
+      <section className="mt-6 overflow-hidden rounded-2xl border border-[#e2e6ea] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+        <div className="flex items-center justify-between border-b border-[#eef0f3] px-4 py-3.5 sm:px-5">
+          <div>
+            <h2 className="font-display text-base font-bold text-[#1a1f2e]">Contact reveals</h2>
+            <p className="text-xs text-[#6b7280]">
+              Every time a buyer took a seller&apos;s number — useful for verifying sales sourced
+              through AutoSell.
             </p>
-          ) : (
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[700px] border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-[#E2E6EA] text-left text-xs uppercase tracking-wide text-[#6B7280]">
-                    <th className="py-2 pr-3">When</th>
-                    <th className="py-2 pr-3">Car</th>
-                    <th className="py-2 pr-3">Buyer</th>
-                    <th className="py-2">Intent</th>
+          </div>
+          <span className="rounded-full bg-[#f4f6f8] px-2.5 py-0.5 text-xs font-semibold text-[#1a1f2e] tabular-nums">
+            {reveals.length}
+          </span>
+        </div>
+
+        {loading ? (
+          <AdminLoadingSkeleton rows={3} />
+        ) : reveals.length === 0 ? (
+          <AdminEmptyState
+            icon={<Eye className="h-6 w-6" aria-hidden />}
+            title="No contact reveals yet"
+            description="Buyer contact reveal events will be logged here automatically."
+          />
+        ) : (
+          <>
+            {/* Mobile reveal cards */}
+            <div className="divide-y divide-[#eef0f3] md:hidden">
+              {reveals.map((r) => (
+                <article key={r.id} className="p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link
+                      href={`/cars/${r.listing_id}`}
+                      title={title(r.listing_id)}
+                      className="min-w-0 flex-1 break-words font-display text-sm font-bold text-[#1a1f2e] hover:text-[#e8500a]"
+                    >
+                      {title(r.listing_id)}
+                    </Link>
+                    <span
+                      className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                        INTENT_STYLE[r.intent] ?? "border-slate-200 bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {INTENT_LABEL[r.intent] ?? r.intent}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-xs text-[#6b7280]">
+                    <div>
+                      <span className="font-semibold text-[#1a1f2e]">{r.buyer_name ?? "—"}</span>
+                      {r.buyer_email && <span className="ml-1.5">{r.buyer_email}</span>}
+                    </div>
+                  </div>
+                  <div className="mt-1 text-[11px] text-[#9ca3af]">
+                    {formatShortDate(r.created_at)}
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Desktop reveal table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="min-w-full text-left text-sm">
+                <thead className="border-b border-[#e2e6ea] bg-[#f9fafb] text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">
+                  <tr>
+                    <th className="py-3 pl-5 pr-3">When</th>
+                    <th className="px-3 py-3">Car</th>
+                    <th className="px-3 py-3">Buyer</th>
+                    <th className="py-3 pl-3 pr-5 text-right">Intent</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-[#eef0f3]">
                   {reveals.map((r) => (
-                    <tr key={r.id} className="border-b border-[#F3F4F6]">
-                      <td className="py-2.5 pr-3 text-xs text-[#6B7280]">{when(r.created_at)}</td>
-                      <td className="py-2.5 pr-3">
+                    <tr key={r.id} className="transition hover:bg-[#f9fafb]/80">
+                      <td className="whitespace-nowrap py-3 pl-5 pr-3 text-xs text-[#6b7280]">
+                        {formatShortDate(r.created_at)}
+                      </td>
+                      <td className="px-3 py-3">
                         <Link
                           href={`/cars/${r.listing_id}`}
-                          className="text-[#1A1F2E] hover:underline"
+                          className="font-semibold text-[#1a1f2e] hover:text-[#e8500a]"
                         >
                           {title(r.listing_id)}
                         </Link>
                       </td>
-                      <td className="py-2.5 pr-3">
-                        <div className="text-[#1A1F2E]">{r.buyer_name ?? "—"}</div>
-                        <div className="text-xs text-[#6B7280]">{r.buyer_email ?? "—"}</div>
+                      <td className="px-3 py-3 text-xs">
+                        <div className="font-semibold text-[#1a1f2e]">{r.buyer_name ?? "—"}</div>
+                        <div className="text-[#6b7280]">{r.buyer_email ?? "—"}</div>
                       </td>
-                      <td className="py-2.5 text-xs text-[#6B7280]">
-                        {INTENT_LABEL[r.intent] ?? r.intent}
+                      <td className="py-3 pl-3 pr-5 text-right">
+                        <span
+                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                            INTENT_STYLE[r.intent] ?? "border-slate-200 bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {INTENT_LABEL[r.intent] ?? r.intent}
+                        </span>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          )}
-        </>
-      )}
-    </div>
+          </>
+        )}
+      </section>
+    </AdminShell>
   );
 }
