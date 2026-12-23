@@ -22,24 +22,35 @@ export function listingEnquiryWaLink(opts: {
   return waLink(msg);
 }
 
+/** Canonical public origin used in rental enquiry messages so AutoSell can route them. */
+export const RENTAL_LISTING_PUBLIC_ORIGIN = "https://www.autosellgh.com";
+
 /**
- * Renter enquiry for a rental listing — routes to the PARTNER's own WhatsApp
- * number (rentals are partner-operated, not AutoSell-brokered), falling back
- * to AutoSell's number only if the partner has neither whatsapp_number nor
- * contact_phone populated.
+ * Renter enquiry for a rental listing — always routes to AutoSell's own
+ * business WhatsApp (`NEXT_PUBLIC_WHATSAPP_E164`, default 233505677556), never
+ * the partner's number. AutoSell receives the enquiry, logs the click in
+ * `rental_enquiries`, and routes it to the partner, which is how bookings
+ * AutoSell brings in are attributed for commission.
+ *
+ * The pre-filled message carries everything needed to route it: vehicle
+ * (year make model), partner business name, listing ID and the full listing URL.
  */
 export function rentalEnquiryWaLink(opts: {
   id: number;
   title: string;
+  /** Model year, if known — prefixed to the title unless already in it. */
+  year?: string | number | null;
+  partnerName?: string | null;
   dailyRate?: number | null;
   monthlyRate?: number | null;
   listingType?: "rent" | "lease" | "both";
   location: string;
-  siteUrl: string;
-  partnerWhatsapp?: string | null;
+  /** Accepted for call-site compatibility; rental links always use the canonical www URL. */
+  siteUrl?: string;
+  /** Rental dates, only if the UI already captures them (it currently doesn't). */
+  dates?: string | null;
 }): string {
-  const base = opts.siteUrl.replace(/\/$/, "");
-  const url = `${base}/rentals/${opts.id}`;
+  const url = `${RENTAL_LISTING_PUBLIC_ORIGIN}/rentals/${opts.id}`;
   const type = opts.listingType ?? "rent";
   const parts: string[] = [];
   if ((type === "rent" || type === "both") && opts.dailyRate) {
@@ -51,12 +62,20 @@ export function rentalEnquiryWaLink(opts: {
   const rateStr = parts.length ? parts.join(" · ") : "";
   const loc = opts.location.trim() ? ` · ${opts.location.trim()}` : "";
   const verb = type === "lease" ? "leasing" : "renting";
-  const msg = `Hi! I'm interested in ${verb} #${opts.id}: ${opts.title}${rateStr ? ` (${rateStr})` : ""}${loc}. ${url}`;
-  const number = opts.partnerWhatsapp?.trim();
-  if (number) {
-    return `https://wa.me/${number.replace(/[^\d]/g, "")}?text=${encodeURIComponent(msg)}`;
-  }
-  return waLink(msg);
+
+  const title = opts.title.trim();
+  const year = opts.year != null ? String(opts.year).trim() : "";
+  const vehicle = year && !title.startsWith(year) ? `${year} ${title}` : title;
+  const partner = opts.partnerName?.trim();
+  const dates = opts.dates?.trim();
+
+  const lines = [
+    `Hi AutoSell Ghana! I'm interested in ${verb} #${opts.id}: ${vehicle}${rateStr ? ` (${rateStr})` : ""}${loc}.`,
+    ...(partner ? [`Partner: ${partner}`] : []),
+    ...(dates ? [`Dates: ${dates}`] : []),
+    `Listing: ${url}`,
+  ];
+  return waLink(lines.join("\n"));
 }
 
 /**

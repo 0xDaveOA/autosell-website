@@ -136,7 +136,7 @@ export default async function RentalsPage({ searchParams }: { searchParams: Prom
             Rent or Lease a Car in Ghana
           </h1>
           <p className="mt-4 text-lg text-green-100">
-            Daily hire or long-term lease — browse verified vehicles from local rental partners and message them directly.
+            Daily hire or long-term lease — browse verified vehicles from local rental partners and enquire with AutoSell on WhatsApp.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a
@@ -178,8 +178,8 @@ export default async function RentalsPage({ searchParams }: { searchParams: Prom
               {
                 n: "3",
                 icon: "💬",
-                title: "WhatsApp the partner",
-                desc: "Message the rental partner directly to check availability and confirm booking.",
+                title: "WhatsApp Us",
+                desc: "Message AutoSell on WhatsApp to check availability and confirm your booking.",
               },
             ].map((s) => (
               <div key={s.n} className="flex flex-col items-start gap-3 sm:items-center sm:text-center">
@@ -374,7 +374,7 @@ export default async function RentalsPage({ searchParams }: { searchParams: Prom
             {/* Partner CTA */}
             <div className="mt-4 rounded-2xl border border-[#00875a]/20 bg-[#e6f6f0] p-4 text-center">
               <p className="text-sm font-semibold text-[#1a1f2e]">Run a car rental business?</p>
-              <p className="mt-1 text-xs text-[#4B5563]">List your fleet for free.</p>
+              <p className="mt-1 text-xs text-[#4B5563]">Free to join — no upfront fee.</p>
               <Link
                 href="/rent-with-us"
                 className="mt-3 inline-block rounded-lg bg-[#00875a] px-4 py-2 text-xs font-bold text-white hover:opacity-90"

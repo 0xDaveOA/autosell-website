@@ -39,7 +39,7 @@ export type RentalListing = {
 
 export type RentalPartnerSummary = Pick<
   RentalPartner,
-  "id" | "business_name" | "location" | "whatsapp_number" | "contact_phone" | "status"
+  "id" | "business_name" | "location" | "status"
 >;
 
 export type RentalListingWithPartner = RentalListing & {

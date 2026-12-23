@@ -9,7 +9,7 @@ export const metadata: Metadata = seoGuideMetadata({
   path,
   title: "Car Rental Partners in Ghana | List on AutoSell.gh",
   description:
-    "Run a car rental business in Ghana? Partner with AutoSell.gh to reach renters online. List your fleet for free.",
+    "Run a car rental business in Ghana? Partner with AutoSell.gh to reach renters online. Free to join, no upfront fee.",
 });
 
 export default function CarRentalGhanaPage() {
