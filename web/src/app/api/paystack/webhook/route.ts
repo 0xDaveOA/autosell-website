@@ -4,6 +4,7 @@ import { verifyPaystackSignature } from "@/lib/paystack-verify";
 import { isFeaturedPackage } from "@/lib/car-submission-insert";
 import { isPaidAmountSufficient } from "@/lib/paystack-config";
 import { markInspectionPaid } from "@/lib/inspection-payment";
+import { isBoostPayment, settleBoostPayment } from "@/lib/boost-payment";
 
 export const runtime = "nodejs";
 
@@ -23,8 +24,11 @@ type PaystackHook = {
     metadata?: {
       submission_id?: string | number;
       submissionId?: string | number;
-      /** "inspection" routes to the inspection handler; anything else is a listing payment. */
+      /** "inspection" routes to the inspection handler; "boost" to the boost handler; anything else is a listing payment. */
       kind?: string;
+      /** Set by boost checkouts started before kind: "boost" existed. */
+      boost?: boolean | string;
+      listing_id?: string | number;
     };
   };
 };
@@ -74,6 +78,27 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, skipped: true, reason: "inspection_not_settled" });
     }
     return NextResponse.json({ ok: true, kind: "inspection", status: result.status });
+  }
+
+  /**
+   * Run Ads boosts (₵50 / 7 days). Settled in their own module with an exact
+   * ₵50 / GHS check, and idempotent on reference. This must run before the
+   * generic listing path below, which would otherwise mark the listing's own
+   * package payment as paid.
+   */
+  if (isBoostPayment(ref, meta)) {
+    if (!ref) return NextResponse.json({ ok: true, skipped: true });
+    const result = await settleBoostPayment({
+      reference: ref,
+      paidPesewas: payload.data?.amount,
+      currency: payload.data?.currency,
+      metadata: meta,
+    });
+    if (!result.ok) {
+      console.error("[paystack webhook] boost settle failed", { ref, error: result.error });
+      return NextResponse.json({ ok: true, skipped: true, reason: "boost_not_settled" });
+    }
+    return NextResponse.json({ ok: true, kind: "boost", status: result.status });
   }
 
   const sidRaw = meta?.submission_id ?? meta?.submissionId;

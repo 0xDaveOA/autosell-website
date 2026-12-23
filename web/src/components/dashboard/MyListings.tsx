@@ -25,15 +25,39 @@ function statusLabel(s: string) {
   return map[s] ?? s;
 }
 
+/** Featured right now? Legacy featured listings (featured_until NULL) never expire. */
+function isActivelyFeatured(car: CarSubmission): boolean {
+  if (!car.featured) return false;
+  if (!car.featured_until) return true;
+  return new Date(car.featured_until).getTime() > Date.now();
+}
+
 function canBoostListing(car: CarSubmission): boolean {
   const pkg = String(car.package_type ?? "free").toLowerCase();
+  // Shown again once a boost has ended (featured_until passed), even if the
+  // daily expiry job has not yet cleared `featured`.
   return (
     car.status === "completed" &&
-    !car.featured &&
+    !isActivelyFeatured(car) &&
     car.paystack_payment_status !== "paid" &&
     (pkg === "free" || pkg === "premium")
   );
 }
+
+function activeBoostUntil(car: CarSubmission): string | null {
+  if (!car.featured || !car.featured_until) return null;
+  const t = new Date(car.featured_until).getTime();
+  if (!Number.isFinite(t) || t <= Date.now()) return null;
+  return new Date(t).toLocaleDateString("en-GH", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Africa/Accra",
+  });
+}
+
+const LISTING_COLUMNS =
+  "id, car_make, car_model, year, price, status, created_at, location, package_type, featured, paystack_payment_status";
 
 interface Props {
   userId: string;
@@ -43,13 +67,17 @@ export async function MyListings({ userId }: Props) {
   let listings: CarSubmission[] = [];
   try {
     const supabase = await createClient();
-    const { data } = await supabase
-      .from("car_submissions")
-      .select(
-        "id, car_make, car_model, year, price, status, created_at, location, package_type, featured, paystack_payment_status"
-      )
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+    const query = (columns: string) =>
+      supabase
+        .from("car_submissions")
+        .select(columns)
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+    const { data: withUntil, error } = await query(`${LISTING_COLUMNS}, featured_until`);
+    // Before scripts/supabase-boost-featured-until.sql is run the column does
+    // not exist yet — fall back so the dashboard still lists the seller's cars.
+    let data: unknown = withUntil;
+    if (error) ({ data } = await query(LISTING_COLUMNS));
     listings = (data ?? []) as CarSubmission[];
   } catch {
     // Supabase not configured
@@ -122,6 +150,11 @@ export async function MyListings({ userId }: Props) {
             </span>
 
             {canBoost && <BoostListingButton listingId={car.id} title={title} />}
+            {!canBoost && activeBoostUntil(car) && (
+              <span className="shrink-0 text-xs font-medium text-[#6B7280]">
+                Ads running until {activeBoostUntil(car)}
+              </span>
+            )}
 
             {/* Only a published car can be reported sold — a pending or rejected one
                 has never been in front of a buyer. */}
