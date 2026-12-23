@@ -374,7 +374,7 @@ export default async function RentalsPage({ searchParams }: { searchParams: Prom
             {/* Partner CTA */}
             <div className="mt-4 rounded-2xl border border-[#00875a]/20 bg-[#e6f6f0] p-4 text-center">
               <p className="text-sm font-semibold text-[#1a1f2e]">Run a car rental business?</p>
-              <p className="mt-1 text-xs text-[#4B5563]">Free to list for your first 3 months.</p>
+              <p className="mt-1 text-xs text-[#4B5563]">Free to join — no upfront fee.</p>
               <Link
                 href="/rent-with-us"
                 className="mt-3 inline-block rounded-lg bg-[#00875a] px-4 py-2 text-xs font-bold text-white hover:opacity-90"

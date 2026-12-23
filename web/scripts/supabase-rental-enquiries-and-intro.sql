@@ -1,28 +1,22 @@
 -- ===========================================================================
--- RENTAL PARTNER MODEL: enquiry attribution + 3-month intro period
+-- RENTAL PARTNER MODEL: enquiry attribution + 10% commission on
+-- AutoSell-sourced bookings
 --
 -- >>> RUN THIS *BEFORE* MERGING / DEPLOYING THE APP CODE. <<<
 --
--- Dave's decision (23 Dec 2026): rental partners list free for an intro period
--- (default 3 months from each partner's sign-up). After that, AutoSell takes a
--- 10% commission ONLY on bookings AutoSell brings in, i.e. bookings that came
--- through an AutoSell enquiry. Nothing here computes or charges commission.
+-- Dave's decision (23 Dec 2026, updated 7:46 AM): there is NO free intro
+-- period. Joining is free with no upfront fee. From the day a partner joins,
+-- AutoSell takes a 10% commission ONLY on bookings AutoSell brings in, i.e.
+-- bookings that came through an AutoSell enquiry. Partners' own bookings stay
+-- 100% theirs. Nothing here computes or charges commission.
 --
 -- Adds:
 --   1. rental_enquiries — one row per WhatsApp enquiry click on a rental
 --      listing (listing, partner, time, source, page path). No renter PII.
---      Written only by POST /api/rentals/enquiry (service role).
---   2. rental_partners.intro_starts_at / intro_ends_at — the free intro window.
---      The existing placeholder columns (subscription_tier, subscription_status,
---      paystack_customer_code) are text/billing identifiers with no date
---      semantics, so they are left untouched and new date columns are added.
---   3. rental_partners.commission_rate — default 0.10 (10%).
---   4. A BEFORE INSERT trigger that fills the intro dates for every new
---      partner (public signup and admin-created alike): start = created_at
---      (sign-up), end = start + 3 months.
---   5. Backfill of intro dates for existing partners from their created_at.
+--      Server-write only (POST /api/rentals/enquiry, service role).
+--   2. rental_partners.commission_rate — default 0.10 (10%).
 --
---   6. rental_listings_public is recreated WITHOUT partner_whatsapp_number and
+--   3. rental_listings_public is recreated WITHOUT partner_whatsapp_number and
 --      partner_contact_phone, so partner phone numbers are no longer readable
 --      with the public anon key. Every rental WhatsApp enquiry now goes to
 --      AutoSell's own number. Safe to run before the new code is deployed: the
@@ -30,10 +24,12 @@
 --      two phone fields as optional (missing -> falls back to AutoSell's
 --      number). Nothing else in the repo reads those two columns.
 --
+-- No intro-period columns are added. partner created_at already records when a
+-- partner joined, so no separate partner_since column is needed.
+--
 -- Does NOT touch car_listings_public or any policy on existing tables.
 --
--- Safe to re-run (idempotent). The backfill only fills NULL intro dates, so a
--- re-run never overwrites dates an admin adjusted by hand.
+-- Safe to re-run (idempotent).
 -- ===========================================================================
 
 
@@ -125,19 +121,13 @@ create trigger rental_enquiries_set_partner
 
 
 -- ---------------------------------------------------------------------------
--- 2 + 3. Intro period and commission rate on rental_partners
+-- 2. Commission rate on rental_partners
 -- ---------------------------------------------------------------------------
 alter table public.rental_partners
-  add column if not exists intro_starts_at timestamptz,
-  add column if not exists intro_ends_at   timestamptz,
   add column if not exists commission_rate numeric not null default 0.10;
 
-comment on column public.rental_partners.intro_starts_at is
-  'Start of the free intro period. Defaults to the partner''s sign-up (created_at).';
-comment on column public.rental_partners.intro_ends_at is
-  'End of the free intro period. Defaults to intro_starts_at + 3 months.';
 comment on column public.rental_partners.commission_rate is
-  'Commission AutoSell takes on bookings it sourced, after the intro period. 0.10 = 10%. Not charged automatically.';
+  'Commission AutoSell takes on bookings it sourced, from the day the partner joins. 0.10 = 10%. Not charged automatically.';
 
 -- Guard against nonsense rates if someone edits by hand (0..1 = 0%..100%).
 do $$
@@ -154,42 +144,17 @@ begin
 end
 $$;
 
--- Column-level UPDATE grants from the lockdown script are unaffected: these
--- new columns are not granted to authenticated, so partners cannot edit their
--- own intro dates or rate.
+-- Column-level UPDATE grants from the lockdown script are unaffected: this
+-- new column is not granted to authenticated, so partners cannot edit their
+-- own rate.
 
-
--- ---------------------------------------------------------------------------
--- 4. Default intro dates for new partners
--- ---------------------------------------------------------------------------
-create or replace function public.rental_partners_set_intro_period()
-returns trigger
-language plpgsql
-as $$
-begin
-  new.intro_starts_at := coalesce(new.intro_starts_at, new.created_at, now());
-  new.intro_ends_at   := coalesce(new.intro_ends_at, new.intro_starts_at + interval '3 months');
-  return new;
-end;
-$$;
-
+-- Clean-up in case an earlier draft of this script (which added intro-period
+-- columns) was ever run. No-ops on a fresh database.
 drop trigger if exists rental_partners_set_intro_period on public.rental_partners;
-create trigger rental_partners_set_intro_period
-  before insert on public.rental_partners
-  for each row
-  execute procedure public.rental_partners_set_intro_period();
-
-
--- ---------------------------------------------------------------------------
--- 5. Backfill existing partners
--- ---------------------------------------------------------------------------
-update public.rental_partners
-set intro_starts_at = coalesce(intro_starts_at, created_at, now())
-where intro_starts_at is null;
-
-update public.rental_partners
-set intro_ends_at = intro_starts_at + interval '3 months'
-where intro_ends_at is null;
+drop function if exists public.rental_partners_set_intro_period();
+alter table public.rental_partners
+  drop column if exists intro_starts_at,
+  drop column if exists intro_ends_at;
 
 
 -- ---------------------------------------------------------------------------
@@ -252,7 +217,7 @@ revoke insert, update, delete, truncate, references, trigger
 
 -- ---------------------------------------------------------------------------
 -- Verify (optional, run after the script):
---   select id, business_name, created_at, intro_starts_at, intro_ends_at, commission_rate
+--   select id, business_name, created_at, commission_rate
 --   from public.rental_partners order by id;
 --
 --   select relname, relrowsecurity from pg_class where relname = 'rental_enquiries';
