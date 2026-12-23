@@ -11,7 +11,7 @@
 -- Adds:
 --   1. rental_enquiries — one row per WhatsApp enquiry click on a rental
 --      listing (listing, partner, time, source, page path). No renter PII.
---      Written by POST /api/rentals/enquiry (service role); anon INSERT allowed by policy.
+--      Written only by POST /api/rentals/enquiry (service role).
 --   2. rental_partners.intro_starts_at / intro_ends_at — the free intro window.
 --      The existing placeholder columns (subscription_tier, subscription_status,
 --      paystack_customer_code) are text/billing identifiers with no date
@@ -60,45 +60,35 @@ create index if not exists rental_enquiries_created_idx
   on public.rental_enquiries (created_at desc);
 
 comment on table public.rental_enquiries is
-  'One row per WhatsApp enquiry click on a rental listing, for attributing bookings AutoSell sourced. No renter PII. Insert-only for anon/authenticated; reads via service role.';
+  'One row per WhatsApp enquiry click on a rental listing, for attributing bookings AutoSell sourced. No renter PII. Server-side writes/reads only (service role).';
 
--- Access rules (as specified):
---   * RLS on.
---   * anon and authenticated may INSERT only. The WITH CHECK keeps rows sane:
---     a real listing id is required, source must be one of the known values,
---     and the free-text fields are length-capped.
---   * No SELECT / UPDATE / DELETE for anon or authenticated, so nobody can
---     read, rewrite or wipe the attribution log with the public anon key.
---   * Admin reads go through the service-role key, like the other admin pages.
---
--- The app itself writes through POST /api/rentals/enquiry (service role, which
--- bypasses RLS), so the direct anon INSERT grant is not needed by the site; it
--- exists to match the requested policy. See the note in the PR if you would
--- rather close it (one extra REVOKE).
+-- Access rules: SERVER-WRITE ONLY.
+--   * RLS enabled, with NO policies at all, so anon/authenticated can do nothing.
+--   * No table grants and no id-sequence grants for anon/authenticated.
+--   * Inserts come only from POST /api/rentals/enquiry and admin reads only
+--     from the admin pages, both using the service-role key (same posture as
+--     contact_reveals in supabase-sold-and-inspections.sql).
+-- The explicit drops/revokes below also clean up if an earlier draft of this
+-- script (which allowed anon INSERT) was ever run.
 alter table public.rental_enquiries enable row level security;
 
-revoke all on public.rental_enquiries from anon, authenticated;
-grant insert on public.rental_enquiries to anon, authenticated;
--- bigserial needs sequence usage to insert.
-grant usage on sequence public.rental_enquiries_id_seq to anon, authenticated;
-
 drop policy if exists "Public insert rental enquiries" on public.rental_enquiries;
-create policy "Public insert rental enquiries"
-  on public.rental_enquiries
-  for insert
-  to anon, authenticated
-  with check (
-    rental_listing_id is not null
-    and rental_listing_id > 0
-    and (partner_id is null or partner_id > 0)
-    and (source is null or source in ('rentals_page', 'rental_card', 'rental_detail', 'car_rental_ghana'))
-    and (page_path is null or (length(page_path) <= 300 and page_path like '/%'))
-    and (user_agent is null or length(user_agent) <= 300)
-    -- created_at must be "now" (within clock skew), so rows can't be back/forward-dated.
-    and created_at between now() - interval '5 minutes' and now() + interval '5 minutes'
-  );
 
--- A direct anon insert could name any partner_id. Pin partner_id to the
+revoke all on public.rental_enquiries from anon, authenticated;
+
+-- bigserial id -> owned sequence rental_enquiries_id_seq. Guarded in case the
+-- id column is ever changed to uuid (then there is no sequence).
+do $$
+declare
+  seq text := pg_get_serial_sequence('public.rental_enquiries', 'id');
+begin
+  if seq is not null then
+    execute format('revoke all on sequence %s from anon, authenticated', seq);
+  end if;
+end
+$$;
+
+-- Pin partner_id to the
 -- listing's real partner so attribution can't be pointed at someone else, and
 -- reject ids that don't belong to a rental listing.
 create or replace function public.rental_enquiries_set_partner()
@@ -269,7 +259,7 @@ revoke insert, update, delete, truncate, references, trigger
 --
 --   select grantee, privilege_type from information_schema.role_table_grants
 --   where table_name = 'rental_enquiries' and grantee in ('anon', 'authenticated');
---   -- expect only INSERT for each (plus sequence USAGE)
+--   -- expect 0 rows
 --
 --   -- As anon, this must fail with "permission denied":
 --   set role anon;

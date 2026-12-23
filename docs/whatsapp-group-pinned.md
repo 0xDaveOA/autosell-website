@@ -32,7 +32,8 @@ Daily rentals and long-term leases, with a driver or self-drive:
 https://autosellgh.com/rentals
 
 *RUN A RENTAL BUSINESS?*
-List your fleet free — no commission on your bookings:
+List your fleet free for your first 3 months.
+After that, 10% commission only on bookings AutoSell brings you — your own bookings stay 100% yours:
 https://autosellgh.com/rent-with-us
 
 *TRAVELLING?*

@@ -60,11 +60,11 @@ Images: pull from `web/public/Car Photos/` (real inventory shots — Toyota Coro
 
 > 📢 Do you rent out cars in Ghana?
 >
-> Put your fleet in front of customers who are actively searching — for free.
+> Put your fleet in front of customers who are actively searching — free for your first 3 months.
 >
 > ✅ List as many vehicles as you run
 > ✅ Daily rental, long-term lease, or both
-> ✅ Customers WhatsApp you directly — we don't take a commission on your bookings
+> ✅ After that, 10% commission only on bookings AutoSell brings you — bookings you find yourself stay 100% yours
 > ✅ Manage your fleet from your own dashboard
 >
 > Whether you have 2 cars or 20, get listed today.
