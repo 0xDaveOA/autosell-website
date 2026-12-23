@@ -12,6 +12,42 @@ import { createClient } from "@/lib/supabase/server";
  */
 const RENTAL_PUBLIC_SOURCE = "rental_listings_public";
 
+/**
+ * Explicit column list — deliberately WITHOUT partner_whatsapp_number and
+ * partner_contact_phone. The view still exposes those two columns (dropping
+ * them needs a follow-up migration), so selecting "*" would pull partner phone
+ * numbers into the server response and, for client components such as
+ * RentalListingCard, into the HTML sent to the browser. Rental enquiries now
+ * go to AutoSell's WhatsApp, so public code never needs a partner's number.
+ */
+const RENTAL_PUBLIC_COLUMNS = [
+  "id",
+  "created_at",
+  "partner_id",
+  "car_make",
+  "car_model",
+  "year",
+  "year_numeric",
+  "vehicle_category",
+  "transmission",
+  "fuel_type",
+  "seats",
+  "listing_type",
+  "daily_rate",
+  "monthly_rate",
+  "with_driver_available",
+  "self_drive_available",
+  "location",
+  "description",
+  "status",
+  "featured",
+  "photos",
+  "partner_id_ref",
+  "partner_business_name",
+  "partner_location",
+  "partner_status",
+].join(", ");
+
 /** Flat `partner_*` columns from the view → the nested shape components expect. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function toPublicRental(row: any): PublicRentalListing {
@@ -19,8 +55,6 @@ function toPublicRental(row: any): PublicRentalListing {
     partner_id_ref,
     partner_business_name,
     partner_location,
-    partner_whatsapp_number,
-    partner_contact_phone,
     partner_status,
     ...listing
   } = row;
@@ -31,8 +65,6 @@ function toPublicRental(row: any): PublicRentalListing {
       id: partner_id_ref,
       business_name: partner_business_name,
       location: partner_location,
-      whatsapp_number: partner_whatsapp_number,
-      contact_phone: partner_contact_phone,
       status: partner_status,
     },
   } as PublicRentalListing;
@@ -132,7 +164,7 @@ export async function fetchActiveRentalListings(
   const statuses = getRentalListingStatuses();
   if (statuses.length === 0) return [];
 
-  let query = supabase.from(RENTAL_PUBLIC_SOURCE).select("*").order("created_at", { ascending: false });
+  let query = supabase.from(RENTAL_PUBLIC_SOURCE).select(RENTAL_PUBLIC_COLUMNS).order("created_at", { ascending: false });
   query = applyFilters(query, statuses, filters);
   if (options.limit != null) query = query.limit(options.limit);
 
@@ -163,7 +195,7 @@ export async function fetchActiveRentalListingsPage(
     return { listings: [], total: 0, page: 1, pageSize };
   }
 
-  let countBuilder = supabase.from(RENTAL_PUBLIC_SOURCE).select("*", {
+  let countBuilder = supabase.from(RENTAL_PUBLIC_SOURCE).select(RENTAL_PUBLIC_COLUMNS, {
     count: "exact",
     head: true,
   });
@@ -181,7 +213,7 @@ export async function fetchActiveRentalListingsPage(
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
 
-  let dataBuilder = supabase.from(RENTAL_PUBLIC_SOURCE).select("*");
+  let dataBuilder = supabase.from(RENTAL_PUBLIC_SOURCE).select(RENTAL_PUBLIC_COLUMNS);
   dataBuilder = applyFilters(dataBuilder, statuses, filters);
   dataBuilder = dataBuilder.order("created_at", { ascending: false }).range(from, to);
 
@@ -231,7 +263,7 @@ export async function fetchActiveRentalListingById(id: number): Promise<PublicRe
   const statuses = getRentalListingStatuses();
   const { data, error } = await supabase
     .from(RENTAL_PUBLIC_SOURCE)
-    .select("*")
+    .select(RENTAL_PUBLIC_COLUMNS)
     .eq("id", id)
     .in("status", statuses)
     .maybeSingle();

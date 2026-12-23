@@ -714,8 +714,9 @@ export function RentalPartnerSignupWizard() {
         {step === 3 && (
           <div className="space-y-4 rounded-xl border border-[#E2E6EA] bg-white p-6 shadow-sm">
             <p className="text-sm text-[#6B7280]">
-              This is free to list for now — your business and fleet will be reviewed by our team before going
-              live publicly.
+              Listing is free for your first 3 months. After that, AutoSell takes 10% commission only on
+              bookings we bring you — bookings you find yourself stay 100% yours. Your business and fleet
+              will be reviewed by our team before going live publicly.
             </p>
             <label className="flex items-start gap-3 text-sm text-[#4B5563]">
               <input

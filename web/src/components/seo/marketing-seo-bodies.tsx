@@ -356,9 +356,13 @@ export function MarketingSeoRentalPartnersBody() {
       </p>
       <h2>Why list your rental fleet with AutoSell</h2>
       <ul>
-        <li>Each vehicle gets its own listing page with photos and a direct WhatsApp enquiry button</li>
-        <li>Renters contact you directly — no commission taken on bookings</li>
-        <li>Free to list while we grow the rentals marketplace</li>
+        <li>Each vehicle gets its own listing page with photos and a WhatsApp enquiry button</li>
+        <li>Free to list for your first 3 months</li>
+        <li>
+          After that, AutoSell takes 10% commission only on bookings we bring you — bookings you find
+          yourself stay 100% yours
+        </li>
+        <li>Renters enquire through AutoSell on WhatsApp, and we pass the booking on to you</li>
         <li>Manage your fleet status independently — pause or remove vehicles any time</li>
       </ul>
       <h2>How it works</h2>
@@ -367,7 +371,7 @@ export function MarketingSeoRentalPartnersBody() {
         <li>Our team reviews your submission and approves your business</li>
         <li>Your vehicles go live on AutoSell.gh for renters to browse</li>
       </ol>
-      <p>This is completely free for now — no subscription required to get started.</p>
+      <p>Listing is free for your first 3 months — no subscription required to get started.</p>
       <SeoCtaRow>
         <Link href="/rent-with-us" className="btn-primary font-display rounded-lg px-5 py-3 text-sm font-semibold">
           List your rental fleet
