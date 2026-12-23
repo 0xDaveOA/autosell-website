@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { verifyAndSyncPaystackReference } from "@/lib/paystack-transaction";
+import { isBoostReference, verifyBoostReference } from "@/lib/boost-payment";
 import { waLink } from "@/lib/whatsapp";
 import { WhatsAppGroupCta } from "@/components/WhatsAppGroupCta";
 
@@ -15,9 +16,21 @@ export default async function PayCallbackPage({ searchParams }: { searchParams: 
   if (ref) {
     const secret = process.env.PAYSTACK_SECRET_KEY?.trim();
     if (secret) {
-      const result = await verifyAndSyncPaystackReference(ref, secret);
-      if (result.ok) paymentState = result.status;
-      else verifyError = result.error;
+      // Boost references settle through the boost module (exact ₵50 check,
+      // idempotent). The generic listing sync must never run for them.
+      if (isBoostReference(ref)) {
+        const result = await verifyBoostReference(ref, secret);
+        if (result.ok) {
+          paymentState =
+            result.status === "already_paid" ? "paid" : result.status;
+        } else {
+          verifyError = result.error;
+        }
+      } else {
+        const result = await verifyAndSyncPaystackReference(ref, secret);
+        if (result.ok) paymentState = result.status;
+        else verifyError = result.error;
+      }
     }
   }
 

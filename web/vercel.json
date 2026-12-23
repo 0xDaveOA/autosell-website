@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/weekly-roundup",
       "schedule": "0 9 * * 1"
+    },
+    {
+      "path": "/api/cron/expire-boosts",
+      "schedule": "15 2 * * *"
     }
   ]
 }

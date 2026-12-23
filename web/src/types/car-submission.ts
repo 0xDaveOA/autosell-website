@@ -21,6 +21,8 @@ export type CarSubmission = {
   status: string;
   /** Promoted placement — sorts ahead of other listings and shows a "Featured" badge. */
   featured?: boolean;
+  /** End of a paid Run Ads boost; NULL = not boost-limited (legacy featured never expires). */
+  featured_until?: string | null;
   photos: string[] | string | null;
   photo_metadata: unknown[] | null;
   notes?: string | null;
