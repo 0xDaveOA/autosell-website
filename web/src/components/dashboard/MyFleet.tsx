@@ -49,7 +49,7 @@ export async function MyFleet({ userId }: Props) {
 
   if (!partner) {
     return (
-      <div className="rounded-2xl border border-dashed border-[#E2E6EA] bg-[#F9FAFB] p-10 text-center">
+      <div className="rounded-2xl border border-dashed border-[#D6DAE0] bg-white px-6 py-14 text-center">
         <p className="text-4xl">🏢</p>
         <p className="mt-3 font-semibold text-[#1A1F2E]">No fleet account yet</p>
         <p className="mt-1 text-sm text-[#6B7280]">
@@ -57,7 +57,7 @@ export async function MyFleet({ userId }: Props) {
         </p>
         <Link
           href="/rent-with-us"
-          className="btn-primary mt-5 inline-block rounded-lg px-6 py-2.5 text-sm font-semibold"
+          className="btn-primary mt-6 inline-flex min-h-11 items-center !rounded-xl px-6 py-2.5 text-sm font-semibold"
         >
           Register as partner
         </Link>
@@ -77,7 +77,7 @@ export async function MyFleet({ userId }: Props) {
   return (
     <div className="space-y-6">
       {/* Partner info */}
-      <div className="rounded-xl border border-[#E2E6EA] bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-[#E8EAEF] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1">
             <p className="font-display font-bold text-[#1A1F2E]">{partner.business_name}</p>
@@ -109,7 +109,7 @@ export async function MyFleet({ userId }: Props) {
             {vehicles.map((v) => (
               <div
                 key={v.id}
-                className="flex flex-wrap items-center gap-4 rounded-xl border border-[#E2E6EA] bg-white p-4 shadow-sm"
+                className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#E8EAEF] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-5"
               >
                 <div className="flex-1">
                   <p className="font-display font-bold text-[#1A1F2E]">
@@ -129,7 +129,7 @@ export async function MyFleet({ userId }: Props) {
 
                 <Link
                   href={`/dashboard/fleet/${v.id}/edit`}
-                  className="shrink-0 rounded-lg border border-[#E8500A] px-4 py-1.5 text-sm font-semibold text-[#E8500A] transition-colors hover:bg-[#E8500A] hover:text-white"
+                  className="inline-flex min-h-10 shrink-0 items-center rounded-xl border border-[#E2E6EA] px-4 py-2 text-sm font-semibold text-[#374151] transition-colors hover:border-[#1a1f2e] hover:text-[#1a1f2e]"
                 >
                   Edit
                 </Link>

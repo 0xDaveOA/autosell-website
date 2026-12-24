@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
+import { Car, Building2, Heart, Plus } from "lucide-react";
 import { SignOutButton } from "./SignOutButton";
 import { MyListings } from "./MyListings";
 import { MyFleet } from "./MyFleet";
@@ -12,10 +13,10 @@ interface Props {
   tab: Tab;
 }
 
-const tabs: { id: Tab; label: string; icon: string }[] = [
-  { id: "cars", label: "My Cars", icon: "🚗" },
-  { id: "fleet", label: "My Fleet", icon: "🏢" },
-  { id: "saved", label: "Saved", icon: "❤️" },
+const tabs: { id: Tab; label: string; Icon: typeof Car }[] = [
+  { id: "cars", label: "My Cars", Icon: Car },
+  { id: "fleet", label: "My Fleet", Icon: Building2 },
+  { id: "saved", label: "Saved", Icon: Heart },
 ];
 
 export function DashboardShell({ user, tab }: Props) {
@@ -34,41 +35,54 @@ export function DashboardShell({ user, tab }: Props) {
     .toUpperCase();
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10 md:px-8 md:py-14">
-      {/* Header */}
-      <div className="mb-8 flex flex-wrap items-center gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E8500A] text-base font-bold text-white">
-          {initials}
+    <div className="bg-[#F7F8FA]">
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-5 md:px-8 md:py-12">
+        {/* Header */}
+        <div className="mb-6 flex flex-wrap items-center gap-4 rounded-2xl border border-[#E8EAEF] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-5 md:mb-8">
+          <div className="font-display flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#1a1f2e] text-base font-bold text-white">
+            {initials}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#9CA3AF]">Dashboard</p>
+            <h1 className="font-display truncate text-xl font-bold tracking-tight text-[#1A1F2E]">{displayName}</h1>
+            <p className="truncate text-sm text-[#6B7280]">{user.email ?? user.phone}</p>
+          </div>
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <Link
+              href="/sell"
+              className="font-display inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#e8500a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#d14708] sm:flex-none"
+            >
+              <Plus className="h-4 w-4" aria-hidden />
+              List a car
+            </Link>
+            <SignOutButton />
+          </div>
         </div>
-        <div className="flex-1">
-          <h1 className="font-display text-xl font-bold text-[#1A1F2E]">{displayName}</h1>
-          <p className="text-sm text-[#6B7280]">{user.email ?? user.phone}</p>
+
+        {/* Tab navigation */}
+        <div className="mb-6 flex gap-1 rounded-2xl border border-[#E8EAEF] bg-white p-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+          {tabs.map(({ id, label, Icon }) => (
+            <Link
+              key={id}
+              href={`/dashboard?tab=${id}`}
+              aria-current={tab === id ? "page" : undefined}
+              className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-sm font-semibold transition-colors ${
+                tab === id
+                  ? "bg-[#1a1f2e] text-white shadow-sm"
+                  : "text-[#6B7280] hover:bg-[#F4F6F8] hover:text-[#1A1F2E]"
+              }`}
+            >
+              <Icon className="h-4 w-4" aria-hidden />
+              <span>{label}</span>
+            </Link>
+          ))}
         </div>
-        <SignOutButton />
-      </div>
 
-      {/* Tab navigation */}
-      <div className="mb-6 flex gap-1 rounded-xl border border-[#E2E6EA] bg-[#F4F6F8] p-1">
-        {tabs.map((t) => (
-          <Link
-            key={t.id}
-            href={`/dashboard?tab=${t.id}`}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${
-              tab === t.id
-                ? "bg-white text-[#E8500A] shadow-sm"
-                : "text-[#6B7280] hover:text-[#1A1F2E]"
-            }`}
-          >
-            <span aria-hidden>{t.icon}</span>
-            <span className="hidden sm:inline">{t.label}</span>
-          </Link>
-        ))}
+        {/* Tab content */}
+        {tab === "cars" && <MyListings userId={user.id} />}
+        {tab === "fleet" && <MyFleet userId={user.id} />}
+        {tab === "saved" && <SavedListings userId={user.id} />}
       </div>
-
-      {/* Tab content */}
-      {tab === "cars" && <MyListings userId={user.id} />}
-      {tab === "fleet" && <MyFleet userId={user.id} />}
-      {tab === "saved" && <SavedListings userId={user.id} />}
     </div>
   );
 }

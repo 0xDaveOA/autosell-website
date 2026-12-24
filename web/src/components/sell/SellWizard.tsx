@@ -25,10 +25,10 @@ function buildYearOptions(): string[] {
 const LOCATIONS = ["Accra", "Kumasi", "Tema", "Takoradi", "Cape Coast", "Tamale", "Other"] as const;
 
 const inputClass =
-  "mt-1 w-full rounded-lg border border-[#E2E6EA] bg-white px-3 py-2.5 text-sm text-[#1A1F2E] outline-none transition-colors focus:border-[#E8500A] focus:ring-2 focus:ring-[#E8500A]/15";
+  "mt-1.5 w-full rounded-xl border border-[#E2E6EA] bg-white px-4 py-3.5 text-base text-[#1A1F2E] outline-none transition-colors placeholder:text-[#9CA3AF] focus:border-[#E8500A] focus:ring-4 focus:ring-[#E8500A]/10";
 
 const selectClass =
-  "mt-1 w-full rounded-lg border border-[#E2E6EA] bg-white px-3 py-2.5 text-sm text-[#1A1F2E] outline-none transition-colors focus:border-[#E8500A] focus:ring-2 focus:ring-[#E8500A]/15";
+  "mt-1.5 w-full rounded-xl border border-[#E2E6EA] bg-white px-4 py-3.5 text-base text-[#1A1F2E] outline-none transition-colors focus:border-[#E8500A] focus:ring-4 focus:ring-[#E8500A]/10";
 
 type Step = 0 | 1 | 2 | 3;
 
@@ -360,7 +360,7 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
     const waHref = waLink(waMsg);
     return (
       <div className="mx-auto max-w-2xl px-5 py-16 md:px-8 md:py-20">
-        <div className="rounded-2xl border border-[#E2E6EA] bg-white p-8 text-center shadow-sm md:p-10">
+        <div className="rounded-3xl border border-[#E8EAEF] bg-white p-8 text-center shadow-[0_1px_2px_rgba(16,24,40,0.04),0_16px_40px_rgba(16,24,40,0.06)] md:p-10">
           <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#E6F6F0]">
             <Check className="h-7 w-7 text-[#00875A]" aria-hidden />
           </div>
@@ -410,50 +410,94 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
     );
   }
 
+  const stepHints = [
+    "Tell us about the car — make, model, year, mileage and your asking price.",
+    "Add photos from four angles. Clear photos help buyers trust your listing.",
+    "How AutoSell can reach you. Buyers always contact AutoSell first, never you directly.",
+    "Choose how you want to advertise, review the terms, and send it for review.",
+  ];
+  const progressPct = Math.round(((step + 1) / steps.length) * 100);
+
   return (
-    <div className="mx-auto max-w-3xl px-5 py-10 md:px-8 md:py-14">
-      <div className="mb-8">
-        <div className="section-label">Sell your car</div>
-        <h1 className="font-display text-3xl font-bold text-[#1A1F2E] md:text-4xl">Advertise your car</h1>
-        <p className="mt-3 text-[#6B7280]">
-          Guided steps — your listing goes to our team for review before it goes live for buyers.
-        </p>
-      </div>
-
-      <div className="mb-8 flex flex-wrap gap-2">
-        {steps.map((label, i) => (
-          <div
-            key={label}
-            className={`font-display flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
-              i === step
-                ? "bg-[#E8500A] text-white shadow-sm"
-                : i < step
-                  ? "border border-[#00875A]/25 bg-[#E6F6F0] text-[#1A1F2E]"
-                  : "border border-[#E2E6EA] bg-[#F4F6F8] text-[#6B7280]"
-            }`}
-          >
-            {i < step ? <Check className="h-3.5 w-3.5 text-[#00875A]" aria-hidden /> : <span>{i + 1}</span>}
-            {label}
-          </div>
-        ))}
-      </div>
-
-      {error && (
-        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
-          {error}
+    <div className="bg-[#F7F8FA]">
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-5 md:px-8 md:py-14">
+        <div className="mb-6 md:mb-8">
+          <div className="section-label">Sell your car</div>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#1A1F2E] md:text-4xl">Advertise your car</h1>
+          <p className="mt-3 text-[#6B7280]">
+            Guided steps — your listing goes to our team for review before it goes live for buyers.
+          </p>
         </div>
-      )}
 
-      <form onSubmit={step === 3 ? onSubmit : (e) => e.preventDefault()} className="space-y-6">
+        {/* Progress */}
+        <div className="mb-5 rounded-2xl border border-[#E8EAEF] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-display text-sm font-bold text-[#1A1F2E]">
+              Step {step + 1} of {steps.length}
+              <span className="ml-2 font-semibold text-[#E8500A]">{steps[step]}</span>
+            </p>
+            <p className="text-xs font-semibold tabular-nums text-[#6B7280]">{progressPct}%</p>
+          </div>
+          <div
+            className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#EEF0F3]"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progressPct}
+            aria-label={`Step ${step + 1} of ${steps.length}`}
+          >
+            <div
+              className="h-full rounded-full bg-[#E8500A] transition-[width] duration-500 ease-out"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+          <ol className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2">
+            {steps.map((label, i) => (
+              <li key={label} className="flex min-w-0 flex-col items-center gap-1.5 text-center sm:flex-row sm:text-left">
+                <span
+                  className={`font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${
+                    i === step
+                      ? "bg-[#E8500A] text-white shadow-[0_4px_12px_rgba(232,80,10,0.3)]"
+                      : i < step
+                        ? "bg-[#E6F6F0] text-[#00875A] ring-1 ring-[#00875A]/25"
+                        : "bg-[#F4F6F8] text-[#9CA3AF] ring-1 ring-[#E2E6EA]"
+                  }`}
+                  aria-current={i === step ? "step" : undefined}
+                >
+                  {i < step ? <Check className="h-3.5 w-3.5" aria-hidden /> : <span>{i + 1}</span>}
+                </span>
+                <span
+                  className={`min-w-0 truncate text-[11px] font-semibold sm:text-xs ${
+                    i === step ? "text-[#1A1F2E]" : i < step ? "text-[#00875A]" : "text-[#9CA3AF]"
+                  }`}
+                >
+                  {label}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+          >
+            {error}
+          </div>
+        )}
+
+      <form onSubmit={step === 3 ? onSubmit : (e) => e.preventDefault()} className="space-y-5">
         {step === 0 && (
-          <div className="space-y-4 rounded-xl border border-[#E2E6EA] bg-white p-6 shadow-sm">
+          <div className="space-y-5 rounded-2xl border border-[#E8EAEF] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_rgba(16,24,40,0.04)] sm:p-7">
+            <StepHeading n={1} title="Vehicle details" hint={stepHints[0]} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Make *" value={carMake} onChange={setCarMake} placeholder="Toyota" />
               <Field label="Model *" value={carModel} onChange={setCarModel} placeholder="Camry" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-sm font-medium text-[#1A1F2E]">Year *</label>
+                <label className="text-sm font-semibold text-[#1A1F2E]">Year *</label>
                 <select
                   required
                   value={carYear}
@@ -478,7 +522,7 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
             </div>
             <Field label="Asking price (₵) *" value={carPrice} onChange={setCarPrice} type="text" placeholder="85000" />
             <div>
-              <label className="text-sm font-medium text-[#1A1F2E]">Condition *</label>
+              <label className="text-sm font-semibold text-[#1A1F2E]">Condition *</label>
               <select
                 required
                 value={carCondition}
@@ -495,7 +539,7 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-sm font-medium text-[#1A1F2E]">Transmission *</label>
+                <label className="text-sm font-semibold text-[#1A1F2E]">Transmission *</label>
                 <select
                   required
                   value={carTransmission}
@@ -511,7 +555,7 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium text-[#1A1F2E]">Fuel type *</label>
+                <label className="text-sm font-semibold text-[#1A1F2E]">Fuel type *</label>
                 <select
                   required
                   value={carFuelType}
@@ -528,7 +572,7 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
               </div>
             </div>
             <div>
-              <label className="text-sm font-medium text-[#1A1F2E]">Description *</label>
+              <label className="text-sm font-semibold text-[#1A1F2E]">Description *</label>
               <textarea
                 required
                 rows={4}
@@ -542,68 +586,94 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
         )}
 
         {step === 1 && (
-          <div className="space-y-4">
-            <div className="rounded-xl border border-[#E2E6EA] bg-white px-4 py-3 text-sm">
-              <p className="font-display font-semibold text-[#1A1F2E]">
-                Four photos, four angles
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#6B7280]">
-                Fit the whole car in the frame. The{" "}
-                <strong className="text-[#4B5563]">Front</strong> photo becomes the main image
-                buyers see on the site and on Facebook.
-              </p>
+          <div className="space-y-4 rounded-2xl border border-[#E8EAEF] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_rgba(16,24,40,0.04)] sm:p-7">
+            <StepHeading n={2} title="Photos" hint={stepHints[1]} />
+
+            <div className="rounded-2xl bg-[#F7F8FA] p-4">
+              <p className="font-display text-sm font-semibold text-[#1A1F2E]">Four photos, four angles</p>
+              <ul className="mt-2.5 grid gap-2 text-xs leading-relaxed text-[#4B5563] md:grid-cols-3">
+                <li className="flex gap-2">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00875A]" aria-hidden />
+                  Fit the whole car in the frame
+                </li>
+                <li className="flex gap-2">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00875A]" aria-hidden />
+                  Daylight, clean background, no blur
+                </li>
+                <li className="flex gap-2">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00875A]" aria-hidden />
+                  <span>
+                    <strong className="text-[#1A1F2E]">Front</strong> becomes the main image buyers see
+                  </span>
+                </li>
+              </ul>
             </div>
 
-            <div className="rounded-xl border border-[#E2E6EA] bg-white p-4 shadow-sm sm:p-6">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {PHOTO_SLOTS.map((slot, i) => {
-                  const file = slots[i];
-                  const preview = previews[i];
-                  return (
-                    <div key={slot.key}>
-                      {file && preview ? (
-                        <div className="group/slot relative aspect-[16/11] overflow-hidden rounded-lg border border-[#E2E6EA] bg-[#F3F4F6]">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={preview}
-                            alt={`${slot.label} preview`}
-                            className="h-full w-full object-contain"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setSlotFile(i, null)}
-                            aria-label={`Remove ${slot.label} photo`}
-                            className="absolute right-1.5 top-1.5 rounded-md bg-black/60 p-1 text-white transition-colors hover:bg-black/80"
-                          >
-                            <X className="h-3.5 w-3.5" aria-hidden />
-                          </button>
-                          <span className="absolute inset-x-0 bottom-0 bg-black/55 px-2 py-1 text-[11px] font-semibold text-white">
-                            {slot.label}
-                          </span>
-                        </div>
-                      ) : (
-                        <label className="flex aspect-[16/11] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#E2E6EA] bg-[#F9FAFB] px-2 text-center transition-colors hover:border-[#E8500A]/40 hover:bg-[#FFF0EB]/50">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              {PHOTO_SLOTS.map((slot, i) => {
+                const file = slots[i];
+                const preview = previews[i];
+                return (
+                  <div key={slot.key}>
+                    {file && preview ? (
+                      <div className="group/slot relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#E2E6EA] bg-[#F3F4F6] sm:aspect-[16/11]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={preview}
+                          alt={`${slot.label} preview`}
+                          className="h-full w-full object-contain"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setSlotFile(i, null)}
+                          aria-label={`Remove ${slot.label} photo`}
+                          className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#1A1F2E]/75 text-white transition-colors hover:bg-[#1A1F2E]"
+                        >
+                          <X className="h-4 w-4" aria-hidden />
+                        </button>
+                        <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1A1F2E] shadow-sm">
+                          <Check className="h-3 w-3 text-[#00875A]" aria-hidden />
+                          {slot.label}
+                        </span>
+                      </div>
+                    ) : (
+                      <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D6DAE0] bg-[#FAFBFC] px-3 text-center transition-colors hover:border-[#E8500A]/50 hover:bg-[#FFF0EB]/40 active:bg-[#FFF0EB]/60 sm:aspect-[16/11]">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FFF0EB]">
                           <Upload className="h-5 w-5 text-[#E8500A]" aria-hidden />
-                          <span className="font-display mt-1 text-xs font-semibold text-[#1A1F2E]">
-                            {slot.label}
-                          </span>
-                          <span className="mt-0.5 text-[10px] leading-tight text-[#6B7280]">
-                            {slot.hint}
-                          </span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="sr-only"
-                            onChange={(e) => handleSlotChange(i, e)}
-                          />
-                        </label>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                        </span>
+                        <span className="font-display mt-2 text-sm font-semibold text-[#1A1F2E]">
+                          {slot.label}
+                          {i === 0 ? (
+                            <span className="ml-1.5 rounded-full bg-[#E8500A] px-1.5 py-0.5 align-middle text-[9px] font-bold uppercase tracking-wide text-white">
+                              Main
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="mt-0.5 text-[11px] leading-tight text-[#6B7280]">{slot.hint}</span>
+                        <span className="mt-1.5 text-[11px] font-semibold text-[#E8500A]">Tap to add</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={(e) => handleSlotChange(i, e)}
+                        />
+                      </label>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
 
-              <p className="mt-3 text-xs text-[#6B7280]">
+            <div className="flex items-center gap-3">
+              <div className="flex gap-1" aria-hidden>
+                {PHOTO_SLOTS.map((slot, i) => (
+                  <span
+                    key={slot.key}
+                    className={`h-1.5 w-6 rounded-full ${slots[i] ? "bg-[#00875A]" : "bg-[#E2E6EA]"}`}
+                  />
+                ))}
+              </div>
+              <p className="text-xs text-[#6B7280]">
                 {files.length} of {SELL_FORM_MAX_PHOTOS} added — photos are optional, but listings
                 with all four get far more enquiries.
               </p>
@@ -612,12 +682,13 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
         )}
 
         {step === 2 && (
-          <div className="space-y-4 rounded-xl border border-[#E2E6EA] bg-white p-6 shadow-sm">
+          <div className="space-y-5 rounded-2xl border border-[#E8EAEF] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_rgba(16,24,40,0.04)] sm:p-7">
+            <StepHeading n={3} title="Your details" hint={stepHints[2]} />
             <Field label="Full name *" value={sellerName} onChange={setSellerName} />
             <Field label="Phone *" value={sellerPhone} onChange={setSellerPhone} type="tel" />
             <Field label="Email (optional)" value={sellerEmail} onChange={setSellerEmail} type="email" />
             <div>
-              <label className="text-sm font-medium text-[#1A1F2E]">Location *</label>
+              <label className="text-sm font-semibold text-[#1A1F2E]">Location *</label>
               <select
                 required
                 value={sellerLocation}
@@ -633,7 +704,7 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
               </select>
             </div>
             <div>
-              <label className="text-sm font-medium text-[#1A1F2E]">Preferred contact *</label>
+              <label className="text-sm font-semibold text-[#1A1F2E]">Preferred contact *</label>
               <select
                 required
                 value={preferredContact}
@@ -651,9 +722,10 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
         )}
 
         {step === 3 && (
-          <div className="space-y-4 rounded-xl border border-[#E2E6EA] bg-white p-6 shadow-sm">
+          <div className="space-y-5 rounded-2xl border border-[#E8EAEF] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_rgba(16,24,40,0.04)] sm:p-7">
+            <StepHeading n={4} title="Package & send" hint={stepHints[3]} />
             <div>
-              <label className="text-sm font-medium text-[#1A1F2E]">Advertising package *</label>
+              <label className="text-sm font-semibold text-[#1A1F2E]">Advertising package *</label>
               <select
                 required
                 value={packageType}
@@ -725,9 +797,9 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
                 type="checkbox"
                 checked={agree}
                 onChange={(e) => setAgree(e.target.checked)}
-                className="mt-1 h-4 w-4 shrink-0 rounded border-[#E2E6EA] text-[#E8500A] focus:ring-[#E8500A]"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-[#E2E6EA] accent-[#E8500A]"
               />
-              <span>
+              <span className="leading-relaxed">
                 I have the right to sell this vehicle and I agree to the{" "}
                 <a
                   href="/terms"
@@ -752,12 +824,12 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
           </div>
         )}
 
-        <div className="flex flex-wrap justify-between gap-3 pt-2">
+        <div className="flex items-center gap-3 pt-1">
           <button
             type="button"
             onClick={back}
             disabled={step === 0}
-            className="btn-outline font-display inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold disabled:pointer-events-none disabled:opacity-40"
+            className="btn-outline font-display inline-flex min-h-12 items-center justify-center gap-2 !rounded-xl bg-white px-5 py-3 text-sm font-semibold disabled:pointer-events-none disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden />
             Back
@@ -766,7 +838,7 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
             <button
               type="button"
               onClick={next}
-              className="btn-primary font-display inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
+              className="btn-primary font-display inline-flex min-h-12 flex-1 items-center justify-center gap-2 !rounded-xl px-6 py-3 text-base font-semibold sm:flex-none sm:ml-auto sm:min-w-44"
             >
               Continue
               <ChevronRight className="h-4 w-4" aria-hidden />
@@ -775,16 +847,27 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-primary font-display rounded-lg px-6 py-2.5 text-sm font-semibold disabled:opacity-60"
+              className="btn-primary font-display min-h-12 flex-1 !rounded-xl px-6 py-3 text-base font-semibold disabled:opacity-60 sm:ml-auto sm:flex-none sm:min-w-44"
             >
               {submitting ? "Submitting…" : "Submit listing"}
             </button>
           )}
         </div>
-        <Link href="/" className="block text-center text-sm font-medium text-[#6B7280] hover:text-[#E8500A]">
+        <Link href="/" className="block py-1 text-center text-sm font-medium text-[#6B7280] hover:text-[#E8500A]">
           ← Back to home
         </Link>
       </form>
+      </div>
+    </div>
+  );
+}
+
+function StepHeading({ n, title, hint }: { n: number; title: string; hint: string }) {
+  return (
+    <div className="border-b border-[#F0F1F4] pb-4">
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#E8500A]">Step {n}</p>
+      <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-[#1A1F2E]">{title}</h2>
+      <p className="mt-1 text-sm leading-relaxed text-[#6B7280]">{hint}</p>
     </div>
   );
 }
@@ -806,7 +889,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="text-sm font-medium text-[#1A1F2E]">{label}</label>
+      <label className="text-sm font-semibold text-[#1A1F2E]">{label}</label>
       <input
         type={type}
         value={value}

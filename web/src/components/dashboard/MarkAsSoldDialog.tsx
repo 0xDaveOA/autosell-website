@@ -70,14 +70,14 @@ export function MarkAsSoldDialog({ listingId, title, askingPrice }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="shrink-0 rounded-lg border border-[#D1D5DB] px-4 py-1.5 text-sm font-semibold text-[#374151] transition-colors hover:border-[#1A1F2E] hover:text-[#1A1F2E]"
+        className="inline-flex min-h-10 shrink-0 items-center rounded-xl border border-[#E2E6EA] px-4 py-2 text-sm font-semibold text-[#374151] transition-colors hover:border-[#1A1F2E] hover:text-[#1A1F2E]"
       >
         Mark as sold
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setOpen(false);
           }}

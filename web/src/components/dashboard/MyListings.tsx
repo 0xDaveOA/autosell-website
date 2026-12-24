@@ -3,15 +3,18 @@ import { createClient } from "@/lib/supabase/server";
 import type { CarSubmission } from "@/types/car-submission";
 import { MarkAsSoldDialog } from "@/components/dashboard/MarkAsSoldDialog";
 import { BoostListingButton } from "@/components/dashboard/BoostListingButton";
+import { Car, MapPin, Megaphone, Pencil, Sparkles } from "lucide-react";
 
-const STATUS_COLORS: Record<string, string> = {
-  completed: "bg-[#E8F6F1] text-[#00875a]",
-  new: "bg-[#FFF7ED] text-[#D97706]",
-  contacted: "bg-[#EFF6FF] text-[#2563EB]",
-  rejected: "bg-[#FEF2F2] text-[#DC2626]",
-  archived: "bg-[#F4F6F8] text-[#6B7280]",
-  sold: "bg-[#1A1F2E] text-white",
+/** Status pills in the style of the new admin kit: tinted background + dot. */
+const STATUS_COLORS: Record<string, { pill: string; dot: string }> = {
+  completed: { pill: "border-[#b8e6d5] bg-[#e6f6f0] text-[#007a52]", dot: "bg-[#00875a]" },
+  new: { pill: "border-amber-200 bg-amber-50 text-amber-800", dot: "bg-amber-500" },
+  contacted: { pill: "border-sky-200 bg-sky-50 text-sky-800", dot: "bg-sky-500" },
+  rejected: { pill: "border-rose-200 bg-rose-50 text-rose-700", dot: "bg-rose-500" },
+  archived: { pill: "border-slate-200 bg-slate-100 text-slate-600", dot: "bg-slate-400" },
+  sold: { pill: "border-indigo-200 bg-indigo-50 text-indigo-700", dot: "bg-indigo-500" },
 };
+const STATUS_FALLBACK = { pill: "border-slate-200 bg-slate-100 text-slate-600", dot: "bg-slate-400" };
 
 function statusLabel(s: string) {
   const map: Record<string, string> = {
@@ -85,15 +88,17 @@ export async function MyListings({ userId }: Props) {
 
   if (listings.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-[#E2E6EA] bg-[#F9FAFB] p-10 text-center">
-        <p className="text-4xl">🚗</p>
-        <p className="mt-3 font-semibold text-[#1A1F2E]">No listings yet</p>
-        <p className="mt-1 text-sm text-[#6B7280]">
+      <div className="rounded-2xl border border-dashed border-[#D6DAE0] bg-white px-6 py-14 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF0EB]">
+          <Car className="h-7 w-7 text-[#e8500a]" aria-hidden />
+        </div>
+        <p className="font-display mt-4 text-lg font-bold text-[#1A1F2E]">No listings yet</p>
+        <p className="mx-auto mt-1.5 max-w-sm text-sm text-[#6B7280]">
           When you submit a car for sale, it will appear here so you can track its status.
         </p>
         <Link
           href="/sell"
-          className="btn-primary mt-5 inline-block rounded-lg px-6 py-2.5 text-sm font-semibold"
+          className="btn-primary mt-6 inline-flex min-h-11 items-center !rounded-xl px-6 py-2.5 text-sm font-semibold"
         >
           List a car
         </Link>
@@ -104,79 +109,116 @@ export async function MyListings({ userId }: Props) {
   const showAdsNote = listings.some(canBoostListing);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {showAdsNote && (
-        <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] p-4 sm:p-5">
-          <p className="font-display text-base font-bold text-[#1A1F2E]">
-            Let&apos;s get more buyers for your car
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
-            For ₵50 we run Meta (Facebook &amp; Instagram) ads and WhatsApp buyer broadcasts for
-            your listing — and we put money in too. Your car also jumps to the top of Browse and the
-            homepage. You&apos;re paying to bring clients to your car, not for a badge.
-          </p>
-          <p className="mt-2 text-xs font-medium text-[#9A3412]">
-            Tap <span className="font-semibold">Run Ads · ₵50</span> on a published free
-            listing below.
-          </p>
+        <div className="relative overflow-hidden rounded-2xl bg-[#1a1f2e] p-5 text-white sm:p-6">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#e8500a]/25 blur-3xl"
+          />
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/80">
+                <Sparkles className="h-3 w-3 text-[#ff7a3d]" aria-hidden />
+                Boost · ₵50 for 7 days
+              </span>
+              <p className="font-display mt-3 text-lg font-bold tracking-tight sm:text-xl">
+                Let&apos;s get more buyers for your car
+              </p>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/70">
+                For ₵50 we run Meta (Facebook &amp; Instagram) ads and WhatsApp buyer broadcasts for
+                your listing — and we put money in too. Your car also jumps to the top of Browse and the
+                homepage. You&apos;re paying to bring clients to your car, not for a badge.
+              </p>
+              <p className="mt-3 text-xs font-medium text-[#ffb08a]">
+                Tap <span className="font-semibold text-white">Run Ads · ₵50</span> on a published free
+                listing below.
+              </p>
+            </div>
+          </div>
         </div>
       )}
 
-      {listings.map((car) => {
-        const title = `${car.car_make} ${car.car_model}`.trim();
-        const pkg = String(car.package_type ?? "free").toLowerCase();
-        const canBoost = canBoostListing(car);
+      <div className="grid gap-4 md:grid-cols-2">
+        {listings.map((car) => {
+          const title = `${car.car_make} ${car.car_model}`.trim();
+          const pkg = String(car.package_type ?? "free").toLowerCase();
+          const canBoost = canBoostListing(car);
+          const boostUntil = activeBoostUntil(car);
+          const status = STATUS_COLORS[car.status] ?? STATUS_FALLBACK;
+          const price = Number(car.price);
 
-        return (
-          <div
-            key={car.id}
-            className="flex flex-wrap items-center gap-4 rounded-xl border border-[#E2E6EA] bg-white p-4 shadow-sm"
-          >
-            <div className="flex-1">
-              <p className="font-display font-bold text-[#1A1F2E]">
-                {car.car_make} {car.car_model}
-                {car.year ? ` (${car.year})` : ""}
-              </p>
-              <p className="mt-0.5 text-sm text-[#6B7280]">
-                ₵{Number(car.price).toLocaleString("en-GH")} · {car.location}
-                {car.featured ? " · Featured" : pkg !== "free" ? ` · ${pkg}` : ""}
-              </p>
-            </div>
-
-            <span
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${STATUS_COLORS[car.status] ?? "bg-[#F4F6F8] text-[#6B7280]"}`}
+          return (
+            <article
+              key={car.id}
+              className="flex flex-col rounded-2xl border border-[#E8EAEF] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-shadow hover:shadow-[0_8px_24px_rgba(16,24,40,0.06)] sm:p-5"
             >
-              {statusLabel(car.status)}
-            </span>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-display truncate text-lg font-bold tracking-tight text-[#1A1F2E]">
+                    {car.car_make} {car.car_model}
+                    {car.year ? <span className="font-semibold text-[#6B7280]"> · {car.year}</span> : ""}
+                  </h3>
+                  <p className="mt-1 flex min-w-0 items-center gap-1 text-sm text-[#6B7280]">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" aria-hidden />
+                    <span className="truncate">{car.location || "—"}</span>
+                  </p>
+                </div>
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold ${status.pill}`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} aria-hidden />
+                  {statusLabel(car.status)}
+                </span>
+              </div>
 
-            {canBoost && <BoostListingButton listingId={car.id} title={title} />}
-            {!canBoost && activeBoostUntil(car) && (
-              <span className="shrink-0 text-xs font-medium text-[#6B7280]">
-                Ads running until {activeBoostUntil(car)}
-              </span>
-            )}
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <p className="font-display text-xl font-bold tracking-tight text-[#1A1F2E]">
+                  {Number.isFinite(price) ? `₵${price.toLocaleString("en-GH")}` : "—"}
+                </p>
+                {boostUntil || (car.featured && isActivelyFeatured(car)) ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#ffd0bc] bg-[#fff0eb] px-2 py-0.5 text-[11px] font-semibold text-[#c8420a]">
+                    <Megaphone className="h-3 w-3" aria-hidden />
+                    Boosted
+                  </span>
+                ) : pkg !== "free" ? (
+                  <span className="inline-flex items-center rounded-full border border-[#E2E6EA] bg-[#F4F6F8] px-2 py-0.5 text-[11px] font-semibold capitalize text-[#4B5563]">
+                    {pkg}
+                  </span>
+                ) : null}
+              </div>
 
-            {/* Only a published car can be reported sold — a pending or rejected one
-                has never been in front of a buyer. */}
-            {car.status === "completed" && (
-              <MarkAsSoldDialog
-                listingId={car.id}
-                title={title}
-                askingPrice={Number(car.price)}
-              />
-            )}
+              {boostUntil && (
+                <p className="mt-2 text-xs font-medium text-[#007a52]">Ads running until {boostUntil}</p>
+              )}
 
-            {car.status !== "sold" && (
-              <Link
-                href={`/dashboard/listings/${car.id}/edit`}
-                className="shrink-0 rounded-lg border border-[#E8500A] px-4 py-1.5 text-sm font-semibold text-[#E8500A] transition-colors hover:bg-[#E8500A] hover:text-white"
-              >
-                Edit
-              </Link>
-            )}
-          </div>
-        );
-      })}
+              <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[#F0F1F4] pt-4">
+                {canBoost && <BoostListingButton listingId={car.id} title={title} />}
+
+                {/* Only a published car can be reported sold — a pending or rejected one
+                    has never been in front of a buyer. */}
+                {car.status === "completed" && (
+                  <MarkAsSoldDialog
+                    listingId={car.id}
+                    title={title}
+                    askingPrice={Number(car.price)}
+                  />
+                )}
+
+                {car.status !== "sold" && (
+                  <Link
+                    href={`/dashboard/listings/${car.id}/edit`}
+                    className="ml-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[#E2E6EA] px-4 py-2 text-sm font-semibold text-[#374151] transition-colors hover:border-[#1a1f2e] hover:text-[#1a1f2e]"
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden />
+                    Edit
+                  </Link>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </div>
   );
 }
