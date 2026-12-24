@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 
 export const metadata: Metadata = {
-  title: "Dashboard — AutoSell Ghana",
+  title: "Dashboard",
   description: "Manage your listings, fleet, and saved cars.",
 };
 

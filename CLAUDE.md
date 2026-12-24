@@ -256,7 +256,7 @@ See `docs/how-to-push.md`. Production URL: `https://autosellgh.com`, deployed on
 
 ## Paystack Integration
 
-Docs: `docs/paystack-setup.md`. Payment is optional and feature-flagged via `NEXT_PUBLIC_PAYSTACK_ENABLED`. Packages: Free (GHS 0), Premium (GHS 50), Complete (GHS 200). After payment, Paystack redirects to `/pay/callback?reference=...` which calls `/api/paystack/verify`. Both the webhook and the verify callback validate the charged amount against the package price — do not remove that check; a GHS 1 charge previously settled a GHS 200 package.
+Docs: `docs/paystack-setup.md`. Payment is optional and feature-flagged via `NEXT_PUBLIC_PAYSTACK_ENABLED`. Packages: Free (GHS 0), Premium (GHS 82), Complete (GHS 200). After payment, Paystack redirects to `/pay/callback?reference=...` which calls `/api/paystack/verify`. Both the webhook and the verify callback validate the charged amount against the package price — do not remove that check; a GHS 1 charge previously settled a GHS 200 package.
 
 ## Social Auto-Posting
 

@@ -25,7 +25,7 @@ function buildYearOptions(): string[] {
 }
 
 const inputClass =
-  "mt-1 w-full rounded-lg border border-[#E2E6EA] bg-white px-3 py-2.5 text-sm text-[#1A1F2E] outline-none transition-colors focus:border-[#E8500A] focus:ring-2 focus:ring-[#E8500A]/15";
+  "mt-1.5 w-full rounded-xl border border-[#E2E6EA] bg-white px-4 py-3.5 text-base text-[#1A1F2E] outline-none transition-colors placeholder:text-[#9CA3AF] focus:border-[#E8500A] focus:ring-4 focus:ring-[#E8500A]/10";
 
 const selectClass = inputClass;
 
@@ -352,41 +352,101 @@ export function RentalPartnerSignupWizard() {
     );
   }
 
+  const progressPct = Math.round(((step + 1) / steps.length) * 100);
+
   return (
-    <div className="mx-auto max-w-3xl px-5 py-10 md:px-8 md:py-14">
-      <div className="mb-8">
-        <div className="section-label">Partner with us</div>
-        <h1 className="font-display text-3xl font-bold text-[#1A1F2E] md:text-4xl">List your rental fleet</h1>
-        <p className="mt-3 text-[#6B7280]">
-          Guided steps — your business and fleet go to our team for review before listings go live for renters.
-        </p>
-      </div>
+    <div className="bg-[#F7F8FA]">
+      {/* Partner hero */}
+      <section className="relative overflow-hidden bg-[#1a1f2e] px-5 pb-10 pt-10 text-white md:px-8 md:pb-14 md:pt-16">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[#e8500a]/20 blur-3xl"
+        />
+        <div className="relative mx-auto max-w-3xl">
+          <div className="section-label !text-white/70">Partner with us</div>
+          <h1 className="font-display mt-2 text-3xl font-bold leading-tight tracking-tight md:text-5xl">
+            List your rental fleet
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/70 md:text-base">
+            Guided steps — your business and fleet go to our team for review before listings go live for renters.
+          </p>
+          <ul className="mt-6 grid gap-2.5 sm:grid-cols-3">
+            {[
+              { t: "Free to join", d: "No upfront fee" },
+              { t: "10% only", d: "On bookings AutoSell brings you" },
+              { t: "100% yours", d: "Bookings you find yourself" },
+            ].map((b) => (
+              <li
+                key={b.t}
+                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 sm:flex-col sm:items-start sm:gap-1"
+              >
+                <span className="font-display text-lg font-bold text-white">{b.t}</span>
+                <span className="text-xs text-white/65">{b.d}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      <div className="mb-8 flex flex-wrap gap-2">
-        {steps.map((label, i) => (
-          <div
-            key={label}
-            className={`font-display flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
-              i === step
-                ? "bg-[#E8500A] text-white shadow-sm"
-                : i < step
-                  ? "border border-[#00875A]/25 bg-[#E6F6F0] text-[#1A1F2E]"
-                  : "border border-[#E2E6EA] bg-[#F4F6F8] text-[#6B7280]"
-            }`}
-          >
-            {i < step ? <Check className="h-3.5 w-3.5 text-[#00875A]" aria-hidden /> : <span>{i + 1}</span>}
-            {label}
+      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-5 md:px-8 md:py-10">
+        {/* Progress */}
+        <div className="mb-5 rounded-2xl border border-[#E8EAEF] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-display text-sm font-bold text-[#1A1F2E]">
+              Step {step + 1} of {steps.length}
+              <span className="ml-2 font-semibold text-[#E8500A]">{steps[step]}</span>
+            </p>
+            <p className="text-xs font-semibold tabular-nums text-[#6B7280]">{progressPct}%</p>
           </div>
-        ))}
-      </div>
+          <div
+            className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#EEF0F3]"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progressPct}
+            aria-label={`Step ${step + 1} of ${steps.length}`}
+          >
+            <div
+              className="h-full rounded-full bg-[#E8500A] transition-[width] duration-500 ease-out"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+          <ol className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2">
+            {steps.map((label, i) => (
+              <li key={label} className="flex min-w-0 flex-col items-center gap-1.5 text-center sm:flex-row sm:text-left">
+                <span
+                  className={`font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${
+                    i === step
+                      ? "bg-[#E8500A] text-white shadow-[0_4px_12px_rgba(232,80,10,0.3)]"
+                      : i < step
+                        ? "bg-[#E6F6F0] text-[#00875A] ring-1 ring-[#00875A]/25"
+                        : "bg-[#F4F6F8] text-[#9CA3AF] ring-1 ring-[#E2E6EA]"
+                  }`}
+                  aria-current={i === step ? "step" : undefined}
+                >
+                  {i < step ? <Check className="h-3.5 w-3.5" aria-hidden /> : <span>{i + 1}</span>}
+                </span>
+                <span
+                  className={`min-w-0 truncate text-[11px] font-semibold sm:text-xs ${
+                    i === step ? "text-[#1A1F2E]" : i < step ? "text-[#00875A]" : "text-[#9CA3AF]"
+                  }`}
+                >
+                  {label}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
 
-      {error && (
-        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{error}</div>
-      )}
+        {error && (
+          <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">
+            {error}
+          </div>
+        )}
 
       <form onSubmit={step === 3 ? onSubmit : (e) => e.preventDefault()} className="space-y-6">
         {step === 0 && (
-          <div className="space-y-4 rounded-xl border border-[#E2E6EA] bg-white p-6 shadow-sm">
+          <div className="space-y-4 rounded-2xl border border-[#E8EAEF] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_rgba(16,24,40,0.04)] sm:p-7">
             <Field label="Business name *" value={businessName} onChange={setBusinessName} placeholder="Accra Wheels Rentals" />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Contact name *" value={contactName} onChange={setContactName} />
@@ -402,7 +462,7 @@ export function RentalPartnerSignupWizard() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-[#1A1F2E]">Location *</label>
+              <label className="text-sm font-semibold text-[#1A1F2E]">Location *</label>
               <select
                 required
                 value={businessLocation}
@@ -418,7 +478,7 @@ export function RentalPartnerSignupWizard() {
               </select>
             </div>
             <div>
-              <label className="text-sm font-medium text-[#1A1F2E]">About your business (optional)</label>
+              <label className="text-sm font-semibold text-[#1A1F2E]">About your business (optional)</label>
               <textarea
                 rows={3}
                 value={businessDescription}
@@ -433,7 +493,7 @@ export function RentalPartnerSignupWizard() {
         {step === 1 && (
           <div className="space-y-5">
             {vehicles.map((v, idx) => (
-              <div key={idx} className="space-y-4 rounded-xl border border-[#E2E6EA] bg-white p-6 shadow-sm">
+              <div key={idx} className="space-y-4 rounded-2xl border border-[#E8EAEF] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_rgba(16,24,40,0.04)] sm:p-7">
                 <div className="flex items-center justify-between">
                   <h3 className="font-display font-semibold text-[#1A1F2E]">Vehicle {idx + 1}</h3>
                   {vehicles.length > 1 && (
@@ -465,7 +525,7 @@ export function RentalPartnerSignupWizard() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="text-sm font-medium text-[#1A1F2E]">Year *</label>
+                    <label className="text-sm font-semibold text-[#1A1F2E]">Year *</label>
                     <select
                       required
                       value={v.year}
@@ -481,7 +541,7 @@ export function RentalPartnerSignupWizard() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-[#1A1F2E]">Category</label>
+                    <label className="text-sm font-semibold text-[#1A1F2E]">Category</label>
                     <select
                       value={v.vehicleCategory}
                       onChange={(e) => updateVehicle(idx, { vehicleCategory: e.target.value })}
@@ -499,7 +559,7 @@ export function RentalPartnerSignupWizard() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="text-sm font-medium text-[#1A1F2E]">Transmission</label>
+                    <label className="text-sm font-semibold text-[#1A1F2E]">Transmission</label>
                     <select
                       value={v.transmission}
                       onChange={(e) => updateVehicle(idx, { transmission: e.target.value })}
@@ -514,7 +574,7 @@ export function RentalPartnerSignupWizard() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-[#1A1F2E]">Fuel type</label>
+                    <label className="text-sm font-semibold text-[#1A1F2E]">Fuel type</label>
                     <select
                       value={v.fuelType}
                       onChange={(e) => updateVehicle(idx, { fuelType: e.target.value })}
@@ -531,7 +591,7 @@ export function RentalPartnerSignupWizard() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-[#1A1F2E]">Listing type *</label>
+                  <label className="text-sm font-semibold text-[#1A1F2E]">Listing type *</label>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {(["rent", "lease", "both"] as const).map((t) => (
                       <label
@@ -583,7 +643,7 @@ export function RentalPartnerSignupWizard() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-[#1A1F2E]">Pickup location *</label>
+                  <label className="text-sm font-semibold text-[#1A1F2E]">Pickup location *</label>
                   <select
                     required
                     value={v.location}
@@ -621,7 +681,7 @@ export function RentalPartnerSignupWizard() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-[#1A1F2E]">Description (optional)</label>
+                  <label className="text-sm font-semibold text-[#1A1F2E]">Description (optional)</label>
                   <textarea
                     rows={2}
                     value={v.description}
@@ -689,7 +749,7 @@ export function RentalPartnerSignupWizard() {
         )}
 
         {step === 2 && (
-          <div className="space-y-4 rounded-xl border border-[#E2E6EA] bg-white p-6 shadow-sm">
+          <div className="space-y-4 rounded-2xl border border-[#E8EAEF] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_rgba(16,24,40,0.04)] sm:p-7">
             <h3 className="font-display font-semibold text-[#1A1F2E]">{businessName || "Your business"}</h3>
             <p className="text-sm text-[#6B7280]">
               {contactName} · {contactPhone} · {businessLocation}
@@ -712,30 +772,42 @@ export function RentalPartnerSignupWizard() {
         )}
 
         {step === 3 && (
-          <div className="space-y-4 rounded-xl border border-[#E2E6EA] bg-white p-6 shadow-sm">
-            <p className="text-sm text-[#6B7280]">
+          <div className="space-y-5 rounded-2xl border border-[#E8EAEF] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_rgba(16,24,40,0.04)] sm:p-7">
+            <div className="grid gap-2.5 sm:grid-cols-3">
+              {[
+                { t: "Free to join", d: "No upfront fee" },
+                { t: "10%", d: "Only on bookings AutoSell brings you" },
+                { t: "100% yours", d: "Bookings you find yourself" },
+              ].map((b) => (
+                <div key={b.t} className="rounded-2xl bg-[#F7F8FA] px-4 py-3">
+                  <p className="font-display text-lg font-bold text-[#1A1F2E]">{b.t}</p>
+                  <p className="text-xs text-[#6B7280]">{b.d}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-sm leading-relaxed text-[#4B5563]">
               Joining is free — no upfront fee. AutoSell takes 10% commission only on bookings we bring
               you — bookings you find yourself stay 100% yours. Your business and fleet
               will be reviewed by our team before going live publicly.
             </p>
-            <label className="flex items-start gap-3 text-sm text-[#4B5563]">
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#E2E6EA] p-4 text-sm text-[#4B5563]">
               <input
                 type="checkbox"
                 checked={agree}
                 onChange={(e) => setAgree(e.target.checked)}
-                className="mt-1 h-4 w-4 shrink-0 rounded border-[#E2E6EA] text-[#E8500A] focus:ring-[#E8500A]"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-[#E2E6EA] accent-[#E8500A]"
               />
-              <span>I agree to the terms and confirm the info above is accurate *</span>
+              <span className="leading-relaxed">I agree to the terms and confirm the info above is accurate *</span>
             </label>
           </div>
         )}
 
-        <div className="flex flex-wrap justify-between gap-3 pt-2">
+        <div className="flex items-center gap-3 pt-1">
           <button
             type="button"
             onClick={back}
             disabled={step === 0}
-            className="btn-outline font-display inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold disabled:pointer-events-none disabled:opacity-40"
+            className="btn-outline font-display inline-flex min-h-12 items-center justify-center gap-2 !rounded-xl bg-white px-5 py-3 text-sm font-semibold disabled:pointer-events-none disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden />
             Back
@@ -744,7 +816,7 @@ export function RentalPartnerSignupWizard() {
             <button
               type="button"
               onClick={next}
-              className="btn-primary font-display inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
+              className="btn-primary font-display inline-flex min-h-12 flex-1 items-center justify-center gap-2 !rounded-xl px-6 py-3 text-base font-semibold sm:ml-auto sm:min-w-44 sm:flex-none"
             >
               Continue
               <ChevronRight className="h-4 w-4" aria-hidden />
@@ -753,7 +825,7 @@ export function RentalPartnerSignupWizard() {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-primary font-display rounded-lg px-6 py-2.5 text-sm font-semibold disabled:opacity-60"
+              className="btn-primary font-display min-h-12 flex-1 !rounded-xl px-6 py-3 text-base font-semibold disabled:opacity-60 sm:ml-auto sm:min-w-44 sm:flex-none"
             >
               {submitting ? "Submitting…" : "Submit signup"}
             </button>
@@ -763,6 +835,7 @@ export function RentalPartnerSignupWizard() {
           ← Back to home
         </Link>
       </form>
+      </div>
     </div>
   );
 }
@@ -784,7 +857,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="text-sm font-medium text-[#1A1F2E]">{label}</label>
+      <label className="text-sm font-semibold text-[#1A1F2E]">{label}</label>
       <input
         type={type}
         value={value}

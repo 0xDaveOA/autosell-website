@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import { fetchActiveRentalListingsPage, getRentalsPageSize } from "@/lib/rental-listings";
 import { RentalListingCard } from "@/components/RentalListingCard";
 import { CarsPagination } from "@/components/cars/CarsPagination";
+import { RentalFiltersPanel } from "@/components/rentals/RentalFiltersPanel";
 import { TRANSMISSION_OPTIONS, FUEL_TYPE_OPTIONS } from "@/lib/listing-filters";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  title: "Rent or Lease a Car in Ghana | AutoSell Ghana",
+  title: "Rent or Lease a Car in Ghana",
   description:
-    "Browse daily rentals and long-term leases from local partners across Ghana. Filter by make, rate, location — enquire directly via WhatsApp.",
+    "Browse daily rentals and long-term leases from local partners across Ghana. Filter by make, rate, location — enquire via WhatsApp through AutoSell.",
   alternates: { canonical: "/rentals" },
   openGraph: {
     title: "Rent or Lease a Car in Ghana | AutoSell Ghana",
@@ -122,262 +123,263 @@ export default async function RentalsPage({ searchParams }: { searchParams: Prom
   const yearOpts: number[] = [];
   for (let i = currentY; i >= 1990; i--) yearOpts.push(i);
 
+  const activeFilterCount = [
+    make,
+    location,
+    transmission,
+    fuelType,
+    filters.minDailyRate !== undefined ? "1" : "",
+    filters.maxDailyRate !== undefined ? "1" : "",
+    Number.isFinite(minYear) ? "1" : "",
+    Number.isFinite(maxYear) ? "1" : "",
+    withDriver ? "1" : "",
+  ].filter(Boolean).length;
+
+  const inputCls =
+    "mt-1.5 w-full rounded-xl border border-[#E2E6EA] bg-white px-3.5 py-3 text-base text-[#1a1f2e] outline-none transition-colors placeholder:text-[#9CA3AF] focus:border-[#e8500a] focus:ring-4 focus:ring-[#e8500a]/10 sm:text-sm";
+  const labelCls = "block text-xs font-semibold uppercase tracking-wide text-[#6B7280]";
+
   return (
-    <>
+    <div className="bg-[#F7F8FA]">
       {/* ── Hero ── */}
-      <div className="bg-[#00875a] px-5 py-14 text-center md:px-8 md:py-20">
-        <div className="mx-auto max-w-3xl">
-          <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10">
-            <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={1.5} className="h-9 w-9">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 0 1 21.75 8.25Z" />
-            </svg>
-          </div>
-          <h1 className="font-display text-3xl font-bold text-white md:text-4xl lg:text-5xl">
-            Rent or Lease a Car in Ghana
+      <section className="relative overflow-hidden bg-[#1a1f2e] px-5 pb-12 pt-12 text-white md:px-8 md:pb-16 md:pt-20">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[#e8500a]/20 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-40 -left-24 h-80 w-80 rounded-full bg-[#00875a]/20 blur-3xl"
+        />
+        <div className="relative mx-auto max-w-4xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-white/80">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#e8500a]" aria-hidden />
+            AutoSell Rentals
+          </span>
+          <h1 className="font-display mt-5 text-4xl font-bold leading-[1.08] tracking-tight md:text-5xl lg:text-6xl">
+            Rent or lease a car <span className="text-[#ff7a3d]">in Ghana</span>
           </h1>
-          <p className="mt-4 text-lg text-green-100">
-            Daily hire or long-term lease — browse verified vehicles from local rental partners and enquire with AutoSell on WhatsApp.
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-white/70 md:text-lg">
+            Daily hire or long-term lease — browse vehicles from trusted local rental partners and enquire with AutoSell on WhatsApp.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <a
               href="#browse"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-[#00875a] shadow transition-opacity hover:opacity-90"
+              className="font-display inline-flex items-center justify-center gap-2 rounded-xl bg-[#e8500a] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(232,80,10,0.35)] transition-colors hover:bg-[#d14708]"
             >
               Browse vehicles
-              <svg viewBox="0 0 16 16" fill="currentColor" className="h-4 w-4">
+              <svg viewBox="0 0 16 16" fill="currentColor" className="h-4 w-4" aria-hidden>
                 <path fillRule="evenodd" d="M8 2a.75.75 0 0 1 .75.75v8.69l3.22-3.22a.75.75 0 1 1 1.06 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-4.5-4.5a.75.75 0 0 1 1.06-1.06L7.25 11.44V2.75A.75.75 0 0 1 8 2Z" clipRule="evenodd" />
               </svg>
             </a>
             <Link
               href="/rent-with-us"
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-white/40 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
+              className="font-display inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
             >
               List your fleet →
             </Link>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* ── How it works ── */}
-      <div className="border-b border-[var(--border)] bg-white px-5 py-10 md:px-8">
-        <div className="mx-auto max-w-4xl">
-          <div className="grid gap-6 sm:grid-cols-3">
-            {[
-              {
-                n: "1",
-                icon: "🔍",
-                title: "Browse & filter",
-                desc: "Search by make, location, price range, and whether you need a driver.",
-              },
-              {
-                n: "2",
-                icon: "🚗",
-                title: "Pick your car",
-                desc: "Daily rental or long-term lease — each listing shows the partner's own rates.",
-              },
-              {
-                n: "3",
-                icon: "💬",
-                title: "WhatsApp Us",
-                desc: "Message AutoSell on WhatsApp to check availability and confirm your booking.",
-              },
-            ].map((s) => (
-              <div key={s.n} className="flex flex-col items-start gap-3 sm:items-center sm:text-center">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e6f6f0] text-xl">
-                  {s.icon}
-                </div>
-                <div>
-                  <p className="font-display text-sm font-bold text-[#1a1f2e]">{s.title}</p>
-                  <p className="mt-0.5 text-sm text-[#6B7280]">{s.desc}</p>
-                </div>
+      <section className="border-b border-[#E8EAEF] bg-white px-5 py-8 md:px-8 md:py-10">
+        <ol className="mx-auto grid max-w-5xl gap-5 sm:grid-cols-3 sm:gap-8">
+          {[
+            {
+              n: "01",
+              title: "Browse & filter",
+              desc: "Search by make, location, price range, and whether you need a driver.",
+            },
+            {
+              n: "02",
+              title: "Pick your car",
+              desc: "Daily rental or long-term lease — each listing shows the partner's own rates.",
+            },
+            {
+              n: "03",
+              title: "WhatsApp Us",
+              desc: "Message AutoSell on WhatsApp to check availability and confirm your booking.",
+            },
+          ].map((s) => (
+            <li key={s.n} className="flex items-start gap-4">
+              <span className="font-display shrink-0 text-2xl font-bold leading-none text-[#e8500a]/80">{s.n}</span>
+              <div className="min-w-0">
+                <p className="font-display text-sm font-bold text-[#1a1f2e]">{s.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-[#6B7280]">{s.desc}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       {/* ── Browse section ── */}
-      <div id="browse" className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
+      <div id="browse" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-8 md:px-8 md:py-12">
         {/* Type tabs */}
-        <div className="mb-6 flex flex-wrap gap-2">
-          {TYPE_TABS.map((tab) => {
-            const active = typeParam === tab.value;
-            const href = tab.value
-              ? `/rentals?type=${tab.value}`
-              : "/rentals";
-            return (
-              <Link
-                key={tab.value}
-                href={href}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                  active
-                    ? "bg-[#E8500A] text-white shadow-sm"
-                    : "border border-[var(--border)] bg-white text-[#4B5563] hover:border-[#E8500A]/50 hover:text-[#E8500A]"
-                }`}
-              >
-                {tab.label}
-              </Link>
-            );
-          })}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-[#E5E7EB] bg-white p-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            {TYPE_TABS.map((tab) => {
+              const active = typeParam === tab.value;
+              const href = tab.value ? `/rentals?type=${tab.value}` : "/rentals";
+              return (
+                <Link
+                  key={tab.value}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                    active ? "bg-[#1a1f2e] text-white" : "text-[#4B5563] hover:text-[#1a1f2e]"
+                  }`}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </div>
+          <p className="text-sm text-[#6B7280]">
+            {total === 0 ? (
+              <>No vehicles match these filters yet.</>
+            ) : (
+              <>
+                <strong className="text-[#1a1f2e]">{total}</strong> vehicle{total === 1 ? "" : "s"}
+                {totalPages > 1 ? (
+                  <>
+                    {" "}
+                    · page <strong className="text-[#1a1f2e]">{page}</strong> of{" "}
+                    <strong className="text-[#1a1f2e]">{totalPages}</strong>
+                  </>
+                ) : null}
+              </>
+            )}
+          </p>
         </div>
 
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12">
-          <aside className="lg:sticky lg:top-[calc(var(--nav-height)+16px)] lg:w-80 lg:shrink-0">
-            <form
-              method="GET"
-              action="/rentals"
-              className="space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-muted)] p-4 shadow-sm md:p-5"
-            >
-              {typeParam && <input type="hidden" name="type" value={typeParam} />}
-              <div>
-                <h2 className="font-display text-sm font-bold text-[var(--color-secondary)]">Filters</h2>
-                <p className="text-xs text-neutral-500">Adjust and apply — results update on this page.</p>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">Make</label>
-                <input
-                  name="make"
-                  defaultValue={make}
-                  placeholder="e.g. Toyota"
-                  className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                  Transmission
-                </label>
-                <select
-                  name="transmission"
-                  defaultValue={transmission}
-                  className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                >
-                  <option value="">Any</option>
-                  {[...TRANSMISSION_OPTIONS].map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                  Fuel type
-                </label>
-                <select
-                  name="fuelType"
-                  defaultValue={fuelType}
-                  className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                >
-                  <option value="">Any</option>
-                  {[...FUEL_TYPE_OPTIONS].map((f) => (
-                    <option key={f} value={f}>
-                      {f}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                    Min ₵/day
-                  </label>
-                  <input
-                    name="minDailyRate"
-                    type="number"
-                    min={0}
-                    defaultValue={minDailyRate !== undefined ? String(minDailyRate) : first(sp.minDailyRate)}
-                    placeholder="0"
-                    className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-2 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                  />
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
+          <aside className="lg:sticky lg:top-[calc(var(--nav-height)+16px)] lg:w-72 lg:shrink-0 xl:w-80">
+            <RentalFiltersPanel activeCount={activeFilterCount}>
+              <form
+                method="GET"
+                action="/rentals"
+                className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_rgba(16,24,40,0.04)]"
+              >
+                {typeParam && <input type="hidden" name="type" value={typeParam} />}
+                <div className="hidden lg:block">
+                  <h2 className="font-display text-base font-bold text-[#1a1f2e]">Filters</h2>
+                  <p className="text-xs text-[#6B7280]">Adjust and apply — results update on this page.</p>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                    Max ₵/day
-                  </label>
-                  <input
-                    name="maxDailyRate"
-                    type="number"
-                    min={0}
-                    defaultValue={maxDailyRate !== undefined ? String(maxDailyRate) : first(sp.maxDailyRate)}
-                    placeholder="Any"
-                    className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-2 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                  />
+                  <label className={labelCls}>Make</label>
+                  <input name="make" defaultValue={make} placeholder="e.g. Toyota" className={inputCls} />
                 </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                  Location
-                </label>
-                <input
-                  name="location"
-                  defaultValue={location}
-                  placeholder="e.g. Accra"
-                  className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                    Min year
-                  </label>
-                  <select
-                    name="minYear"
-                    defaultValue={first(sp.minYear)}
-                    className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-2 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                  >
+                  <label className={labelCls}>Transmission</label>
+                  <select name="transmission" defaultValue={transmission} className={inputCls}>
                     <option value="">Any</option>
-                    {yearOpts.map((yr) => (
-                      <option key={yr} value={yr}>
-                        {yr}
+                    {[...TRANSMISSION_OPTIONS].map((t) => (
+                      <option key={t} value={t}>
+                        {t}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                    Max year
-                  </label>
-                  <select
-                    name="maxYear"
-                    defaultValue={first(sp.maxYear)}
-                    className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-2 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                  >
+                  <label className={labelCls}>Fuel type</label>
+                  <select name="fuelType" defaultValue={fuelType} className={inputCls}>
                     <option value="">Any</option>
-                    {yearOpts.map((yr) => (
-                      <option key={yr} value={yr}>
-                        {yr}
+                    {[...FUEL_TYPE_OPTIONS].map((f) => (
+                      <option key={f} value={f}>
+                        {f}
                       </option>
                     ))}
                   </select>
                 </div>
-              </div>
-              <label className="flex items-center gap-2 text-sm text-neutral-700">
-                <input type="checkbox" name="withDriver" value="1" defaultChecked={withDriver} className="h-4 w-4" />
-                With driver available
-              </label>
-              <div className="flex flex-col gap-2 pt-2">
-                <button
-                  type="submit"
-                  className="w-full rounded-xl bg-[var(--color-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:brightness-95"
-                >
-                  Apply filters
-                </button>
-                <Link
-                  href={typeParam ? `/rentals?type=${typeParam}` : "/rentals"}
-                  className="block w-full rounded-xl border border-[var(--color-border)] bg-white py-2.5 text-center text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
-                >
-                  Reset filters
-                </Link>
-              </div>
-            </form>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelCls}>Min ₵/day</label>
+                    <input
+                      name="minDailyRate"
+                      type="number"
+                      min={0}
+                      defaultValue={minDailyRate !== undefined ? String(minDailyRate) : first(sp.minDailyRate)}
+                      placeholder="0"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Max ₵/day</label>
+                    <input
+                      name="maxDailyRate"
+                      type="number"
+                      min={0}
+                      defaultValue={maxDailyRate !== undefined ? String(maxDailyRate) : first(sp.maxDailyRate)}
+                      placeholder="Any"
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className={labelCls}>Location</label>
+                  <input name="location" defaultValue={location} placeholder="e.g. Accra" className={inputCls} />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelCls}>Min year</label>
+                    <select name="minYear" defaultValue={first(sp.minYear)} className={inputCls}>
+                      <option value="">Any</option>
+                      {yearOpts.map((yr) => (
+                        <option key={yr} value={yr}>
+                          {yr}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Max year</label>
+                    <select name="maxYear" defaultValue={first(sp.maxYear)} className={inputCls}>
+                      <option value="">Any</option>
+                      {yearOpts.map((yr) => (
+                        <option key={yr} value={yr}>
+                          {yr}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E2E6EA] px-3.5 py-3 text-sm font-medium text-[#374151]">
+                  <input
+                    type="checkbox"
+                    name="withDriver"
+                    value="1"
+                    defaultChecked={withDriver}
+                    className="h-4 w-4 rounded accent-[#e8500a]"
+                  />
+                  With driver available
+                </label>
+                <div className="flex flex-col gap-2 pt-1">
+                  <button
+                    type="submit"
+                    className="font-display w-full rounded-xl bg-[#e8500a] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d14708]"
+                  >
+                    Apply filters
+                  </button>
+                  <Link
+                    href={typeParam ? `/rentals?type=${typeParam}` : "/rentals"}
+                    className="block w-full rounded-xl border border-[#E2E6EA] bg-white py-3 text-center text-sm font-semibold text-[#374151] transition-colors hover:bg-[#F7F8FA]"
+                  >
+                    Reset filters
+                  </Link>
+                </div>
+              </form>
+            </RentalFiltersPanel>
 
             {/* Partner CTA */}
-            <div className="mt-4 rounded-2xl border border-[#00875a]/20 bg-[#e6f6f0] p-4 text-center">
-              <p className="text-sm font-semibold text-[#1a1f2e]">Run a car rental business?</p>
-              <p className="mt-1 text-xs text-[#4B5563]">Free to join — no upfront fee.</p>
+            <div className="mt-4 hidden rounded-2xl bg-[#1a1f2e] p-5 text-white lg:block">
+              <p className="font-display text-base font-bold">Run a car rental business?</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-white/70">
+                Free to join — no upfront fee. AutoSell takes 10% only on bookings we bring you.
+              </p>
               <Link
                 href="/rent-with-us"
-                className="mt-3 inline-block rounded-lg bg-[#00875a] px-4 py-2 text-xs font-bold text-white hover:opacity-90"
+                className="font-display mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#1a1f2e] transition-colors hover:bg-[#F4F6F8]"
               >
                 Partner with us →
               </Link>
@@ -385,34 +387,30 @@ export default async function RentalsPage({ searchParams }: { searchParams: Prom
           </aside>
 
           <div className="min-w-0 flex-1">
-            <p className="mb-6 text-sm text-neutral-600">
-              {total === 0 ? (
-                <>No vehicles match these filters yet.</>
-              ) : (
-                <>
-                  <strong>{total}</strong> vehicle{total === 1 ? "" : "s"} match your filters
-                  {totalPages > 1 ? (
-                    <>
-                      {" "}
-                      (page <strong>{page}</strong> of <strong>{totalPages}</strong>)
-                    </>
-                  ) : null}
-                </>
-              )}
-            </p>
-
             {rentals.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--color-border)] bg-white p-12 text-center text-neutral-600">
-                No vehicles match these filters, or nothing is published yet.
-                <div className="mt-4">
-                  <Link href="/rent-with-us" className="font-semibold text-[var(--color-primary)] hover:underline">
-                    List your rental fleet
+              <div className="rounded-2xl border border-dashed border-[#D1D5DB] bg-white px-6 py-14 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F4F6F8] text-2xl" aria-hidden>
+                  🚗
+                </div>
+                <p className="font-display mt-4 text-lg font-bold text-[#1a1f2e]">No vehicles here yet</p>
+                <p className="mx-auto mt-1.5 max-w-sm text-sm text-[#6B7280]">
+                  No vehicles match these filters, or nothing is published yet. Try clearing a filter, or message us on WhatsApp.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-3">
+                  <Link
+                    href="/rentals"
+                    className="rounded-xl border border-[#E2E6EA] bg-white px-5 py-2.5 text-sm font-semibold text-[#1a1f2e] hover:bg-[#F7F8FA]"
+                  >
+                    Clear filters
+                  </Link>
+                  <Link href="/rent-with-us" className="font-semibold text-[#e8500a] hover:underline">
+                    <span className="inline-block py-2.5">List your rental fleet</span>
                   </Link>
                 </div>
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7 xl:grid-cols-3 xl:gap-8">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 xl:gap-7">
                   {rentals.map((rental) => (
                     <RentalListingCard key={rental.id} rental={rental} />
                   ))}
@@ -426,9 +424,23 @@ export default async function RentalsPage({ searchParams }: { searchParams: Prom
                 />
               </>
             )}
+
+            {/* Partner CTA (mobile) */}
+            <div className="mt-8 rounded-2xl bg-[#1a1f2e] p-5 text-white lg:hidden">
+              <p className="font-display text-base font-bold">Run a car rental business?</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-white/70">
+                Free to join — no upfront fee. AutoSell takes 10% only on bookings we bring you.
+              </p>
+              <Link
+                href="/rent-with-us"
+                className="font-display mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#1a1f2e]"
+              >
+                Partner with us →
+              </Link>
+            </div>
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

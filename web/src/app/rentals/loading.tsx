@@ -22,7 +22,7 @@ export default function RentalsLoading() {
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className="flex animate-pulse flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white"
+                className="flex animate-pulse flex-col overflow-hidden rounded-2xl border border-[#E8EAEF] bg-white"
               >
                 <div className="aspect-[16/11] w-full bg-neutral-200" />
                 <div className="flex flex-1 flex-col p-4">

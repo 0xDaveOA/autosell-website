@@ -16,7 +16,7 @@ export default async function PayCallbackPage({ searchParams }: { searchParams: 
   if (ref) {
     const secret = process.env.PAYSTACK_SECRET_KEY?.trim();
     if (secret) {
-      // Boost references settle through the boost module (exact ₵50 check,
+      // Boost references settle through the boost module (exact ₵82 check,
       // idempotent). The generic listing sync must never run for them.
       if (isBoostReference(ref)) {
         const result = await verifyBoostReference(ref, secret);
