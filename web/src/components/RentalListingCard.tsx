@@ -15,8 +15,13 @@ function formatPrice(rental: { listing_type: string; daily_rate: number; monthly
   const parts: string[] = [];
   if (type !== "lease" && rental.daily_rate > 0)
     parts.push(`₵${rental.daily_rate.toLocaleString("en-GH")}/day`);
-  if (type !== "rent" && rental.monthly_rate)
-    parts.push(`₵${rental.monthly_rate.toLocaleString("en-GH")}/mo`);
+  // Hide a monthly rate that is missing or not above the daily rate (bad data,
+  // e.g. monthly_rate == daily_rate would read as "₵700/day · ₵700/mo").
+  const monthly = rental.monthly_rate;
+  const showMonthly =
+    monthly != null && monthly > 0 && !(rental.daily_rate > 0 && monthly <= rental.daily_rate);
+  if (type !== "rent" && showMonthly)
+    parts.push(`₵${monthly.toLocaleString("en-GH")}/mo`);
   return parts.join(" · ") || `₵${rental.daily_rate.toLocaleString("en-GH")}/day`;
 }
 
