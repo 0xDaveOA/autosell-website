@@ -28,6 +28,9 @@ export default async function InspectionCallbackPage({ searchParams }: { searchP
     }
   }
 
+  // Verification failed: no reference, Paystack couldn't verify it, or it failed.
+  const unconfirmed = !ref || Boolean(verifyError) || state === "failed";
+
   const waHref = waLink(
     `Hi AutoSell, I just paid for a car inspection. Reference: ${ref ?? "unknown"}.`
   );
@@ -50,7 +53,7 @@ export default async function InspectionCallbackPage({ searchParams }: { searchP
       ) : state === "failed" ? (
         <>
           <h1 className="font-display mt-2 text-2xl font-bold text-[#1A1F2E]">
-            Payment not completed
+            We couldn&apos;t confirm this payment
           </h1>
           <p className="mt-3 text-sm text-[#6B7280]">
             This payment didn&apos;t go through, so nothing has been charged. You can try again from
@@ -60,7 +63,7 @@ export default async function InspectionCallbackPage({ searchParams }: { searchP
       ) : (
         <>
           <h1 className="font-display mt-2 text-2xl font-bold text-[#1A1F2E]">
-            Thanks — we&apos;re confirming
+            {unconfirmed ? "We couldn’t confirm this payment" : "Thanks — we’re confirming"}
           </h1>
           <p className="mt-3 text-sm text-[#6B7280]">
             If Paystack charged you, your receipt is on its way and we&apos;ll be in touch to

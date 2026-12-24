@@ -34,6 +34,9 @@ export default async function PayCallbackPage({ searchParams }: { searchParams: 
     }
   }
 
+  // Verification failed: no reference, Paystack couldn't verify it, or it failed.
+  const unconfirmed = !ref || Boolean(verifyError) || paymentState === "failed";
+
   const waHref = waLink(
     `Hi AutoSell, I just paid for my listing on Paystack. Reference: ${ref ?? "unknown"}. Please confirm my listing.`
   );
@@ -51,14 +54,16 @@ export default async function PayCallbackPage({ searchParams }: { searchParams: 
         </>
       ) : paymentState === "failed" ? (
         <>
-          <h1 className="font-display mt-2 text-2xl font-bold text-[#1A1F2E]">Payment not completed</h1>
+          <h1 className="font-display mt-2 text-2xl font-bold text-[#1A1F2E]">We couldn&apos;t confirm this payment</h1>
           <p className="mt-3 text-sm text-[#6B7280]">
             This payment was not successful. You can try again from the sell form or contact us on WhatsApp.
           </p>
         </>
       ) : (
         <>
-          <h1 className="font-display mt-2 text-2xl font-bold text-[#1A1F2E]">Thanks — we&apos;re confirming</h1>
+          <h1 className="font-display mt-2 text-2xl font-bold text-[#1A1F2E]">
+            {unconfirmed ? "We couldn’t confirm this payment" : "Thanks — we’re confirming"}
+          </h1>
           <p className="mt-3 text-sm text-[#6B7280]">
             If Paystack charged you, your receipt email is on its way. We&apos;ll match this reference to your listing
             shortly.
