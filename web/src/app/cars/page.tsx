@@ -1,8 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { fetchPublishedListingsPage, getCarsPageSize } from "@/lib/listings";
+import { SearchX, X } from "lucide-react";
+import { getCarsPageSize } from "@/lib/listings";
 import { CarListingCard } from "@/components/CarListingCard";
 import { CarsPagination } from "@/components/cars/CarsPagination";
+import {
+  BrowseFilterSidebar,
+  BrowseMobileFilters,
+  type BrowseFilterValues,
+} from "@/components/cars/BrowseFilters";
+import { BrowseSortSelect } from "@/components/cars/BrowseSortSelect";
+import { fetchBrowseFacets, fetchBrowsePage, parseBrowseSort, SORT_OPTIONS } from "./browse-query";
 import { TRANSMISSION_OPTIONS, FUEL_TYPE_OPTIONS } from "@/lib/listing-filters";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -47,32 +55,40 @@ function parseHeroPriceBracket(raw: string): { min?: number; max?: number } {
   return {};
 }
 
-function carsHref(
-  args: {
-    make: string;
-    location: string;
-    transmission: string;
-    fuelType: string;
-    minPrice?: number;
-    maxPrice?: number;
-    minYear?: number;
-    maxYear?: number;
-  },
-  targetPage: number
-): string {
-  const p = new URLSearchParams();
-  if (args.make) p.set("make", args.make);
-  if (args.location) p.set("location", args.location);
-  if (args.transmission) p.set("transmission", args.transmission);
-  if (args.fuelType) p.set("fuelType", args.fuelType);
-  if (args.minPrice !== undefined) p.set("minPrice", String(args.minPrice));
-  if (args.maxPrice !== undefined) p.set("maxPrice", String(args.maxPrice));
-  if (args.minYear !== undefined) p.set("minYear", String(args.minYear));
-  if (args.maxYear !== undefined) p.set("maxYear", String(args.maxYear));
+type HrefArgs = {
+  make: string;
+  location: string;
+  transmission: string;
+  fuelType: string;
+  minPrice?: number;
+  maxPrice?: number;
+  minYear?: number;
+  maxYear?: number;
+  sort?: string;
+};
+
+function baseParams(args: HrefArgs): Record<string, string> {
+  const p: Record<string, string> = {};
+  if (args.make) p.make = args.make;
+  if (args.location) p.location = args.location;
+  if (args.transmission) p.transmission = args.transmission;
+  if (args.fuelType) p.fuelType = args.fuelType;
+  if (args.minPrice !== undefined) p.minPrice = String(args.minPrice);
+  if (args.maxPrice !== undefined) p.maxPrice = String(args.maxPrice);
+  if (args.minYear !== undefined) p.minYear = String(args.minYear);
+  if (args.maxYear !== undefined) p.maxYear = String(args.maxYear);
+  return p;
+}
+
+function carsHref(args: HrefArgs, targetPage: number): string {
+  const p = new URLSearchParams(baseParams(args));
+  if (args.sort && args.sort !== "newest") p.set("sort", args.sort);
   if (targetPage > 1) p.set("page", String(targetPage));
   const qs = p.toString();
   return qs ? `/cars?${qs}` : "/cars";
 }
+
+const cedis = (n: number) => `₵${n.toLocaleString("en-GH")}`;
 
 export default async function CarsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
@@ -89,11 +105,14 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
     if (minPrice === undefined && bracket.min !== undefined) minPrice = bracket.min;
     if (maxPrice === undefined && bracket.max !== undefined) maxPrice = bracket.max;
   }
-  const minYear = first(sp.minYear) ? Number(first(sp.minYear)) : undefined;
-  const maxYear = first(sp.maxYear) ? Number(first(sp.maxYear)) : undefined;
+  let minYear = first(sp.minYear) ? Number(first(sp.minYear)) : undefined;
+  let maxYear = first(sp.maxYear) ? Number(first(sp.maxYear)) : undefined;
+  if (!Number.isFinite(minYear!)) minYear = undefined;
+  if (!Number.isFinite(maxYear!)) maxYear = undefined;
 
   const transmission = first(sp.transmission).trim();
   const fuelType = first(sp.fuelType).trim();
+  const sort = parseBrowseSort(first(sp.sort).trim());
 
   const rawPage = first(sp.page);
   const requestedPage = Math.max(1, Math.floor(Number(rawPage)) || 1);
@@ -109,14 +128,14 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
     fuelType: fuelType || undefined,
   };
 
-  const { listings: cars, total, page, pageSize } = await fetchPublishedListingsPage(filters, {
-    page: requestedPage,
-    pageSize: getCarsPageSize(),
-  });
+  const [{ listings: cars, total, page, pageSize }, facets] = await Promise.all([
+    fetchBrowsePage(filters, { page: requestedPage, sort, pageSize: getCarsPageSize() }),
+    fetchBrowseFacets(),
+  ]);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
-  const hrefBase = {
+  const hrefBase: HrefArgs = {
     make,
     location,
     transmission,
@@ -125,214 +144,176 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
     maxPrice: filters.maxPrice,
     minYear: filters.minYear,
     maxYear: filters.maxYear,
+    sort,
   };
 
   const currentY = new Date().getFullYear();
   const yearOpts: number[] = [];
   for (let i = currentY; i >= 1990; i--) yearOpts.push(i);
 
+  const values: BrowseFilterValues = {
+    make,
+    location,
+    transmission,
+    fuelType,
+    minPrice: minPrice !== undefined ? String(minPrice) : "",
+    maxPrice: maxPrice !== undefined ? String(maxPrice) : "",
+    minYear: filters.minYear !== undefined ? String(filters.minYear) : "",
+    maxYear: filters.maxYear !== undefined ? String(filters.maxYear) : "",
+    sort,
+  };
+
+  // Active filter chips (each links to the same search minus that filter).
+  const chips: { key: string; label: string; href: string }[] = [];
+  const without = (patch: Partial<HrefArgs>) => carsHref({ ...hrefBase, ...patch }, 1);
+  if (make) chips.push({ key: "make", label: make, href: without({ make: "" }) });
+  if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+    const label =
+      filters.minPrice !== undefined && filters.maxPrice !== undefined
+        ? `${cedis(filters.minPrice)} – ${cedis(filters.maxPrice)}`
+        : filters.minPrice !== undefined
+          ? `From ${cedis(filters.minPrice)}`
+          : `Up to ${cedis(filters.maxPrice!)}`;
+    chips.push({ key: "price", label, href: without({ minPrice: undefined, maxPrice: undefined }) });
+  }
+  if (filters.minYear !== undefined || filters.maxYear !== undefined) {
+    const label =
+      filters.minYear !== undefined && filters.maxYear !== undefined
+        ? `${filters.minYear} – ${filters.maxYear}`
+        : filters.minYear !== undefined
+          ? `${filters.minYear} or newer`
+          : `${filters.maxYear} or older`;
+    chips.push({ key: "year", label, href: without({ minYear: undefined, maxYear: undefined }) });
+  }
+  if (transmission) chips.push({ key: "transmission", label: transmission, href: without({ transmission: "" }) });
+  if (fuelType) chips.push({ key: "fuel", label: fuelType, href: without({ fuelType: "" }) });
+  if (location) chips.push({ key: "location", label: location, href: without({ location: "" }) });
+
+  const filterProps = {
+    values,
+    makes: facets.makes,
+    locations: facets.locations,
+    transmissions: TRANSMISSION_OPTIONS,
+    fuels: FUEL_TYPE_OPTIONS,
+    years: yearOpts,
+    activeCount: chips.length,
+    total,
+  };
+
+  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(page * pageSize, total);
+
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
-      <div className="mb-10">
-        <h1 className="font-display text-3xl font-bold text-[var(--color-secondary)] md:text-4xl">
-          Browse cars
-        </h1>
-        <p className="mt-2 max-w-2xl text-neutral-600">
-          Filter by make, price, location, year, transmission, and fuel type. Cards show a photo gallery; open details
-          or message AutoSell on WhatsApp to enquire.
-        </p>
-      </div>
+    <div className="bg-[#F7F8FA]">
+      <div className="mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-5 md:px-8 md:pb-20 md:pt-10">
+        <div className="mb-5 md:mb-8">
+          <h1 className="font-display text-[1.75rem] font-bold tracking-tight text-[#1A1F2E] md:text-4xl">
+            Browse cars
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-[#6B7280] md:text-base">
+            Find your next car in Ghana. Message AutoSell on WhatsApp to enquire about any listing.
+          </p>
+        </div>
 
-      <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12">
-        <aside className="lg:sticky lg:top-[calc(var(--nav-height)+16px)] lg:w-80 lg:shrink-0">
-          <form
-            method="GET"
-            action="/cars"
-            className="space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-muted)] p-4 shadow-sm md:p-5"
-          >
-            <div>
-              <h2 className="font-display text-sm font-bold text-[var(--color-secondary)]">Filters</h2>
-              <p className="text-xs text-neutral-500">Adjust and apply — results update on this page.</p>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                Make
-              </label>
-              <input
-                name="make"
-                defaultValue={make}
-                placeholder="e.g. Toyota"
-                className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                Transmission
-              </label>
-              <select
-                name="transmission"
-                defaultValue={transmission}
-                className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-              >
-                <option value="">Any</option>
-                {[...TRANSMISSION_OPTIONS].map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                Fuel type
-              </label>
-              <select
-                name="fuelType"
-                defaultValue={fuelType}
-                className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-              >
-                <option value="">Any</option>
-                {[...FUEL_TYPE_OPTIONS].map((f) => (
-                  <option key={f} value={f}>
-                    {f}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                  Min ₵
-                </label>
-                <input
-                  name="minPrice"
-                  type="number"
-                  min={0}
-                  defaultValue={minPrice !== undefined ? String(minPrice) : first(sp.minPrice)}
-                  placeholder="0"
-                  className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-2 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                  Max ₵
-                </label>
-                <input
-                  name="maxPrice"
-                  type="number"
-                  min={0}
-                  defaultValue={maxPrice !== undefined ? String(maxPrice) : first(sp.maxPrice)}
-                  placeholder="Any"
-                  className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-2 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                Location
-              </label>
-              <input
-                name="location"
-                defaultValue={location}
-                placeholder="e.g. Accra"
-                className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-3 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                  Min year
-                </label>
-                <select
-                  name="minYear"
-                  defaultValue={first(sp.minYear)}
-                  className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-2 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                >
-                  <option value="">Any</option>
-                  {yearOpts.map((yr) => (
-                    <option key={yr} value={yr}>
-                      {yr}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                  Max year
-                </label>
-                <select
-                  name="maxYear"
-                  defaultValue={first(sp.maxYear)}
-                  className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white px-2 py-2.5 text-sm outline-none ring-[var(--color-primary)] focus:ring-2"
-                >
-                  <option value="">Any</option>
-                  {yearOpts.map((yr) => (
-                    <option key={yr} value={yr}>
-                      {yr}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="flex flex-col gap-2 pt-2">
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-[var(--color-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:brightness-95"
-              >
-                Apply filters
-              </button>
-              <Link
-                href="/cars"
-                className="block w-full rounded-xl border border-[var(--color-border)] bg-white py-2.5 text-center text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
-              >
-                Reset all
-              </Link>
-            </div>
-          </form>
-        </aside>
+        {/* Mobile sticky toolbar: filters + sort */}
+        <div className="sticky top-[var(--nav-height)] z-30 -mx-4 mb-4 border-b border-[#E8EBEF] bg-[#F7F8FA]/95 px-4 py-2.5 sm:-mx-5 sm:px-5 lg:hidden">
+          <div className="flex items-center justify-between gap-2">
+            <BrowseMobileFilters {...filterProps} />
+            <BrowseSortSelect value={sort} options={SORT_OPTIONS} baseParams={baseParams(hrefBase)} />
+          </div>
+        </div>
 
-        <div className="min-w-0 flex-1">
-          <p className="mb-6 text-sm text-neutral-600">
-            {total === 0 ? (
-              <>No listings match these filters yet.</>
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-8">
+          <aside className="hidden lg:sticky lg:top-[calc(var(--nav-height)+20px)] lg:block lg:w-[280px] lg:shrink-0">
+            <BrowseFilterSidebar {...filterProps} />
+          </aside>
+
+          <div className="min-w-0 flex-1">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <p className="text-sm text-[#6B7280]" aria-live="polite">
+                {total === 0 ? (
+                  <>No cars found</>
+                ) : (
+                  <>
+                    <strong className="font-semibold text-[#1A1F2E]">{total.toLocaleString("en-GH")}</strong> car
+                    {total === 1 ? "" : "s"}
+                    {totalPages > 1 ? (
+                      <span className="hidden sm:inline">
+                        {" "}
+                        · showing {from}–{to}
+                      </span>
+                    ) : null}
+                  </>
+                )}
+              </p>
+              <div className="hidden lg:block">
+                <BrowseSortSelect value={sort} options={SORT_OPTIONS} baseParams={baseParams(hrefBase)} />
+              </div>
+            </div>
+
+            {chips.length ? (
+              <ul className="mb-5 flex flex-wrap items-center gap-2" aria-label="Active filters">
+                {chips.map((c) => (
+                  <li key={c.key}>
+                    <Link
+                      href={c.href}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#1A1F2E]/10 bg-white pl-3 pr-2 text-[13px] font-medium text-[#1A1F2E] transition-colors hover:border-[#1A1F2E]/30"
+                      aria-label={`Remove filter: ${c.label}`}
+                    >
+                      {c.label}
+                      <X className="h-3.5 w-3.5 text-[#6B7280]" aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/cars" className="px-1 text-[13px] font-semibold text-[#e8500a] hover:underline">
+                    Clear all
+                  </Link>
+                </li>
+              </ul>
+            ) : null}
+
+            {cars.length === 0 ? (
+              <div className="flex flex-col items-center rounded-2xl border border-[#E8EBEF] bg-white px-6 py-14 text-center shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#e8500a]">
+                  <SearchX className="h-7 w-7" aria-hidden />
+                </span>
+                <h2 className="font-display mt-5 text-xl font-bold text-[#1A1F2E]">No cars match these filters</h2>
+                <p className="mt-2 max-w-sm text-sm text-[#6B7280]">
+                  Try widening your price or year range, or clear the filters to see every car.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <Link
+                    href="/cars"
+                    className="font-display inline-flex h-11 items-center rounded-xl bg-[#e8500a] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#c8420a]"
+                  >
+                    Clear filters
+                  </Link>
+                  <Link
+                    href="/sell"
+                    className="font-display inline-flex h-11 items-center rounded-xl border border-[#E2E6EA] bg-white px-5 text-sm font-semibold text-[#1A1F2E] transition-colors hover:border-[#1A1F2E]"
+                  >
+                    List your car
+                  </Link>
+                </div>
+              </div>
             ) : (
               <>
-                <strong>{total}</strong> listing{total === 1 ? "" : "s"} match your filters
-                {totalPages > 1 ? (
-                  <>
-                    {" "}
-                    (page <strong>{page}</strong> of <strong>{totalPages}</strong>)
-                  </>
-                ) : null}
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  {cars.map((car) => (
+                    <CarListingCard key={car.id} car={car} />
+                  ))}
+                </div>
+                <CarsPagination
+                  page={page}
+                  totalPages={totalPages}
+                  total={total}
+                  pageSize={pageSize}
+                  hrefForPage={(n) => carsHref(hrefBase, n)}
+                />
               </>
             )}
-          </p>
-
-          {cars.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[var(--color-border)] bg-white p-12 text-center text-neutral-600">
-              No cars match these filters, or nothing is published yet.
-              <div className="mt-4">
-                <Link href="/sell" className="font-semibold text-[var(--color-primary)] hover:underline">
-                  List your car
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7 xl:grid-cols-3 xl:gap-8">
-                {cars.map((car) => (
-                  <CarListingCard key={car.id} car={car} />
-                ))}
-              </div>
-              <CarsPagination
-                page={page}
-                totalPages={totalPages}
-                total={total}
-                pageSize={pageSize}
-                hrefForPage={(n) => carsHref(hrefBase, n)}
-              />
-            </>
-          )}
+          </div>
         </div>
       </div>
     </div>

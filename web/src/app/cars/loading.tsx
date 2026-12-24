@@ -1,59 +1,57 @@
 /**
- * Mirrors the real /cars layout: the same grid column counts and the same card
- * anatomy as CarListingCard, so nothing shifts when the listings arrive.
+ * Mirrors the real /cars layout: sticky mobile toolbar, desktop sidebar, and the
+ * same grid + card anatomy as CarListingCard, so nothing shifts when listings arrive.
  */
 export default function CarsLoading() {
+  const pulse = "animate-pulse rounded bg-[#E8EBEF]";
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
-      <div className="mb-10 h-9 w-64 animate-pulse rounded-lg bg-neutral-200" />
-      <p className="mb-10 h-4 max-w-xl animate-pulse rounded bg-neutral-200" />
+    <div className="bg-[#F7F8FA]">
+      <div className="mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-5 md:px-8 md:pb-20 md:pt-10" aria-busy="true" aria-label="Loading cars">
+        <div className="mb-5 md:mb-8">
+          <div className={`h-9 w-52 ${pulse}`} />
+          <div className={`mt-2.5 h-4 w-full max-w-md ${pulse}`} />
+        </div>
 
-      <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12">
-        <aside className="lg:w-80 lg:shrink-0">
-          <div className="space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-muted)] p-4 md:p-5">
-            {["h-5", "h-11", "h-11", "h-11", "h-20", "h-11"].map((h, i) => (
-              <div key={i} className={`w-full animate-pulse rounded-xl bg-neutral-200 ${h}`} />
-            ))}
-          </div>
-        </aside>
+        <div className="-mx-4 mb-4 flex items-center justify-between border-b border-[#E8EBEF] px-4 py-2.5 sm:-mx-5 sm:px-5 lg:hidden">
+          <div className="h-10 w-28 animate-pulse rounded-full bg-[#E8EBEF]" />
+          <div className="h-10 w-40 animate-pulse rounded-full bg-[#E8EBEF]" />
+        </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7 xl:grid-cols-3 xl:gap-8">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <div
-                key={i}
-                className="flex animate-pulse flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white"
-              >
-                <div className="aspect-[16/11] w-full bg-neutral-200" />
-                <div className="flex flex-1 flex-col p-4">
-                  {/* title + subtitle */}
-                  <div className="h-5 w-3/4 rounded bg-neutral-200" />
-                  <div className="mt-1.5 h-4 w-1/2 rounded bg-neutral-200" />
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+          <aside className="hidden lg:block lg:w-[280px] lg:shrink-0">
+            <div className="space-y-5 rounded-2xl border border-[#E8EBEF] bg-white p-5">
+              {["h-5 w-24", "h-11", "h-11", "h-11", "h-9", "h-9", "h-11", "h-11"].map((h, i) => (
+                <div key={i} className={`w-full animate-pulse rounded-xl bg-[#EEF0F3] ${h}`} />
+              ))}
+            </div>
+          </aside>
 
-                  {/* price / specs block */}
-                  <div className="mt-3 grid grid-cols-2 gap-3">
-                    <div>
-                      <div className="h-3 w-10 rounded bg-neutral-200" />
-                      <div className="mt-1.5 h-6 w-24 rounded bg-neutral-200" />
+          <div className="min-w-0 flex-1">
+            <div className="mb-4 flex items-center justify-between">
+              <div className={`h-4 w-20 ${pulse}`} />
+              <div className="hidden h-10 w-44 animate-pulse rounded-full bg-[#E8EBEF] lg:block" />
+            </div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="flex flex-col overflow-hidden rounded-2xl border border-[#E8EBEF] bg-white">
+                  <div className="aspect-[4/3] w-full animate-pulse bg-[#EEF0F3]" />
+                  <div className="flex flex-1 flex-col p-4">
+                    <div className={`h-5 w-3/4 ${pulse}`} />
+                    <div className={`mt-2.5 h-6 w-28 ${pulse}`} />
+                    <div className="mt-3 flex gap-1.5">
+                      <div className="h-6 w-20 animate-pulse rounded-lg bg-[#EEF0F3]" />
+                      <div className="h-6 w-20 animate-pulse rounded-lg bg-[#EEF0F3]" />
+                      <div className="h-6 w-16 animate-pulse rounded-lg bg-[#EEF0F3]" />
                     </div>
-                    <div className="space-y-1.5">
-                      <div className="h-4 w-20 rounded bg-neutral-200" />
-                      <div className="h-4 w-16 rounded bg-neutral-200" />
-                      <div className="h-4 w-20 rounded bg-neutral-200" />
+                    <div className={`mt-3 h-3.5 w-24 ${pulse}`} />
+                    <div className="mt-4 grid grid-cols-[auto_1fr] gap-2">
+                      <div className="h-10 w-20 animate-pulse rounded-xl bg-[#EEF0F3]" />
+                      <div className="h-10 animate-pulse rounded-xl bg-[#EEF0F3]" />
                     </div>
-                  </div>
-
-                  {/* condition pill */}
-                  <div className="mt-3 h-6 w-32 rounded-lg bg-neutral-200" />
-
-                  {/* actions */}
-                  <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
-                    <div className="h-10 rounded-lg bg-neutral-200" />
-                    <div className="h-10 rounded-lg bg-neutral-200" />
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </div>

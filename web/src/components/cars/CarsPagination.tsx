@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type CarsPaginationProps = {
   page: number;
@@ -22,6 +23,10 @@ function pageNumbers(current: number, total: number): number[] {
   return out;
 }
 
+const btn =
+  "inline-flex h-10 items-center gap-1 rounded-full border border-[#E2E6EA] bg-white px-3.5 text-sm font-semibold text-[#1A1F2E] transition-colors hover:border-[#1A1F2E]";
+const btnOff = "inline-flex h-10 items-center gap-1 rounded-full px-3.5 text-sm font-semibold text-[#C8CDD3]";
+
 export function CarsPagination({ page, totalPages, total, pageSize, hrefForPage }: CarsPaginationProps) {
   if (totalPages <= 1) return null;
 
@@ -31,38 +36,38 @@ export function CarsPagination({ page, totalPages, total, pageSize, hrefForPage 
 
   return (
     <nav
-      className="mt-10 flex flex-col items-center gap-4 border-t border-[var(--color-border)] pt-8 sm:flex-row sm:justify-between"
+      className="mt-10 flex flex-col items-center gap-4 border-t border-[#E8EBEF] pt-8 sm:flex-row sm:justify-between"
       aria-label="Pagination"
     >
-      <p className="text-sm text-neutral-600">
-        Showing <strong>{from}</strong>–<strong>{to}</strong> of <strong>{total}</strong>
+      <p className="text-sm text-[#6B7280]">
+        Showing <strong className="font-semibold text-[#1A1F2E]">{from}</strong>–
+        <strong className="font-semibold text-[#1A1F2E]">{to}</strong> of{" "}
+        <strong className="font-semibold text-[#1A1F2E]">{total}</strong>
       </p>
       <div className="flex flex-wrap items-center justify-center gap-1">
         {page > 1 ? (
-          <Link
-            href={hrefForPage(page - 1)}
-            className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-sm font-semibold text-[#1A1F2E] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-            rel="prev"
-          >
-            Previous
+          <Link href={hrefForPage(page - 1)} className={btn} rel="prev" aria-label="Previous page">
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+            <span className="hidden sm:inline">Previous</span>
           </Link>
         ) : (
-          <span className="rounded-lg border border-transparent px-3 py-2 text-sm font-semibold text-neutral-400">
-            Previous
+          <span className={btnOff} aria-hidden>
+            <ChevronLeft className="h-4 w-4" />
+            <span className="hidden sm:inline">Previous</span>
           </span>
         )}
 
         <ul className="flex flex-wrap items-center gap-1">
           {nums.map((n, i) =>
             n === -1 ? (
-              <li key={`gap-${i}`} className="px-2 text-neutral-400">
+              <li key={`gap-${i}`} className="px-1.5 text-[#9CA3AF]">
                 …
               </li>
             ) : (
               <li key={n}>
                 {n === page ? (
                   <span
-                    className="inline-flex min-w-[2.25rem] justify-center rounded-lg bg-[var(--color-primary)] px-3 py-2 text-sm font-bold text-white"
+                    className="inline-flex h-10 min-w-10 items-center justify-center rounded-full bg-[#1A1F2E] px-3 text-sm font-bold text-white"
                     aria-current="page"
                   >
                     {n}
@@ -70,7 +75,7 @@ export function CarsPagination({ page, totalPages, total, pageSize, hrefForPage 
                 ) : (
                   <Link
                     href={hrefForPage(n)}
-                    className="inline-flex min-w-[2.25rem] justify-center rounded-lg border border-transparent px-3 py-2 text-sm font-semibold text-[#1A1F2E] hover:border-[var(--color-border)] hover:bg-white"
+                    className="inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-sm font-semibold text-[#1A1F2E] transition-colors hover:bg-white hover:ring-1 hover:ring-[#E2E6EA]"
                   >
                     {n}
                   </Link>
@@ -81,16 +86,14 @@ export function CarsPagination({ page, totalPages, total, pageSize, hrefForPage 
         </ul>
 
         {page < totalPages ? (
-          <Link
-            href={hrefForPage(page + 1)}
-            className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-sm font-semibold text-[#1A1F2E] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-            rel="next"
-          >
-            Next
+          <Link href={hrefForPage(page + 1)} className={btn} rel="next" aria-label="Next page">
+            <span className="hidden sm:inline">Next</span>
+            <ChevronRight className="h-4 w-4" aria-hidden />
           </Link>
         ) : (
-          <span className="rounded-lg border border-transparent px-3 py-2 text-sm font-semibold text-neutral-400">
-            Next
+          <span className={btnOff} aria-hidden>
+            <span className="hidden sm:inline">Next</span>
+            <ChevronRight className="h-4 w-4" />
           </span>
         )}
       </div>
