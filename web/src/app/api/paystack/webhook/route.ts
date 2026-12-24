@@ -81,8 +81,8 @@ export async function POST(req: Request) {
   }
 
   /**
-   * Run Ads boosts (₵50 / 7 days). Settled in their own module with an exact
-   * ₵50 / GHS check, and idempotent on reference. This must run before the
+   * Run Ads boosts (₵82 / 7 days). Settled in their own module with an exact
+   * ₵82 / GHS check, and idempotent on reference. This must run before the
    * generic listing path below, which would otherwise mark the listing's own
    * package payment as paid.
    */

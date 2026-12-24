@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | AutoSell Ghana",
   },
   description:
-    "Ghana's trusted marketplace for buying and selling quality cars. Browse verified listings, enquire via WhatsApp through AutoSell, and list your vehicle.",
+    "Buy and sell cars in Ghana with AutoSell. Browse reviewed car listings, enquire via WhatsApp through AutoSell, and list your vehicle.",
   keywords: [
     "buy car ghana",
     "sell car ghana",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "AutoSell Ghana — Buy & sell cars",
-    description: "Browse verified car listings from trusted sellers across Ghana.",
+    description: "Browse reviewed car listings across Ghana and enquire via WhatsApp. AutoSell handles every enquiry.",
     url: "/",
     siteName: "AutoSell Ghana",
     locale: "en_GH",

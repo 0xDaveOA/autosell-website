@@ -9,7 +9,7 @@ export const metadata: Metadata = seoGuideMetadata({
   path,
   title: "Sell My Car Fast in Ghana | AutoSell.gh",
   description:
-    "Want to sell your car quickly in Ghana? List on AutoSell.gh and reach thousands of buyers via website, Facebook, Instagram & WhatsApp. Free to start.",
+    "Want to sell your car quickly in Ghana? List on AutoSell.gh and reach buyers via website, Facebook, Instagram & WhatsApp. Free to start.",
 });
 
 export default function SellMyCarFastPage() {

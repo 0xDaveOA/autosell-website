@@ -1,5 +1,5 @@
 /**
- * Settling "Run Ads" boost payments (₵50 / 7 days of featured placement).
+ * Settling "Run Ads" boost payments (₵82 / 7 days of featured placement).
  *
  * Payment-first: POST /api/listings/[id]/boost only opens a Paystack checkout
  * and records a 'pending' row in listing_boosts. The listing itself
@@ -13,8 +13,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServiceSupabase } from "@/lib/supabase/service";
 
-export const BOOST_PRICE_GHS = 50;
-export const BOOST_AMOUNT_PESEWAS = BOOST_PRICE_GHS * 100; // 5000
+export const BOOST_PRICE_GHS = 82;
+export const BOOST_AMOUNT_PESEWAS = BOOST_PRICE_GHS * 100; // 8200
 export const BOOST_DAYS = 7;
 export const BOOST_PLAN = "7d";
 export const BOOST_REFERENCE_PREFIX = "autosell-boost-";
@@ -50,7 +50,7 @@ export function isBoostPayment(reference: string | null | undefined, meta: Boost
   return isBoostReference(reference);
 }
 
-/** Exactly ₵50 in GHS. Under- and over-payments are both rejected. */
+/** Exactly ₵82 in GHS. Under- and over-payments are both rejected. */
 export function isBoostAmountExact(paidPesewas: unknown, currency: unknown): boolean {
   const paid = typeof paidPesewas === "number" ? paidPesewas : Number(paidPesewas);
   if (!Number.isFinite(paid) || paid !== BOOST_AMOUNT_PESEWAS) return false;

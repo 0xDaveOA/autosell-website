@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { BRAND_LOGO_SRC } from "@/lib/brand";
 
 type Tab = "google" | "email" | "password";
 type PasswordMode = "signin" | "signup";
 
 const inputClass =
-  "w-full rounded-lg border border-[#D1D5DB] bg-white px-4 py-3 text-sm text-[#1A1F2E] placeholder-[#9CA3AF] outline-none focus:border-[#E8500A] focus:ring-2 focus:ring-[#E8500A]/20 transition-all";
+  "w-full rounded-xl border border-[#E2E6EA] bg-white px-4 py-3.5 text-base text-[#1A1F2E] placeholder-[#9CA3AF] outline-none focus:border-[#E8500A] focus:ring-4 focus:ring-[#E8500A]/10 transition-all";
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -268,22 +271,39 @@ export function AuthForm() {
   ];
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-[#E2E6EA] bg-white p-8 shadow-lg">
-      <h1 className="font-display mb-1 text-2xl font-bold text-[#1A1F2E]">Create your AutoSell account</h1>
-      <p className="mb-6 text-sm text-[#6B7280]">
+    <div className="w-full max-w-md">
+    <div className="rounded-3xl border border-[#E8EAEF] bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_20px_50px_rgba(16,24,40,0.08)] sm:p-8">
+      <div className="mb-5 flex items-center gap-3">
+        <Image
+          src={BRAND_LOGO_SRC}
+          alt="AutoSell Ghana"
+          width={44}
+          height={44}
+          className="h-11 w-11 rounded-xl object-contain ring-1 ring-black/5"
+        />
+        <span className="font-display text-base font-bold text-[#1A1F2E]">
+          Auto<span className="text-[#E8500A]">Sell</span> Ghana
+        </span>
+      </div>
+      <h1 className="font-display mb-1.5 text-2xl font-bold tracking-tight text-[#1A1F2E] sm:text-[28px]">
+        {tab === "password" && passwordMode === "signin" ? "Welcome back" : "Create your AutoSell account"}
+      </h1>
+      <p className="mb-6 text-sm leading-relaxed text-[#6B7280]">
         New here or coming back — same account for buying, selling, and renting.
       </p>
 
       {/* Tabs */}
-      <div className="mb-6 flex gap-1 rounded-xl bg-[#F4F6F8] p-1">
+      <div className="mb-6 flex gap-1 rounded-2xl bg-[#F4F6F8] p-1" role="tablist">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => { setTab(t.id); reset(); }}
-            className={`flex-1 rounded-lg py-2 text-sm font-semibold transition-all ${
+            role="tab"
+            aria-selected={tab === t.id}
+            className={`min-h-10 flex-1 rounded-xl py-2 text-sm font-semibold transition-all ${
               tab === t.id
-                ? "bg-white text-[#E8500A] shadow-sm"
+                ? "bg-white text-[#1A1F2E] shadow-sm ring-1 ring-black/5"
                 : "text-[#6B7280] hover:text-[#1A1F2E]"
             }`}
           >
@@ -302,7 +322,7 @@ export function AuthForm() {
             type="button"
             disabled={loading}
             onClick={signInWithGoogle}
-            className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-[#E2E6EA] bg-white py-3 text-sm font-semibold text-[#374151] transition-all hover:border-[#E8500A] hover:text-[#E8500A] disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#D6DAE0] bg-white py-3 text-sm font-semibold text-[#1A1F2E] transition-all hover:border-[#1A1F2E] hover:bg-[#FAFBFC] disabled:opacity-60"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden>
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -338,7 +358,7 @@ export function AuthForm() {
               <button
                 type="submit"
                 disabled={loading || !email}
-                className="btn-primary w-full rounded-lg py-3 text-sm font-semibold disabled:opacity-60"
+                className="btn-primary min-h-12 w-full !rounded-xl py-3 text-base font-semibold disabled:opacity-60"
               >
                 {loading ? "Sending…" : "Send magic link"}
               </button>
@@ -369,7 +389,7 @@ export function AuthForm() {
       {tab === "password" && (
         <div>
           {/* Sign in / Create account toggle */}
-          <div className="mb-5 flex gap-1 rounded-lg border border-[#E2E6EA] p-1">
+          <div className="mb-5 flex gap-1 rounded-xl bg-[#F4F6F8] p-1">
             {passwordModes.map((m) => (
               <button
                 key={m.id}
@@ -381,9 +401,9 @@ export function AuthForm() {
                   setConfirmPassword("");
                   setMsg(null);
                 }}
-                className={`flex-1 rounded-md py-2 text-xs font-semibold transition-all ${
+                className={`min-h-10 flex-1 rounded-lg py-2 text-sm font-semibold transition-all ${
                   passwordMode === m.id
-                    ? "bg-[#E8500A] text-white shadow-sm"
+                    ? "bg-white text-[#E8500A] shadow-sm ring-1 ring-black/5"
                     : "text-[#6B7280] hover:text-[#1A1F2E]"
                 }`}
               >
@@ -450,7 +470,7 @@ export function AuthForm() {
               disabled={
                 loading || !email || !password || (passwordMode === "signup" && !confirmPassword)
               }
-              className="btn-primary w-full rounded-lg py-3 text-sm font-semibold disabled:opacity-60"
+              className="btn-primary min-h-12 w-full !rounded-xl py-3 text-base font-semibold disabled:opacity-60"
             >
               {loading
                 ? passwordMode === "signin"
@@ -474,6 +494,18 @@ export function AuthForm() {
           {msg.text}
         </p>
       )}
+    </div>
+      <p className="mt-5 text-center text-xs text-[#6B7280]">
+        By continuing you agree to our{" "}
+        <Link href="/terms" className="font-semibold text-[#4B5563] underline underline-offset-2 hover:text-[#E8500A]">
+          Terms of Service
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="font-semibold text-[#4B5563] underline underline-offset-2 hover:text-[#E8500A]">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </div>
   );
 }

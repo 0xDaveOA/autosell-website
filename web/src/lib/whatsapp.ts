@@ -122,9 +122,9 @@ export function sellerUpsellMessage(
       "",
       "To put it in front of more serious buyers this week, we can run Meta (Facebook/Instagram) + WhatsApp ads for it.",
       "",
-      "₵50 — we put money in too. Your car gets featured on Browse + the homepage for ~7 days while the ads run.",
+      "₵82 — we put money in too. Your car gets featured on Browse + the homepage for ~7 days while the ads run.",
       "",
-      "Tap Run Ads · ₵50 on your dashboard:",
+      "Tap Run Ads · ₵82 on your dashboard:",
       "https://autosellgh.com/dashboard",
       "",
       "Or reply here and I'll set it up for you.",
@@ -137,14 +137,14 @@ export function sellerUpsellMessage(
       "",
       "Buyers are browsing, but ads usually bring faster enquiries.",
       "",
-      "₵50 covers shared ad spend (Meta + WhatsApp). Same dashboard button: Run Ads · ₵50.",
+      "₵82 covers shared ad spend (Meta + WhatsApp). Same dashboard button: Run Ads · ₵82.",
       "",
       "Want me to run it this week?",
     ].join("\n");
   }
 
   return [
-    "Best next step: Run Ads · ₵50 on your dashboard.",
+    "Best next step: Run Ads · ₵82 on your dashboard.",
     "",
     "That's real promotion for your listing (not just a badge) — Meta ads + WhatsApp buyer drops, plus featured placement for about a week.",
     "",

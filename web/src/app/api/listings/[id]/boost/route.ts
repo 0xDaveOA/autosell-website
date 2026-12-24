@@ -28,14 +28,14 @@ function isActivelyFeatured(row: { featured?: boolean | null; featured_until?: s
 }
 
 /**
- * Start a "Run Ads" boost (₵50 / 7 days) for a published listing via Paystack.
- * Sellers hit this from the dashboard "Run Ads · ₵50" button.
+ * Start a "Run Ads" boost (₵82 / 7 days) for a published listing via Paystack.
+ * Sellers hit this from the dashboard "Run Ads · ₵82" button.
  *
  * Payment-first: this only opens the Paystack checkout and records a 'pending'
  * row in listing_boosts. The listing (package_type, featured, paystack_*) is
  * left exactly as it was, so an abandoned checkout changes nothing. The
  * listing is featured only when the Paystack webhook (or the /pay/callback
- * verify) confirms a successful charge of exactly ₵50 — see lib/boost-payment.ts.
+ * verify) confirms a successful charge of exactly ₵82 — see lib/boost-payment.ts.
  */
 export async function POST(_req: Request, { params }: Params) {
   const { id } = await params;
@@ -117,10 +117,10 @@ export async function POST(_req: Request, { params }: Params) {
   const site = getSiteUrl();
   const listingUrl = `${site}/cars/${listingId}`;
   const waFallback = waLink(
-    `Hi AutoSell — I want to ASSIST YOU TO RUN ADS for my listing (GHS 50 Meta/WhatsApp ads + featured).\n\n#${listingId}: ${title}\n${listingUrl}\n\nPlease send the payment link.`
+    `Hi AutoSell — I want to ASSIST YOU TO RUN ADS for my listing (GHS 82 Meta/WhatsApp ads + featured).\n\n#${listingId}: ${title}\n${listingUrl}\n\nPlease send the payment link.`
   );
 
-  // Fixed ₵50 boost price (not tied to the Premium package env var, so the
+  // Fixed ₵82 boost price (not tied to the Premium package env var, so the
   // webhook's exact-amount check can never drift from what we charge).
   const secret = paystackSecret();
 
