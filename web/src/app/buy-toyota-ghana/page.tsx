@@ -10,7 +10,7 @@ export const metadata: Metadata = seoGuideMetadata({
   path,
   title: "Toyota Cars for Sale in Ghana | AutoSell.gh",
   description:
-    "Browse Toyota cars for sale in Ghana — Corolla, Camry, RAV4, Fortuner and more. Buy directly from trusted sellers. Contact via WhatsApp on AutoSell.gh.",
+    "Browse Toyota cars for sale in Ghana — Corolla, Camry, RAV4, Fortuner and more. Message AutoSell on WhatsApp about any Toyota and our team handles your enquiry.",
 });
 
 // Listings come from the public view at request time.

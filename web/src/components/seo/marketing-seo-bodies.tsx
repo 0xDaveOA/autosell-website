@@ -19,20 +19,21 @@ export function MarketingSeoAccraBody() {
   return (
     <>
       <p>
-        Looking for a reliable car in Accra? AutoSell.gh connects you directly with trusted private sellers,
-        garages, and dealerships across Accra and Greater Accra.
+        Looking for a reliable car in Accra? AutoSell.gh lists cars from private sellers, garages, and
+        dealerships across Accra and Greater Accra. Message AutoSell on WhatsApp about any car and our team
+        handles your enquiry.
       </p>
       <p>
-        Whether you&apos;re searching for a budget-friendly Toyota Corolla, a family SUV, or a premium saloon, our
-        platform lists hundreds of verified cars available right now in Accra.
+        Whether you&apos;re searching for a budget-friendly Toyota Corolla, a family SUV, or a premium saloon,
+        AutoSell has 150+ cars listed and 140+ registered users across Ghana.
       </p>
       <h2>Why buyers in Accra choose AutoSell</h2>
       <ul>
         <li>Browse cars from sellers in Accra, Tema, Kasoa, Adenta, and surrounding areas</li>
         <li>Message AutoSell on WhatsApp to enquire — we connect you with the seller</li>
-        <li>New cars listed every day</li>
+        <li>Every listing reviewed by our team before it goes live</li>
         <li>Free to browse, no account needed</li>
-        <li>Verified sellers with real photos</li>
+        <li>Real photos of each car</li>
       </ul>
       <h2>Popular car types currently listed in Accra</h2>
       <p>
@@ -48,7 +49,7 @@ export function MarketingSeoAccraBody() {
         </Link>
       </SeoCtaRow>
       <p className="text-sm text-[#6B7280]">
-        Selling a car in Accra? List yours free on AutoSell.gh and reach thousands of active buyers.
+        Selling a car in Accra? List yours free on AutoSell.gh and reach buyers across Ghana.
       </p>
     </>
   );
@@ -58,12 +59,13 @@ export function MarketingSeoKumasiBody() {
   return (
     <>
       <p>
-        AutoSell.gh lists quality used cars from trusted sellers across Kumasi and the Ashanti Region. Find your next
+        AutoSell.gh lists quality used cars from sellers across Kumasi and the Ashanti Region. Find your next
         car from private owners, garages, and local dealers — all in one place.
       </p>
       <p>
-        Buying a used car in Kumasi doesn&apos;t have to be stressful. Our platform gives you direct access to sellers
-        so you can ask questions, negotiate, and inspect before you buy.
+        Buying a used car in Kumasi doesn&apos;t have to be stressful. Message AutoSell on WhatsApp about any
+        listing and our team handles your enquiry, so you can ask questions and arrange a viewing and
+        inspection before you buy.
       </p>
       <h2>What you&apos;ll find on AutoSell in Kumasi</h2>
       <ul>
@@ -188,7 +190,7 @@ export function MarketingSeoToyotaBody() {
         fuel-efficient, easy to maintain, and spare parts are readily available at garages across the country.
       </p>
       <p>
-        AutoSell.gh lists Toyota vehicles from trusted sellers all over Ghana, including Accra, Kumasi, Takoradi, and
+        AutoSell.gh lists Toyota vehicles from sellers all over Ghana, including Accra, Kumasi, Takoradi, and
         Tamale.
       </p>
       <h2>Popular Toyota models available on AutoSell</h2>

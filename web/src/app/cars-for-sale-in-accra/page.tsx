@@ -10,7 +10,7 @@ export const metadata: Metadata = seoGuideMetadata({
   path,
   title: "Cars for Sale in Accra | AutoSell Ghana",
   description:
-    "Browse quality cars for sale in Accra, Ghana. Connect directly with trusted sellers via WhatsApp. New listings added daily on AutoSell.gh.",
+    "Browse quality cars for sale in Accra, Ghana. Message AutoSell on WhatsApp about any car and our team handles your enquiry. Every listing reviewed before it goes live.",
 });
 
 // Listings come from the public view at request time.
