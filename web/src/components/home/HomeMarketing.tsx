@@ -99,7 +99,7 @@ export function HomeSellBanner() {
     <section className="bg-white px-5 pb-16 md:px-8 md:pb-24">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#1A1F2E] px-6 py-10 md:px-12 md:py-14">
         <div
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#E8500A]/20 blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(232,80,10,0.2),rgba(232,80,10,0.12)_55%,rgba(232,80,10,0)_100%)]"
           aria-hidden
         />
         <div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
