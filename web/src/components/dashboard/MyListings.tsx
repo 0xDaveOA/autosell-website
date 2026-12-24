@@ -120,18 +120,17 @@ export async function MyListings({ userId }: Props) {
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/80">
                 <Sparkles className="h-3 w-3 text-[#ff7a3d]" aria-hidden />
-                Boost · ₵82 for 7 days
+                Boost / Promote this car · ₵82 for 7 days
               </span>
               <p className="font-display mt-3 text-lg font-bold tracking-tight sm:text-xl">
                 Let&apos;s get more buyers for your car
               </p>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/70">
-                For ₵82 we run Meta (Facebook &amp; Instagram) ads and WhatsApp buyer broadcasts for
-                your listing — and we put money in too. Your car also jumps to the top of Browse and the
-                homepage. You&apos;re paying to bring clients to your car, not for a badge.
+                We&apos;ll feature your car at the top of AutoSell for 7 days and promote it on our
+                Instagram, Facebook and X.
               </p>
               <p className="mt-3 text-xs font-medium text-[#ffb08a]">
-                Tap <span className="font-semibold text-white">Run Ads · ₵82</span> on a published free
+                Tap <span className="font-semibold text-white">Boost / Promote this car</span> on a published free
                 listing below.
               </p>
             </div>

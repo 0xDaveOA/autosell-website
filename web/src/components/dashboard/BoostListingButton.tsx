@@ -55,11 +55,11 @@ export function BoostListingButton({ listingId, title }: Props) {
           setError(null);
           setOpen(true);
         }}
-        title={`Get more buyers for ${title} with Meta & WhatsApp ads`}
-        className="font-display inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#E8500A] px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(232,80,10,0.25)] transition-[background-color,transform] hover:-translate-y-px hover:bg-[#D14708]"
+        title={`Boost / Promote ${title} for 7 days`}
+        className="font-display inline-flex min-h-10 shrink-0 items-center gap-1.5 text-left rounded-xl bg-[#E8500A] px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(232,80,10,0.25)] transition-[background-color,transform] hover:-translate-y-px hover:bg-[#D14708]"
       >
         <Megaphone className="h-4 w-4" aria-hidden />
-        Run Ads · ₵82
+        Boost / Promote this car · ₵82 for 7 days
       </button>
 
       {open && (
@@ -102,29 +102,23 @@ export function BoostListingButton({ listingId, title }: Props) {
               </div>
               <div className="relative mt-4 flex items-end gap-2">
                 <span className="font-display text-4xl font-bold leading-none tracking-tight">₵82</span>
-                <span className="pb-0.5 text-sm font-medium text-white/70">for 7 days of ads</span>
+                <span className="pb-0.5 text-sm font-medium text-white/70">for 7 days</span>
               </div>
             </div>
 
             <div className="px-5 pb-5 pt-5 sm:px-6 sm:pb-6">
             <div className="rounded-2xl bg-[#F7F8FA] p-4 text-sm leading-relaxed text-[#4B5563]">
-              <p className="font-semibold text-[#1A1F2E]">₵82 runs ads for your car</p>
+              <p className="font-semibold text-[#1A1F2E]">Boost / Promote this car</p>
               <p className="mt-2">
-                You&apos;re not buying a badge. You&apos;re funding real promotion — Meta (Facebook
-                &amp; Instagram) ads and WhatsApp buyer broadcasts — so more people looking for a
-                car like yours actually see it.
-              </p>
-              <p className="mt-2">
-                We put money in too. Your ₵82 helps us put <em>your</em> listing in front of serious
-                buyers this week.
+                We&apos;ll feature your car at the top of AutoSell for 7 days and promote it on our
+                Instagram, Facebook and X.
               </p>
             </div>
 
             <ul className="mt-4 space-y-2.5 text-sm text-[#374151]">
               {[
-                "Meta ads aimed at car buyers in Ghana",
-                "WhatsApp broadcasts to active buyers",
-                "Featured placement on AutoSell (Browse + homepage)",
+                "Featured at the top of AutoSell for 7 days",
+                "Promoted on our Instagram, Facebook and X",
               ].map((t) => (
                 <li key={t} className="flex items-start gap-2.5">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E6F6F0] text-[11px] font-bold text-[#00875A]" aria-hidden>
@@ -146,10 +140,10 @@ export function BoostListingButton({ listingId, title }: Props) {
               ) : (
                 <Megaphone className="h-4 w-4" aria-hidden />
               )}
-              Pay ₵82 · Run ads for my car
+              Pay ₵82 · Boost / Promote my car
             </button>
             <p className="mt-2 text-center text-xs text-[#9CA3AF]">
-              About 7 days of ads + featured placement on AutoSell.
+              7 days featured on AutoSell + promotion on our Instagram, Facebook and X.
             </p>
             {error && (
               <p className="mt-3 rounded-lg bg-[#FEF2F2] px-3 py-2 text-sm text-[#B91C1C]">{error}</p>
