@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeVerticals } from "@/components/home/HomeVerticals";
+import { HomeBoostedShowcase } from "@/components/home/HomeBoostedShowcase";
 import { HomeFeatured } from "@/components/home/HomeFeatured";
 import { HomeHowItWorks } from "@/components/home/HomeHowItWorks";
 import { HomeRentalsShowcase } from "@/components/home/HomeRentalsShowcase";
 import { HomeTravelBanner } from "@/components/home/HomeTravelBanner";
-import { FeaturedPromo } from "@/components/home/FeaturedPromo";
 import {
   HomeWhyUs,
   HomeSellBanner,
@@ -23,12 +23,12 @@ export const revalidate = 300;
 export default function HomePage() {
   return (
     <>
-      {/* Promo popup for paid listings — self-hides when nothing is featured. */}
-      <Suspense fallback={null}>
-        <FeaturedPromo />
-      </Suspense>
-
       <HomeHero />
+
+      {/* Only cars with an active paid boost; renders nothing when there are none. */}
+      <Suspense fallback={null}>
+        <HomeBoostedShowcase />
+      </Suspense>
 
       <HomeVerticals />
 

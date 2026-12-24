@@ -380,7 +380,7 @@ Collect five, then we can switch on the testimonials section with real quotes.
 
 ## 6. Seller ads upsell - WhatsApp scripts
 
-Copy-paste to sellers after a **free** listing is live and getting views/enquiries. Frame GHS 50 as **shared Meta + WhatsApp ad spend**, not a badge. Sellers can also self-serve via **Run Ads · ₵50** on [https://autosellgh.com/dashboard](https://autosellgh.com/dashboard).
+Copy-paste to sellers after a **free** listing is live and getting views/enquiries. Frame GHS 82 as **shared Meta + WhatsApp ad spend**, not a badge. Sellers can also self-serve via **Run Ads · ₵82** on [https://autosellgh.com/dashboard](https://autosellgh.com/dashboard).
 
 Admin: use the one-tap **Upsell** buttons on each submission row (opens WhatsApp to the seller with the script prefilled).
 
@@ -393,9 +393,9 @@ Your {Year} {Make} {Model} is live and people are already looking at it.
 
 To put it in front of more serious buyers this week, we can run Meta (Facebook/Instagram) + WhatsApp ads for it.
 
-₵50 - we put money in too. Your car gets featured on Browse + the homepage for ~7 days while the ads run.
+₵82 - we put money in too. Your car gets featured on Browse + the homepage for ~7 days while the ads run.
 
-Tap Run Ads · ₵50 on your dashboard:
+Tap Run Ads · ₵82 on your dashboard:
 https://autosellgh.com/dashboard
 
 Or reply here and I'll set it up for you.
@@ -408,7 +408,7 @@ Quick follow-up on your {Make} {Model} -
 
 Buyers are browsing, but ads usually bring faster enquiries.
 
-₵50 covers shared ad spend (Meta + WhatsApp). Same dashboard button: Run Ads · ₵50.
+₵82 covers shared ad spend (Meta + WhatsApp). Same dashboard button: Run Ads · ₵82.
 
 Want me to run it this week?
 ```
@@ -416,7 +416,7 @@ Want me to run it this week?
 ### 6.3 Seller already asking how to get more buyers
 
 ```
-Best next step: Run Ads · ₵50 on your dashboard.
+Best next step: Run Ads · ₵82 on your dashboard.
 
 That's real promotion for your listing (not just a badge) - Meta ads + WhatsApp buyer drops, plus featured placement for about a week.
 

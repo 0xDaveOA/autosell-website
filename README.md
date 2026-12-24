@@ -31,7 +31,7 @@ The entire live site is the Next.js app in **`web/`**, backed by Supabase. It is
 | Package | Price | Includes |
 |---|---|---|
 | Free | GHS 0 | Standard listing |
-| Premium | GHS 50 | Featured homepage placement |
+| Premium | GHS 82 | Featured homepage placement |
 | Complete | GHS 200 | Everything, full service |
 
 Payment is feature-flagged — set `NEXT_PUBLIC_PAYSTACK_ENABLED=true` to turn it on.

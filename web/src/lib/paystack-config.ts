@@ -2,7 +2,7 @@
 export function paystackAmountForPackage(packageType: string): number | null {
   const p = packageType.trim();
   if (p === "premium") {
-    const n = Number.parseFloat(process.env.PAYSTACK_PREMIUM_AMOUNT_GHS ?? "50");
+    const n = Number.parseFloat(process.env.PAYSTACK_PREMIUM_AMOUNT_GHS ?? "82");
     return Number.isFinite(n) && n > 0 ? n : null;
   }
   if (p === "complete") {

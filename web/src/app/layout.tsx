@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
+import { FloatingActionsClearance } from "@/components/FloatingActionsClearance";
 import { BRAND_LOGO_SRC } from "@/lib/brand";
 import { OrganizationJsonLd } from "@/components/JsonLd";
 
@@ -79,6 +80,7 @@ export default function RootLayout({
         <SiteFooter />
         <WhatsAppFloat />
         <AssistantWidget />
+        <FloatingActionsClearance />
       </body>
     </html>
   );

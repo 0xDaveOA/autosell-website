@@ -32,7 +32,7 @@ const WA_ICON = (
   </svg>
 );
 
-export function CarListingCard({ car }: { car: PublicCarListing }) {
+export function CarListingCard({ car, boosted = false }: { car: PublicCarListing; boosted?: boolean }) {
   const photos = useMemo(() => normalizePhotos(car.photos), [car.photos]);
   const [idx, setIdx] = useState(0);
   const [imgErr, setImgErr] = useState(false);
@@ -111,10 +111,10 @@ export function CarListingCard({ car }: { car: PublicCarListing }) {
               Sold
             </span>
           ) : null}
-          {car.featured && !sold ? (
+          {boosted && !sold ? (
             <span
               className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[#1a1f2e] shadow-sm ring-1 ring-black/5"
-              title="Featured listing — promoted placement"
+              title="Featured — promoted by the seller with Run Ads"
             >
               <Star className="h-3 w-3 fill-[#e8500a] text-[#e8500a]" aria-hidden />
               Featured

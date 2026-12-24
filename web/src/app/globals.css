@@ -350,3 +350,16 @@ body {
 .browse-hot-badge {
   animation: browse-hot-pulse 2s ease-in-out infinite;
 }
+
+/* Fade the floating WhatsApp + Help launchers while they would cover a
+   tappable card button (see components/FloatingActionsClearance.tsx). Opacity,
+   not display, so the boxes stay measurable while hidden. */
+html[data-fab-avoid="1"] .fab-whatsapp,
+html[data-fab-avoid="1"] button[aria-label$="AutoSell assistant"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.fab-whatsapp,
+button[aria-label$="AutoSell assistant"] {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}

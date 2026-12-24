@@ -2,9 +2,13 @@ import Link from "next/link";
 import { ArrowRight, Car } from "lucide-react";
 import { fetchPublishedListings } from "@/lib/listings";
 import { CarListingCard } from "@/components/CarListingCard";
+import { fetchActiveBoostedIds } from "@/lib/active-boosts";
 
 export async function HomeFeatured() {
-  const cars = await fetchPublishedListings({}, { limit: 6 });
+  const [cars, boostedIds] = await Promise.all([
+    fetchPublishedListings({}, { limit: 6 }),
+    fetchActiveBoostedIds(),
+  ]);
 
   return (
     <section id="browse" className="scroll-mt-24 bg-[#F7F8FA] px-5 py-16 md:px-8 md:py-24">
@@ -44,7 +48,7 @@ export async function HomeFeatured() {
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7">
             {cars.map((car) => (
-              <CarListingCard key={car.id} car={car} />
+              <CarListingCard key={car.id} car={car} boosted={boostedIds.has(car.id)} />
             ))}
           </div>
         )}

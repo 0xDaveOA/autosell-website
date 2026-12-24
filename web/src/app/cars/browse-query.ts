@@ -8,6 +8,7 @@ import {
   type ListingFilters,
   type PublishedListingsPage,
 } from "@/lib/listings";
+import { fetchActiveBoostedIds, pinBoostedFirst } from "@/lib/active-boosts";
 
 /**
  * Browse-page query: same filters, source view and year handling as
@@ -165,6 +166,19 @@ export async function fetchBrowsePage(
     page = Math.min(page, totalPages);
     const from = (page - 1) * pageSize;
 
+    // Default sort: actively boosted cars pinned first, across pages. Only when
+    // at least one boost is running; otherwise the original paged query.
+    const boosted = sort === "newest" ? await fetchActiveBoostedIds() : new Set<number>();
+    if (boosted.size > 0) {
+      const { data, error } = await applySort(applyFilters(supabase.from(PUBLIC_LISTINGS_SOURCE).select("*")));
+      if (error) {
+        console.error("fetchBrowsePage", error);
+        return { listings: [], total: 0, page: 1, pageSize };
+      }
+      const rows = pinBoostedFirst((data ?? []) as PublicCarListing[], boosted);
+      return { listings: rows.slice(from, from + pageSize), total, page, pageSize };
+    }
+
     const { data, error } = await applySort(applyFilters(supabase.from(PUBLIC_LISTINGS_SOURCE).select("*"))).range(
       from,
       from + pageSize - 1
@@ -197,6 +211,7 @@ export async function fetchBrowsePage(
     }
   }
   rows = sortRows(rows, sort);
+  if (sort === "newest") rows = pinBoostedFirst(rows, await fetchActiveBoostedIds());
   const total = rows.length;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   page = Math.min(page, totalPages);

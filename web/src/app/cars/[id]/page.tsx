@@ -25,6 +25,7 @@ import { listingEnquiryWaLink } from "@/lib/whatsapp";
 import { PixelViewContent } from "@/components/PixelViewContent";
 import { VehicleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import { DetailSaveButton, DetailShareButton } from "@/components/cars/detail/DetailActions";
+import { fetchActiveBoostedIds } from "@/lib/active-boosts";
 
 // ISR: listing pages are cached and regenerated at most every 5 minutes.
 // Previously force-dynamic, which meant every crawl and every visitor hit
@@ -170,7 +171,8 @@ export default async function CarDetailPage({ params }: Props) {
     siteUrl,
   });
 
-  const similar = await findSimilar(car);
+  const [similar, boostedIds] = await Promise.all([findSimilar(car), fetchActiveBoostedIds()]);
+  const boosted = boostedIds.has(car.id);
 
   const specs = [
     { icon: Calendar, label: "Year", value: yearLabel },
@@ -260,7 +262,7 @@ export default async function CarDetailPage({ params }: Props) {
                       Available
                     </span>
                   )}
-                  {car.featured && !isSold && (
+                  {boosted && !isSold && (
                     <span className="inline-flex items-center rounded-full bg-[#FFF0EB] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#E8500A]">
                       Featured
                     </span>
@@ -440,7 +442,7 @@ export default async function CarDetailPage({ params }: Props) {
             <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
               {similar.map((c) => (
                 <div key={c.id} className="w-[72%] shrink-0 snap-start sm:w-auto">
-                  <CarListingCard car={c} />
+                  <CarListingCard car={c} boosted={boostedIds.has(c.id)} />
                 </div>
               ))}
             </div>

@@ -1,5 +1,5 @@
 -- ===========================================================================
--- BOOST ("Run Ads · ₵50") — payment-first featuring with 7-day expiry.
+-- BOOST ("Run Ads · ₵82") — payment-first featuring with 7-day expiry.
 --
 -- >>> RUN THIS IN THE SUPABASE SQL EDITOR *BEFORE* MERGING / DEPLOYING THE
 -- >>> BOOST-FIX BRANCH. <<<
@@ -56,7 +56,7 @@ create table if not exists public.listing_boosts (
   reference             text   not null unique,
   amount_pesewas        integer not null,
   days                  integer not null default 7,
-  -- 7d is the only plan sold today (₵50 / 7 days).
+  -- 7d is the only plan sold today (₵82 / 7 days).
   plan                  text   not null default '7d',
   -- pending | paid | failed
   status                text   not null default 'pending'
@@ -84,7 +84,7 @@ create index if not exists listing_boosts_status_ends_idx
   on public.listing_boosts (status, ends_at);
 
 comment on table public.listing_boosts is
-  'Run Ads boost checkouts (₵50 / 7 days). Written only by the server with the service-role key.';
+  'Run Ads boost checkouts (₵82 / 7 days). Written only by the server with the service-role key.';
 
 
 -- ---------------------------------------------------------------------------

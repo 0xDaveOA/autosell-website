@@ -13,6 +13,7 @@ import { BrowseSortSelect } from "@/components/cars/BrowseSortSelect";
 import { fetchBrowseFacets, fetchBrowsePage, parseBrowseSort, SORT_OPTIONS } from "./browse-query";
 import { TRANSMISSION_OPTIONS, FUEL_TYPE_OPTIONS } from "@/lib/listing-filters";
 import { getSiteUrl } from "@/lib/site-url";
+import { fetchActiveBoostedIds } from "@/lib/active-boosts";
 
 export const metadata: Metadata = {
   title: "Browse cars",
@@ -128,9 +129,10 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
     fuelType: fuelType || undefined,
   };
 
-  const [{ listings: cars, total, page, pageSize }, facets] = await Promise.all([
+  const [{ listings: cars, total, page, pageSize }, facets, boostedIds] = await Promise.all([
     fetchBrowsePage(filters, { page: requestedPage, sort, pageSize: getCarsPageSize() }),
     fetchBrowseFacets(),
+    fetchActiveBoostedIds(),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -301,7 +303,7 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
               <>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                   {cars.map((car) => (
-                    <CarListingCard key={car.id} car={car} />
+                    <CarListingCard key={car.id} car={car} boosted={boostedIds.has(car.id)} />
                   ))}
                 </div>
                 <CarsPagination

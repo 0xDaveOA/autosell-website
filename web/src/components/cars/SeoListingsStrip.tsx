@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { fetchPublishedListings, type ListingFilters } from "@/lib/listings";
 import { CarListingCard } from "@/components/CarListingCard";
+import { fetchActiveBoostedIds, fetchActiveBoostedListings, pinBoostedFirst } from "@/lib/active-boosts";
 
 /**
  * Live listings strip for the SEO landing pages (Accra, Kumasi, Toyota).
@@ -21,7 +22,21 @@ export async function SeoListingsStrip({
   allLabel: string;
   limit?: number;
 }) {
-  const cars = await fetchPublishedListings(filters, { limit });
+  const boosted = await fetchActiveBoostedIds();
+  let cars: Awaited<ReturnType<typeof fetchPublishedListings>>;
+  if (boosted.size === 0) {
+    cars = await fetchPublishedListings(filters, { limit });
+  } else {
+    // Pin boosted cars that match this page's filters first, then fill with the
+    // normal order. Fetch the full filtered set so a boosted car outside the
+    // first `limit` rows can still be pinned in.
+    const [all, boostedRows] = await Promise.all([
+      fetchPublishedListings(filters),
+      fetchActiveBoostedListings(),
+    ]);
+    const matchingBoosted = new Set(boostedRows.map((c) => c.id).filter((id) => boosted.has(id)));
+    cars = pinBoostedFirst(all, matchingBoosted).slice(0, limit);
+  }
   if (cars.length === 0) return null;
 
   return (
@@ -44,7 +59,7 @@ export async function SeoListingsStrip({
         </div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {cars.map((car) => (
-            <CarListingCard key={car.id} car={car} />
+            <CarListingCard key={car.id} car={car} boosted={boosted.has(car.id)} />
           ))}
         </div>
         <div className="mt-6 flex justify-center sm:hidden">
