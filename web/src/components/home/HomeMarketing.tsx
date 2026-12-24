@@ -20,7 +20,7 @@ const features = [
   {
     Icon: ShieldCheck,
     title: "Reviewed listings",
-    desc: "Every listing is checked by our team before it goes live.",
+    desc: "Every listing is reviewed by our team before it goes live.",
   },
   {
     Icon: MessageCircle,
@@ -189,10 +189,10 @@ const pricingPlans: PricingPlan[] = [
     name: "Premium",
     featured: true,
     priceMain: "₵50",
-    priceSuffix: "/ listing",
-    tagline: "More visibility for your listing across Ghana",
+    priceSuffix: "/ 7 days",
+    tagline: "A 7-day boost for more visibility across Ghana",
     features: [
-      { text: "Listed on autosellgh.com for 30 days", included: true },
+      { text: "7-day boost: featured placement for your car", included: true },
       { text: "Posted to Ghana car Facebook groups", included: true },
       { text: "Sent to our WhatsApp buyer alert list", included: true },
       { text: "Instagram + Facebook page promotion", included: true },
@@ -201,7 +201,7 @@ const pricingPlans: PricingPlan[] = [
     ],
     cta: "Get Premium — ₵50",
     ctaPrimary: true,
-    ctaNote: "Most sellers close in under 2 weeks",
+    ctaNote: "₵50 boosts your car for 7 days",
     href: "/sell?package=premium",
   },
   {
@@ -216,11 +216,10 @@ const pricingPlans: PricingPlan[] = [
       { text: "Professional photography session", included: true },
       { text: "TikTok + YouTube Shorts video reel", included: true },
       { text: "Weekly listing performance report", included: true },
-      { text: "Money-back if no inquiries in 14 days", included: true },
     ],
     cta: "Go Complete — ₵200",
     ctaPrimary: false,
-    ctaNote: "Guaranteed inquiries or your money back",
+    ctaNote: "Everything in Premium, plus more",
     href: "/sell?package=complete",
   },
 ];
@@ -308,7 +307,7 @@ export function HomePricing() {
           {[
             ["150+", "Cars listed on AutoSell"],
             ["140+", "Registered users"],
-            ["₵0", "Commission on your sale"],
+            ["Free", "To list your car"],
             ["Ghana-wide", "Buyer reach"],
           ].map(([num, lab]) => (
             <div key={lab} className="text-center">
