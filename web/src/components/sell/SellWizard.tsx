@@ -389,6 +389,20 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
             Prefilled message includes your name and submission reference — just tap send.
           </p>
 
+          {/* Optional paid boost — no payment here; the seller boosts from the dashboard once live. */}
+          <div className="mt-6 rounded-2xl border border-[#F3D9CC] bg-[#FFF7F3] p-5 text-left">
+            <p className="text-sm leading-relaxed text-[#4B5563]">
+              Your listing is free and in review. Want more buyers? Once it&apos;s live, boost it from
+              your dashboard: featured for 7 days plus promotion on our Instagram, Facebook and X.
+            </p>
+            <Link
+              href="/dashboard"
+              className="font-display mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#E8500A] hover:underline"
+            >
+              Go to my dashboard →
+            </Link>
+          </div>
+
           <WhatsAppGroupCta body="See new listings first, ask questions, and reach buyers across Ghana." />
 
           <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm">

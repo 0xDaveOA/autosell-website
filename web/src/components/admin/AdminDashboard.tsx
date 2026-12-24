@@ -23,6 +23,7 @@ import { MetaPostBadge } from "@/components/admin/MetaPostBadge";
 import { MetaSetupCheck } from "@/components/admin/MetaSetupCheck";
 import { AdminSellerUpsellLinks } from "@/components/admin/AdminSellerUpsellLinks";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { AdminBoostPromotionQueue } from "@/components/admin/AdminBoostPromotionQueue";
 import {
   AdminEmptyState,
   AdminErrorBanner,
@@ -280,6 +281,9 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
           }}
         />
       </div>
+
+      {/* Paid boosts waiting for social promotion (Instagram, Facebook, X) */}
+      <AdminBoostPromotionQueue />
 
       {/* Filter & search bar */}
       <div className="mt-5 rounded-2xl border border-[#e2e6ea] bg-white p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-4">

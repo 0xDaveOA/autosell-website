@@ -11,7 +11,9 @@
  * the idempotency guard are written once. Mirrors lib/inspection-payment.ts.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { after } from "next/server";
 import { createServiceSupabase } from "@/lib/supabase/service";
+import { notifyBoostPaid } from "@/lib/notify-boost-paid";
 
 export const BOOST_PRICE_GHS = 82;
 export const BOOST_AMOUNT_PESEWAS = BOOST_PRICE_GHS * 100; // 8200
@@ -180,7 +182,9 @@ export async function settleBoostPayment(opts: {
 
   const { data: listing, error: loadErr } = await service
     .from("car_submissions")
-    .select("id, package_type, featured, featured_until, paystack_reference")
+    .select(
+      "id, package_type, featured, featured_until, paystack_reference, car_make, car_model, year, price, seller_name"
+    )
     .eq("id", boost.listing_id)
     .maybeSingle();
 
@@ -241,7 +245,37 @@ export async function settleBoostPayment(opts: {
     })
     .eq("id", boost.id);
 
+  // Admin alert: only the caller that won the claim reaches here, so it is sent
+  // once per paid boost. Fire-and-forget; never blocks or fails settlement.
+  scheduleBoostPaidAlert({
+    listingId: boost.listing_id,
+    carMake: listing.car_make,
+    carModel: listing.car_model,
+    year: listing.year,
+    price: listing.price,
+    sellerName: listing.seller_name,
+    endsAt: endsAt.toISOString(),
+    reference: ref,
+  });
+
   return { ok: true, status: "paid", listingId: boost.listing_id, endsAt: endsAt.toISOString() };
+}
+
+function scheduleBoostPaidAlert(input: Parameters<typeof notifyBoostPaid>[0]): void {
+  const run = async () => {
+    try {
+      await notifyBoostPaid(input);
+    } catch (e) {
+      console.error("[boost] paid-boost alert failed", e);
+    }
+  };
+  try {
+    // Keeps the send alive after the response on Vercel (webhook / callback).
+    after(run);
+  } catch {
+    // Outside a request scope (e.g. tests): just run it without awaiting.
+    void run();
+  }
 }
 
 async function loadBoost(service: SupabaseClient, ref: string): Promise<BoostRow | null> {
