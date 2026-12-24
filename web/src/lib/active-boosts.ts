@@ -5,14 +5,19 @@ import { createServiceSupabase } from "@/lib/supabase/service";
 import { getListingStatuses } from "@/lib/listings";
 
 /**
- * "Featured" on the public site = an ACTIVE paid "Run Ads" boost, i.e.
- * car_submissions.featured_until > now(). Legacy featured listings
- * (featured = true, featured_until NULL) and Premium/Complete purchases do not
- * count.
+ * "Featured" on the public site = an ACTIVE paid "Run Ads" boost
+ * (car_submissions.featured_until > now()) OR a legacy featured listing
+ * (featured = true AND featured_until IS NULL).
+ *
+ * Expired boosts never count: while featured_until is in the past the listing is
+ * excluded even if `featured` is still true. The daily expire-boosts cron then
+ * sets featured_until back to NULL and featured = false, unless the seller
+ * separately paid for a Premium/Complete package, which keeps featured = true
+ * (that listing is then a legacy featured listing).
  *
  * The public view `car_listings_public` does not expose `featured_until`, so the
  * boost end dates are read server-side with the service-role client (the same
- * one the boost webhook uses). Only `id` and `featured_until` are selected —
+ * one the boost webhook uses). Only `id`, `featured` and `featured_until` are selected —
  * never seller contact fields — and nothing from that query reaches the
  * browser except the resulting badge / ordering.
  *
@@ -39,21 +44,22 @@ function mockBoostIds(): Set<number> | null {
   );
 }
 
-/** IDs of publicly listed cars whose paid boost is still running. Cached per request. */
+/** IDs of publicly listed featured cars (active boosts + legacy featured). Cached per request. */
 export const fetchActiveBoostedIds = cache(async (): Promise<Set<number>> => {
   const mock = mockBoostIds();
   if (mock) return mock;
   try {
     const service = createServiceSupabase();
-    if (!service) return new Set();
+    if (!service) return legacyFeaturedFromPublicView();
     const statuses = getListingStatuses();
     if (statuses.length === 0) return new Set();
     const { data, error } = await service
       .from("car_submissions")
-      .select("id, featured_until")
-      .gt("featured_until", new Date().toISOString())
+      .select("id, featured, featured_until")
+      // active boost OR legacy featured; expired boosts (featured_until <= now) match neither
+      .or(`featured_until.gt.${new Date().toISOString()},and(featured.eq.true,featured_until.is.null)`)
       .in("status", statuses)
-      .order("featured_until", { ascending: false })
+      .order("featured_until", { ascending: false, nullsFirst: false })
       .limit(200);
     if (error || !data) {
       if (error) console.error("fetchActiveBoostedIds", error.message);
@@ -72,7 +78,7 @@ export async function isActivelyBoosted(id: number): Promise<boolean> {
 }
 
 /**
- * Public listing rows for the actively boosted cars, newest first.
+ * Public listing rows for the featured cars (active boosts + legacy featured), newest first.
  * Reads the PII-free public view, so only public columns are returned.
  */
 export const fetchActiveBoostedListings = cache(async (): Promise<PublicCarListing[]> => {
@@ -96,6 +102,30 @@ export const fetchActiveBoostedListings = cache(async (): Promise<PublicCarListi
     return [];
   }
 });
+
+/**
+ * Fallback without the service-role key (e.g. local dev): the public view exposes
+ * `featured`, so legacy featured listings can still be shown. Telling an active
+ * boost from an expired one needs featured_until, so boosts are only picked up
+ * when the service role is available (it is set on Vercel preview/production).
+ */
+async function legacyFeaturedFromPublicView(): Promise<Set<number>> {
+  try {
+    const supabase = await createClient();
+    const statuses = getListingStatuses();
+    if (statuses.length === 0) return new Set();
+    const { data, error } = await supabase
+      .from(PUBLIC_LISTINGS_SOURCE)
+      .select("id")
+      .eq("featured", true)
+      .in("status", statuses)
+      .limit(200);
+    if (error || !data) return new Set();
+    return new Set((data as { id: number }[]).map((r) => Number(r.id)));
+  } catch {
+    return new Set();
+  }
+}
 
 /** Stable: actively boosted cars first, everything else keeps its order. */
 export function pinBoostedFirst<T extends { id: number }>(rows: T[], boosted: Set<number>): T[] {
