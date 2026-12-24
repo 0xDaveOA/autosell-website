@@ -156,7 +156,13 @@ export default async function RentalDetailPage({ params }: Props) {
                   ₵{rental.daily_rate.toLocaleString("en-GH")}<span className="text-xl font-semibold">/day</span>
                 </p>
               )}
-              {rental.listing_type !== "rent" && rental.monthly_rate && (
+              {rental.listing_type !== "rent" &&
+                rental.monthly_rate != null &&
+                rental.monthly_rate > 0 &&
+                !(
+                    rental.daily_rate > 0 &&
+                  rental.monthly_rate <= rental.daily_rate
+                ) && (
                 <p className="font-display text-3xl font-bold text-[#00875a] md:text-4xl">
                   ₵{rental.monthly_rate.toLocaleString("en-GH")}<span className="text-xl font-semibold">/month</span>
                 </p>
