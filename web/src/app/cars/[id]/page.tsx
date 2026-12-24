@@ -20,7 +20,7 @@ import { fetchPublishedListingById, fetchPublishedListings } from "@/lib/listing
 import { normalizePhotos, parseListingYear, type PublicCarListing } from "@/types/car-submission";
 import { CarGallery } from "@/components/CarGallery";
 import { CarListingCard } from "@/components/CarListingCard";
-import { getSiteUrl } from "@/lib/site-url";
+import { getCanonicalSiteUrl, getSiteUrl } from "@/lib/site-url";
 import { listingEnquiryWaLink } from "@/lib/whatsapp";
 import { PixelViewContent } from "@/components/PixelViewContent";
 import { VehicleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
@@ -88,8 +88,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const photos = normalizePhotos(car.photos);
   const hero = photos[0];
-  const base = getSiteUrl();
-  const canonical = `${base}/cars/${id}`;
+  const canonical = `${getCanonicalSiteUrl()}/cars/${id}`;
 
   const imageMeta = hero ? [{ url: hero, alt: `${name} for sale on AutoSell Ghana` }] : undefined;
 

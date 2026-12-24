@@ -12,7 +12,7 @@ import {
 import { BrowseSortSelect } from "@/components/cars/BrowseSortSelect";
 import { fetchBrowseFacets, fetchBrowsePage, parseBrowseSort, SORT_OPTIONS } from "./browse-query";
 import { TRANSMISSION_OPTIONS, FUEL_TYPE_OPTIONS } from "@/lib/listing-filters";
-import { getSiteUrl } from "@/lib/site-url";
+import { getCanonicalSiteUrl } from "@/lib/site-url";
 import { fetchActiveBoostedIds } from "@/lib/active-boosts";
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Browse cars | AutoSell Ghana",
     description: "Filter listings across Accra, Kumasi, and more. Message AutoSell on WhatsApp to enquire.",
-    url: `${getSiteUrl()}/cars`,
+    url: `${getCanonicalSiteUrl()}/cars`,
   },
 };
 

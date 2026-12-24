@@ -1,4 +1,4 @@
-import { getSiteUrl } from "@/lib/site-url";
+import { getCanonicalSiteUrl } from "@/lib/site-url";
 
 /** Google shows a handful at most; keep it independent of the seller upload cap. */
 const MAX_JSONLD_IMAGES = 6;
@@ -25,7 +25,7 @@ function Ld({ data }: { data: Record<string, unknown> }) {
 
 /** Site-wide identity. Render once, in the root layout. */
 export function OrganizationJsonLd() {
-  const base = getSiteUrl();
+  const base = getCanonicalSiteUrl();
   return (
     <>
       <Ld
@@ -94,7 +94,7 @@ type VehicleProps = {
 
 /** A single vehicle, with its offer. Drives price/availability rich results. */
 export function VehicleJsonLd(p: VehicleProps) {
-  const base = getSiteUrl();
+  const base = getCanonicalSiteUrl();
   const url = `${base}/${p.path}/${p.id}`;
   const name = `${p.make} ${p.model}`.trim();
 
@@ -147,9 +147,26 @@ export function VehicleJsonLd(p: VehicleProps) {
   );
 }
 
+/** FAQPage structured data. Pass the same Q&As that are visible on the page. */
+export function FaqJsonLd({ items }: { items: { q: string; a: string }[] }) {
+  return (
+    <Ld
+      data={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: items.map((it) => ({
+          "@type": "Question",
+          name: it.q,
+          acceptedAnswer: { "@type": "Answer", text: it.a },
+        })),
+      }}
+    />
+  );
+}
+
 /** Breadcrumbs — helps Google render the path instead of a bare URL. */
 export function BreadcrumbJsonLd({ trail }: { trail: { name: string; href: string }[] }) {
-  const base = getSiteUrl();
+  const base = getCanonicalSiteUrl();
   return (
     <Ld
       data={{

@@ -16,6 +16,10 @@ import {
   HomeContact,
 } from "@/components/home/HomeMarketing";
 
+export const metadata = {
+  alternates: { canonical: "/" },
+};
+
 // ISR — the homepage reads no searchParams, so it can be cached and
 // regenerated every 5 minutes instead of rebuilt per request.
 export const revalidate = 300;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSiteUrl } from "@/lib/site-url";
+import { getCanonicalSiteUrl } from "@/lib/site-url";
 
 /** Exact browser & sharing titles for SEO guides (avoids double suffix from root layout template). */
 export function seoGuideMetadata(opts: {
@@ -7,7 +7,7 @@ export function seoGuideMetadata(opts: {
   title: string;
   description: string;
 }): Metadata {
-  const base = getSiteUrl();
+  const base = getCanonicalSiteUrl();
   const url = `${base}${opts.path}`;
   return {
     title: { absolute: opts.title },

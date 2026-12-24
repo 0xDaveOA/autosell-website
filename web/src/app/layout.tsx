@@ -8,6 +8,7 @@ import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { FloatingActionsClearance } from "@/components/FloatingActionsClearance";
 import { BRAND_LOGO_SRC } from "@/lib/brand";
+import { CANONICAL_SITE_ORIGIN } from "@/lib/site-url";
 import { OrganizationJsonLd } from "@/components/JsonLd";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -18,7 +19,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://autosellgh.com"),
+  metadataBase: new URL(CANONICAL_SITE_ORIGIN),
   title: {
     default: "AutoSell Ghana — Buy & sell cars",
     template: "%s | AutoSell Ghana",

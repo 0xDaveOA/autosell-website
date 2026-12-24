@@ -5,7 +5,7 @@ import { RentalListingCard } from "@/components/RentalListingCard";
 import { CarsPagination } from "@/components/cars/CarsPagination";
 import { RentalFiltersPanel } from "@/components/rentals/RentalFiltersPanel";
 import { TRANSMISSION_OPTIONS, FUEL_TYPE_OPTIONS } from "@/lib/listing-filters";
-import { getSiteUrl } from "@/lib/site-url";
+import { getCanonicalSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "Rent or Lease a Car in Ghana",
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Rent or Lease a Car in Ghana | AutoSell Ghana",
     description: "Daily hire or long-term lease — filter vehicles across Accra, Kumasi, and more.",
-    url: `${getSiteUrl()}/rentals`,
+    url: `${getCanonicalSiteUrl()}/rentals`,
   },
 };
 
