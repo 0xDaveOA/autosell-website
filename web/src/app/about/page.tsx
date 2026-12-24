@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND_LOGO_SRC } from "@/lib/brand";
 import Link from "next/link";
 import { Car, KeyRound, MapPin, MessageCircle, Search, ShieldCheck, Tag } from "lucide-react";
 import { InfoLinkCard, InfoPageHeader, InfoWhatsAppCta } from "@/components/info/InfoPageParts";
@@ -8,6 +9,16 @@ export const metadata: Metadata = {
   description:
     "AutoSell Ghana, operated by AutoSell Ltd in Accra, helps people buy, sell and rent cars in Ghana. Buyers and renters contact the AutoSell team on WhatsApp.",
   alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About Us | AutoSell Ghana",
+    description:
+      "AutoSell Ghana, operated by AutoSell Ltd in Accra, helps people buy, sell and rent cars in Ghana. Buyers and renters contact the AutoSell team on WhatsApp.",
+    url: "/about",
+    siteName: "AutoSell Ghana",
+    locale: "en_GH",
+    type: "website",
+    images: [{ url: BRAND_LOGO_SRC, alt: "AutoSell Ghana" }],
+  },
 };
 
 const offers = [
@@ -24,7 +35,7 @@ const offers = [
   {
     Icon: KeyRound,
     title: "Renting a car",
-    text: "Find daily rentals and long-term leases from trusted local rental partners, and enquire through AutoSell on WhatsApp.",
+    text: "Find daily rentals and long-term leases from local rental partners, and enquire through AutoSell on WhatsApp.",
   },
 ];
 

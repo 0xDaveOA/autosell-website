@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND_LOGO_SRC } from "@/lib/brand";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { FaqJsonLd } from "@/components/JsonLd";
@@ -10,6 +11,16 @@ export const metadata: Metadata = {
   description:
     "Answers to common questions about buying, selling and renting cars with AutoSell Ghana, and how to reach the AutoSell team on WhatsApp.",
   alternates: { canonical: "/faq" },
+  openGraph: {
+    title: "Frequently Asked Questions | AutoSell Ghana",
+    description:
+      "Answers to common questions about buying, selling and renting cars with AutoSell Ghana, and how to reach the AutoSell team on WhatsApp.",
+    url: "/faq",
+    siteName: "AutoSell Ghana",
+    locale: "en_GH",
+    type: "website",
+    images: [{ url: BRAND_LOGO_SRC, alt: "AutoSell Ghana" }],
+  },
 };
 
 export default function FaqPage() {

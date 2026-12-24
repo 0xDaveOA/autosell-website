@@ -1,6 +1,6 @@
 # AutoSell Ghana
 
-> AutoSell Ghana is a car marketplace operated by AutoSell Ltd in Accra, Ghana. People use it to buy and sell cars, and to find car rentals and long-term leases from trusted local rental partners. Buyers and renters contact the AutoSell team on WhatsApp (+233 50 567 7556) rather than contacting sellers or rental partners directly; AutoSell then connects them.
+> AutoSell Ghana is a car marketplace operated by AutoSell Ltd in Accra, Ghana. People use it to buy and sell cars, and to find car rentals and long-term leases from local rental partners. Buyers and renters contact the AutoSell team on WhatsApp (+233 50 567 7556) rather than contacting sellers or rental partners directly; AutoSell then connects them.
 
 ## Buying a car
 
@@ -15,14 +15,13 @@ Browse cars for sale, open a listing to see its details and photos, and tap "Wha
 
 Sellers create an account and submit their car details, price and photos. The AutoSell team reviews each listing before it goes live. Buyer enquiries go to AutoSell, which connects sellers with interested buyers.
 
-- [Sell your car](https://www.autosellgh.com/sell): list a car on AutoSell
-- [Sell your car fast](https://www.autosellgh.com/sell-my-car-fast-ghana)
+- [Sell your car](https://www.autosellgh.com/sell-my-car-fast-ghana): how to list a car on AutoSell
 - [Free car valuation](https://www.autosellgh.com/free-car-valuation-ghana)
 - [Dealers and garages](https://www.autosellgh.com/car-dealers-ghana): listing for dealers and garages
 
 ## Car rentals
 
-Renters browse daily rentals and long-term leases from trusted local rental partners and send enquiries to AutoSell on WhatsApp. Rental businesses can list their fleet on AutoSell.
+Renters browse daily rentals and long-term leases from local rental partners and send enquiries to AutoSell on WhatsApp. Rental businesses can list their fleet on AutoSell.
 
 - [Rentals](https://www.autosellgh.com/rentals): rental and lease vehicles
 - [Rent With Us](https://www.autosellgh.com/rent-with-us): for rental businesses that want to list their fleet

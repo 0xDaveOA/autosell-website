@@ -60,7 +60,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
     items: [
       {
         q: "How do I rent a car through AutoSell Ghana?",
-        a: "Browse the Rentals page to see daily rentals and long-term leases from trusted local rental partners. Open a vehicle and tap WhatsApp Us to send your enquiry to the AutoSell team.",
+        a: "Browse the Rentals page to see daily rentals and long-term leases from local rental partners. Open a vehicle and tap WhatsApp Us to send your enquiry to the AutoSell team.",
       },
       {
         q: "Who do I contact about a rental?",

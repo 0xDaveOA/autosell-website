@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND_LOGO_SRC } from "@/lib/brand";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -19,6 +20,16 @@ export const metadata: Metadata = {
   description:
     "How buying, selling and renting a car works on AutoSell Ghana: browse listings, message AutoSell on WhatsApp, and let our team connect you.",
   alternates: { canonical: "/how-it-works" },
+  openGraph: {
+    title: "How It Works | AutoSell Ghana",
+    description:
+      "How buying, selling and renting a car works on AutoSell Ghana: browse listings, message AutoSell on WhatsApp, and let our team connect you.",
+    url: "/how-it-works",
+    siteName: "AutoSell Ghana",
+    locale: "en_GH",
+    type: "website",
+    images: [{ url: BRAND_LOGO_SRC, alt: "AutoSell Ghana" }],
+  },
 };
 
 type Step = { Icon: typeof Search; t: string; d: string };
@@ -36,7 +47,7 @@ const sellerSteps: Step[] = [
 ];
 
 const renterSteps: Step[] = [
-  { Icon: KeyRound, t: "Browse rentals", d: "See daily rentals and long-term leases from trusted local rental partners." },
+  { Icon: KeyRound, t: "Browse rentals", d: "See daily rentals and long-term leases from local rental partners." },
   { Icon: MessageCircle, t: "WhatsApp Us", d: "Send your enquiry to AutoSell on WhatsApp. Every rental enquiry goes to our team." },
   { Icon: Car, t: "We coordinate", d: "AutoSell coordinates with the rental partner and gets back to you about the vehicle." },
 ];

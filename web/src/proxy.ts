@@ -11,10 +11,11 @@ export async function proxy(request: NextRequest) {
    * www.autosellgh.com. Permanently redirect it so search engines and AI
    * crawlers only index the www domain. Matched on the exact host only, so
    * preview deployments (*-<team>.vercel.app, branch aliases) and local dev
-   * are untouched.
+   * are untouched. /api/ is excluded so server-to-server calls such as the
+   * Paystack webhook POST are never redirected.
    */
   const requestHost = (request.headers.get("host") ?? "").toLowerCase().split(":")[0];
-  if (requestHost === "autosell-website.vercel.app") {
+  if (requestHost === "autosell-website.vercel.app" && !pathname.startsWith("/api/")) {
     const target = new URL(pathname + request.nextUrl.search, "https://www.autosellgh.com");
     return NextResponse.redirect(target, 301);
   }

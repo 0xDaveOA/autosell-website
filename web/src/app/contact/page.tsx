@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND_LOGO_SRC } from "@/lib/brand";
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 import { InfoPageHeader, WhatsAppGlyph } from "@/components/info/InfoPageParts";
@@ -9,6 +10,16 @@ export const metadata: Metadata = {
   description:
     "Contact AutoSell Ghana on WhatsApp at +233 50 567 7556 or by email at autosellghana@gmail.com about buying, selling or renting a car.",
   alternates: { canonical: "/contact" },
+  openGraph: {
+    title: "Contact Us | AutoSell Ghana",
+    description:
+      "Contact AutoSell Ghana on WhatsApp at +233 50 567 7556 or by email at autosellghana@gmail.com about buying, selling or renting a car.",
+    url: "/contact",
+    siteName: "AutoSell Ghana",
+    locale: "en_GH",
+    type: "website",
+    images: [{ url: BRAND_LOGO_SRC, alt: "AutoSell Ghana" }],
+  },
 };
 
 const CONTACT_EMAIL = "autosellghana@gmail.com";
