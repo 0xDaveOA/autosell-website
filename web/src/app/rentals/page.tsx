@@ -136,7 +136,7 @@ export default async function RentalsPage({ searchParams }: { searchParams: Prom
             Rent or Lease a Car in Ghana
           </h1>
           <p className="mt-4 text-lg text-green-100">
-            Daily hire or long-term lease — browse verified vehicles from local rental partners and enquire with AutoSell on WhatsApp.
+            Daily hire or long-term lease — browse vehicles from trusted local rental partners and enquire with AutoSell on WhatsApp.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a
