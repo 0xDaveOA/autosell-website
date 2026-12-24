@@ -34,7 +34,16 @@ const columns: { title: string; links: [string, string][] }[] = [
       ["Garage Partnerships", "/#partner"],
       ["Rent With Us (partners)", "/rent-with-us"],
       ["Browse Listings", "/cars"],
-      ["Contact Support", "/#contact"],
+      ["Contact Support", "/contact"],
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      ["About Us", "/about"],
+      ["How It Works", "/how-it-works"],
+      ["FAQ", "/faq"],
+      ["Contact Us", "/contact"],
     ],
   },
 ];
@@ -48,7 +57,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto bg-[#1A1F2E] px-5 pb-8 pt-14 text-white md:px-8 md:pt-16">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1.2fr_1fr_1.1fr]">
+        <div className="mb-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-[1.3fr_1fr_1.1fr_0.9fr_1.1fr_1fr]">
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Link href="/" className="inline-flex rounded-xl bg-white px-3 py-2" aria-label="AutoSell Ghana home">
               <Image

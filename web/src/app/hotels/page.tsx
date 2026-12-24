@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HotelsSearch } from "@/components/hotels/HotelsSearch";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/hotels" },
   title: "Find Hotels & Stays in Ghana | AutoSell Ghana",
   description:
     "Search hotels, guesthouses, and accommodation across Ghana and Africa. Book directly via Booking.com.",

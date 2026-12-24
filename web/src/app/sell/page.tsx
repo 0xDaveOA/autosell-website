@@ -3,6 +3,7 @@ import { SellWizard } from "@/components/sell/SellWizard";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
+  alternates: { canonical: "/sell" },
   title: "Sell your car",
   description:
     "List your vehicle with AutoSell Ghana — guided steps, photo uploads, and submission for team review.",

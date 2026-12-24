@@ -6,6 +6,20 @@ import { ADMIN_COOKIE, verifyAdminToken } from "@/lib/admin-session";
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
+  /*
+   * The production alias autosell-website.vercel.app serves the same site as
+   * www.autosellgh.com. Permanently redirect it so search engines and AI
+   * crawlers only index the www domain. Matched on the exact host only, so
+   * preview deployments (*-<team>.vercel.app, branch aliases) and local dev
+   * are untouched. /api/ is excluded so server-to-server calls such as the
+   * Paystack webhook POST are never redirected.
+   */
+  const requestHost = (request.headers.get("host") ?? "").toLowerCase().split(":")[0];
+  if (requestHost === "autosell-website.vercel.app" && !pathname.startsWith("/api/")) {
+    const target = new URL(pathname + request.nextUrl.search, "https://www.autosellgh.com");
+    return NextResponse.redirect(target, 301);
+  }
+
   /**
    * Rescue a sign-in code that landed on the homepage.
    *

@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/site-url";
+import { getCanonicalSiteUrl } from "@/lib/site-url";
 import { fetchPublishedListingIdsForSitemap } from "@/lib/listings";
 import { fetchActiveRentalListingIdsForSitemap } from "@/lib/rental-listings";
 import { SEO_GUIDE_NAV } from "@/lib/seo-guide-paths";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = getSiteUrl();
+  const base = getCanonicalSiteUrl();
 
   const seoGuides: MetadataRoute.Sitemap = SEO_GUIDE_NAV.map((g) => ({
     url: `${base}${g.href}`,
@@ -21,6 +21,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/rent-with-us`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/flights`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/hotels`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/about`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/how-it-works`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/faq`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/contact`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/terms`, changeFrequency: "yearly", priority: 0.3 },
     ...seoGuides,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { FlightsSearch } from "@/components/flights/FlightsSearch";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/flights" },
   title: "Find Flights from Ghana | AutoSell Ghana",
   description:
     "Search flights from Accra and other Ghanaian airports to destinations worldwide. Powered by Skyscanner.",

@@ -7,7 +7,7 @@ import { normalizePhotos, parseListingYear } from "@/types/rental-listing";
 import { CarGallery } from "@/components/CarGallery";
 import { rentalEnquiryWaLink } from "@/lib/whatsapp";
 import { RentalWhatsAppLink } from "@/components/rentals/RentalWhatsAppLink";
-import { getSiteUrl } from "@/lib/site-url";
+import { getCanonicalSiteUrl } from "@/lib/site-url";
 import { PixelViewContent } from "@/components/PixelViewContent";
 import { VehicleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 
@@ -27,8 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const photos = normalizePhotos(rental.photos);
   const hero = photos[0];
-  const base = getSiteUrl();
-  const canonical = `${base}/rentals/${id}`;
+  const canonical = `${getCanonicalSiteUrl()}/rentals/${id}`;
 
   return {
     title,
