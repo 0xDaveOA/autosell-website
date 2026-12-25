@@ -764,6 +764,29 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
                 </option>
               </select>
             </div>
+            {(packageType === "premium" || packageType === "complete") && (
+              <div className="rounded-xl border border-[#E2E6EA] bg-[#F8FAFC] p-4 text-xs leading-relaxed text-[#4B5563]">
+                <p className="font-display text-sm font-semibold text-[#1A1F2E]">What&apos;s included</p>
+                <p className="mt-2">
+                  <span className="font-semibold text-[#1A1F2E]">
+                    Premium — ₵{payAmounts.premium.toLocaleString("en-GH")}:
+                  </span>{" "}
+                  Featured placement with no expiry.
+                </p>
+                <p className="mt-2 font-semibold text-[#1A1F2E]">
+                  Complete package — ₵{payAmounts.complete.toLocaleString("en-GH")}:
+                </p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                  <li>30 days Featured placement on AutoSell Ghana</li>
+                  <li>Targeted Meta ad (Facebook &amp; Instagram) for your car</li>
+                  <li>Buyer screening &amp; viewing coordination — we filter WhatsApp enquiries and connect you with serious buyers</li>
+                  <li>
+                    ₵{payAmounts.complete.toLocaleString("en-GH")} credited off AutoSell&apos;s sale commission once
+                    your car sells through AutoSell
+                  </li>
+                </ul>
+              </div>
+            )}
             {paystackEnabled && (
               <p className="text-xs leading-relaxed text-[#6B7280]">
                 Premium / Complete online payment is active: use a real email on <strong>Your details</strong> — after

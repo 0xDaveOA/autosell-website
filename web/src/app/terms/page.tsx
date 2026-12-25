@@ -98,13 +98,19 @@ export default function TermsPage() {
           <tr>
             <td>Complete</td>
             <td>GHS {complete.toLocaleString("en-GH")}</td>
-            <td>Promoted placement plus additional support in marketing your vehicle.</td>
+            <td>
+              30 days of promoted (&ldquo;Featured&rdquo;) placement, a targeted Meta ad (Facebook
+              &amp; Instagram) for the vehicle, buyer screening and viewing coordination, and the GHS{" "}
+              {complete.toLocaleString("en-GH")} fee credited off our sale commission if the vehicle
+              sells through AutoSell.
+            </td>
           </tr>
         </tbody>
       </table>
       <p>
         Payments are handled by Paystack in Ghana cedis. Promoted placement begins once payment is
-        confirmed and the listing is approved, and continues without expiry while the listing is live.
+        confirmed and the listing is approved. For Premium it continues without expiry while the
+        listing is live; for Complete it lasts 30 days.
       </p>
 
       <h3>Refunds</h3>

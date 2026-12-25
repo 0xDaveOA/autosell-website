@@ -160,7 +160,11 @@ export function MarketingSeoSellFastBody() {
             <tr>
               <td>Complete</td>
               <td>₵200</td>
-              <td>Everything — 60 days, full promotion, priority support</td>
+              <td>
+                30 days Featured, targeted Meta ad (Facebook &amp; Instagram), buyer screening &amp;
+                viewing coordination, and ₵200 credited off our commission when your car sells through
+                AutoSell
+              </td>
             </tr>
           </tbody>
         </table>

@@ -33,6 +33,37 @@ export function isFeaturedPackage(packageType: unknown): boolean {
   );
 }
 
+/** Days of Featured placement bought by the Complete package (₵200). */
+export const COMPLETE_FEATURED_DAYS = 30;
+
+/**
+ * Featured fields to write when a listing package payment is verified.
+ *
+ * - premium: featured = true, featured_until untouched (Featured with no expiry).
+ * - complete: featured = true and featured_until = 30 days from payment, but only
+ *   on the first settlement. A webhook replay or the redirect + webhook pair
+ *   (alreadyPaid) leaves featured / featured_until alone, so the 30 days are
+ *   never restarted and an expired Complete listing is never re-featured.
+ * - free / anything else: nothing.
+ */
+export function featuredUpdateForPaidPackage(
+  packageType: unknown,
+  alreadyPaid: boolean
+): { featured?: true; featured_until?: string } {
+  const pkg = typeof packageType === "string" ? packageType.trim().toLowerCase() : "";
+  if (pkg === "premium") return { featured: true };
+  if (pkg === "complete") {
+    if (alreadyPaid) return {};
+    return {
+      featured: true,
+      featured_until: new Date(
+        Date.now() + COMPLETE_FEATURED_DAYS * 24 * 60 * 60 * 1000
+      ).toISOString(),
+    };
+  }
+  return {};
+}
+
 /** Public fields accepted from the sell form / API (no id, timestamps). */
 export type CarSubmissionInsertInput = {
   car_make: string;
