@@ -17,7 +17,7 @@ const START_MS = Date.parse(CHRISTMAS_FLYER_START);
 const END_MS = Date.parse(CHRISTMAS_FLYER_END);
 const DISMISS_KEY = "autosell-christmas-flyer-dismissed-2026-12-25";
 const SHOW_DELAY_MS = 1500;
-const FLYER_SRC = "/promo/autosell-christmas-2026.webp";
+const FLYER_SRC = "/promo/autosell-christmas-2026.svg";
 const WHATSAPP_URL = "https://wa.me/233505677556";
 
 /**
