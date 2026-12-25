@@ -124,7 +124,9 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
     if (featuredOnly && !r.featured) return false;
     if (!search.trim()) return true;
     const q = search.toLowerCase();
+    const idQuery = q.trim().replace(/^#/, "");
     return (
+      (idQuery !== "" && String(r.id) === idQuery) ||
       r.car_make.toLowerCase().includes(q) ||
       r.car_model.toLowerCase().includes(q) ||
       r.seller_name.toLowerCase().includes(q) ||
@@ -456,9 +458,14 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <h2 className="truncate font-display text-sm font-bold text-[#1a1f2e]">
-                            {r.year ? `${r.year} ` : ""}
-                            {r.car_make} {r.car_model}
+                          <h2 className="flex min-w-0 items-baseline gap-1.5 font-display text-sm font-bold text-[#1a1f2e]">
+                            <span className="truncate">
+                              {r.year ? `${r.year} ` : ""}
+                              {r.car_make} {r.car_model}
+                            </span>
+                            <span className="shrink-0 font-mono text-[11px] font-normal text-slate-400">
+                              #{r.id}
+                            </span>
                           </h2>
                           <StatusBadge status={r.status} />
                         </div>
@@ -608,6 +615,9 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
                                     {r.year ? `${r.year} ` : ""}
                                     {r.car_make} {r.car_model}
                                   </span>
+                                  <span className="font-mono text-[11px] font-normal text-slate-400">
+                                    #{r.id}
+                                  </span>
                                   <ExternalLink className="h-3 w-3 opacity-40" aria-hidden />
                                 </Link>
                                 <BoostBadge featured={r.featured} featuredUntil={r.featured_until} />
@@ -735,7 +745,11 @@ export function AdminDashboard({ metaConfigured = false }: { metaConfigured?: bo
                 </h3>
                 <p className="mt-0.5 text-xs text-[#6b7280]">
                   {modalRow.year ? `${modalRow.year} ` : ""}
-                  {modalRow.car_make} {modalRow.car_model} · {formatGhs(modalRow.price)}
+                  {modalRow.car_make} {modalRow.car_model}{" "}
+                  <span className="font-mono text-[11px] font-normal text-slate-400">
+                    #{modalRow.id}
+                  </span>{" "}
+                  · {formatGhs(modalRow.price)}
                 </p>
               </div>
               <button
