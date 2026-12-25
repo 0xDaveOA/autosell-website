@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { HomeHero } from "@/components/home/HomeHero";
+import { ChristmasFlyerPopup } from "@/components/home/ChristmasFlyerPopup";
 import { HomeVerticals } from "@/components/home/HomeVerticals";
 import { HomeBoostedShowcase } from "@/components/home/HomeBoostedShowcase";
 import { HomeFeatured } from "@/components/home/HomeFeatured";
@@ -27,6 +28,9 @@ export const revalidate = 300;
 export default function HomePage() {
   return (
     <>
+      {/* Christmas Day 2026 only; decides in the browser after mount. */}
+      <ChristmasFlyerPopup />
+
       <HomeHero />
 
       {/* Only cars with an active paid boost; renders nothing when there are none. */}
