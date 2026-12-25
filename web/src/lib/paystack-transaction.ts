@@ -1,5 +1,5 @@
 import { createServiceSupabase } from "@/lib/supabase/service";
-import { isFeaturedPackage } from "@/lib/car-submission-insert";
+import { featuredUpdateForPaidPackage } from "@/lib/car-submission-insert";
 import { isPaidAmountSufficient } from "@/lib/paystack-config";
 
 type VerifyResponse = {
@@ -59,7 +59,7 @@ export async function verifyAndSyncPaystackReference(
 
       const { data: row } = await service
         .from("car_submissions")
-        .select("package_type")
+        .select("package_type, paystack_payment_status")
         .eq(match.column, match.value)
         .maybeSingle();
 
@@ -79,8 +79,12 @@ export async function verifyAndSyncPaystackReference(
         .update({
           paystack_reference: json.data?.reference ?? ref,
           paystack_payment_status: "paid",
-          // Paid Premium/Complete buys featured placement; free listings never do.
-          ...(isFeaturedPackage(row.package_type) ? { featured: true } : {}),
+          // Paid Premium buys featured placement with no expiry; paid Complete buys
+          // 30 days of featured placement (set once). Free listings never do.
+          ...featuredUpdateForPaidPackage(
+            row.package_type,
+            row.paystack_payment_status === "paid"
+          ),
         })
         .eq(match.column, match.value);
 

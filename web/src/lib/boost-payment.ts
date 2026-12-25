@@ -411,10 +411,13 @@ export async function expireBoosts(
     const update: Record<string, unknown> = { featured_until: null };
 
     // Only boost-featured listings lose featured. If the seller separately paid
-    // for a Premium/Complete package at submission, that purchase keeps it featured.
+    // for a Premium package at submission, that purchase keeps it featured
+    // (Premium is featured with no expiry).
+    // A paid Complete package is featured for 30 days only, so once its
+    // featured_until has passed it loses featured like an ended boost.
     const paidPackage =
       row.paystack_payment_status === "paid" &&
-      ["premium", "complete"].includes(String(row.package_type ?? "").toLowerCase());
+      String(row.package_type ?? "").toLowerCase() === "premium";
 
     if (paidPackage) {
       out.keptFeatured.push(listingId);

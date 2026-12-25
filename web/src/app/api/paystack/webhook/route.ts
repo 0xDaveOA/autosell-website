@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { verifyPaystackSignature } from "@/lib/paystack-verify";
-import { isFeaturedPackage } from "@/lib/car-submission-insert";
+import { featuredUpdateForPaidPackage } from "@/lib/car-submission-insert";
 import { isPaidAmountSufficient } from "@/lib/paystack-config";
 import { markInspectionPaid } from "@/lib/inspection-payment";
 import { isBoostPayment, settleBoostPayment } from "@/lib/boost-payment";
@@ -115,7 +115,7 @@ export async function POST(req: Request) {
 
   const { data: row } = await service
     .from("car_submissions")
-    .select("package_type")
+    .select("package_type, paystack_payment_status")
     .eq("id", sid)
     .maybeSingle();
 
@@ -146,8 +146,12 @@ export async function POST(req: Request) {
     .update({
       paystack_reference: ref,
       paystack_payment_status: "paid",
-      // Paid Premium/Complete buys featured placement; free listings never do.
-      ...(isFeaturedPackage(row?.package_type) ? { featured: true } : {}),
+      // Paid Premium buys featured placement with no expiry; paid Complete buys
+      // 30 days of featured placement (set once). Free listings never do.
+      ...featuredUpdateForPaidPackage(
+        row?.package_type,
+        row?.paystack_payment_status === "paid"
+      ),
     })
     .eq("id", sid);
 
