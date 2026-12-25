@@ -132,7 +132,7 @@ export const FLOWS: Record<string, AssistantNode> = {
     id: "pricing",
     bot: [
       "Our listing packages: 💳",
-      "• Free — ₵0, standard listing\n• Premium — ₵82, highlighted + social boost\n• Complete — ₵200, we handle everything including professional promotion",
+      "• Free — ₵0, standard listing\n• Premium — ₵82, highlighted + social boost\n• Complete — ₵200, 30 days Featured + targeted Meta ad (Facebook & Instagram) + buyer screening & viewing coordination + ₵200 credited off our commission when your car sells through AutoSell",
       "All packages include WhatsApp buyer enquiries through AutoSell.",
     ],
     links: [
