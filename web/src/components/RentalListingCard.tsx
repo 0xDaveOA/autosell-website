@@ -9,6 +9,7 @@ import { normalizePhotos, parseListingYear } from "@/types/rental-listing";
 import { rentalEnquiryWaLink } from "@/lib/whatsapp";
 import { SaveButton } from "@/components/SaveButton";
 import { RentalWhatsAppLink } from "@/components/rentals/RentalWhatsAppLink";
+import { PhotoUpdatingFallback, useFailedPhotos } from "@/components/PhotoUpdatingFallback";
 
 function formatPrice(rental: { listing_type: string; daily_rate: number; monthly_rate: number | null }): string {
   const type = rental.listing_type ?? "rent";
@@ -42,7 +43,7 @@ function drivingLabel(withDriver: boolean, selfDrive: boolean): string | null {
 export function RentalListingCard({ rental }: { rental: PublicRentalListing }) {
   const photos = useMemo(() => normalizePhotos(rental.photos), [rental.photos]);
   const [idx, setIdx] = useState(0);
-  const [imgErr, setImgErr] = useState(false);
+  const { failed, markFailed } = useFailedPhotos();
 
   const safeIdx = photos.length ? idx % photos.length : 0;
   const src = photos[safeIdx];
@@ -67,7 +68,6 @@ export function RentalListingCard({ rental }: { rental: PublicRentalListing }) {
   const cycle = useCallback(
     (dir: -1 | 1) => {
       if (photos.length <= 1) return;
-      setImgErr(false);
       setIdx((i) => (i + dir + photos.length) % photos.length);
     },
     [photos.length]
@@ -76,7 +76,7 @@ export function RentalListingCard({ rental }: { rental: PublicRentalListing }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E8EAEF] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-[#DDE0E6] hover:shadow-[0_16px_40px_rgba(16,24,40,0.10)]">
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F3F4F6]">
-        {src && !imgErr ? (
+        {src && !failed.has(src) ? (
           <Image
             src={src}
             alt={`${title} — photo ${safeIdx + 1}`}
@@ -86,8 +86,11 @@ export function RentalListingCard({ rental }: { rental: PublicRentalListing }) {
             // Normalised to WebP at upload (lib/image-resize.ts); the optimizer
             // has nothing left to do, so serve straight from Supabase (zero cost).
             unoptimized
-            onError={() => setImgErr(true)}
+            onError={() => markFailed(src)}
           />
+        ) : src ? (
+          // Photo exists but failed to load (temporary photo server upgrade).
+          <PhotoUpdatingFallback />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
             <svg className="h-12 w-12 text-[#D1D5DB]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
