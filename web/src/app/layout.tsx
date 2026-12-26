@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@/components/Analytics";
 import { SiteHeader } from "@/components/SiteHeader";
+import { PhotoUpgradeBanner } from "@/components/PhotoUpgradeBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
@@ -76,6 +77,7 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col antialiased">
         <OrganizationJsonLd />
         <Analytics />
+        <PhotoUpgradeBanner />
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />

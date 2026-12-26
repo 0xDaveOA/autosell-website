@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Expand, Images, X } from "lucide-react";
+import { PhotoUpdatingFallback, useFailedPhotos } from "@/components/PhotoUpdatingFallback";
 
 /**
  * Listing photo gallery (car + rental detail pages).
@@ -20,6 +21,7 @@ export function CarGallery({ images, title }: { images: string[]; title: string 
   const [full, setFull] = useState(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const count = images.length;
+  const { failed, markFailed } = useFailedPhotos();
 
   const scrollTo = useCallback((idx: number, smooth = true) => {
     const el = trackRef.current;
@@ -80,18 +82,23 @@ export function CarGallery({ images, title }: { images: string[]; title: string 
               aria-label={`Open photo ${idx + 1} of ${count} fullscreen`}
               className="relative h-full w-full shrink-0 snap-center snap-always cursor-zoom-in"
             >
-              <Image
-                src={url}
-                alt={`${title} — photo ${idx + 1}`}
-                fill
-                className="object-contain"
-                sizes="(max-width:640px) 100vw, (max-width:1024px) 92vw, 720px"
-                // Normalised to WebP at upload (lib/image-resize.ts); the optimizer
-                // has nothing left to do, so serve straight from Supabase (zero cost).
-                unoptimized
-                priority={idx === 0}
-                draggable={false}
-              />
+              {failed.has(url) ? (
+                <PhotoUpdatingFallback />
+              ) : (
+                <Image
+                  src={url}
+                  alt={`${title} — photo ${idx + 1}`}
+                  fill
+                  className="object-contain"
+                  sizes="(max-width:640px) 100vw, (max-width:1024px) 92vw, 720px"
+                  // Normalised to WebP at upload (lib/image-resize.ts); the optimizer
+                  // has nothing left to do, so serve straight from Supabase (zero cost).
+                  unoptimized
+                  priority={idx === 0}
+                  draggable={false}
+                  onError={() => markFailed(url)}
+                />
+              )}
             </button>
           ))}
         </div>
@@ -154,14 +161,19 @@ export function CarGallery({ images, title }: { images: string[]; title: string 
                   : "opacity-75 ring-1 ring-[#E2E6EA] hover:opacity-100"
               }`}
             >
-              <Image
-                src={url}
-                alt=""
-                fill
-                className="object-cover"
-                sizes="96px"
-                unoptimized
-              />
+              {failed.has(url) ? (
+                <PhotoUpdatingFallback compact />
+              ) : (
+                <Image
+                  src={url}
+                  alt=""
+                  fill
+                  className="object-cover"
+                  sizes="96px"
+                  unoptimized
+                  onError={() => markFailed(url)}
+                />
+              )}
             </button>
           ))}
         </div>
@@ -172,6 +184,8 @@ export function CarGallery({ images, title }: { images: string[]; title: string 
           images={images}
           title={title}
           start={i}
+          failed={failed}
+          onFailed={markFailed}
           onClose={(last) => {
             setFull(false);
             setI(last);
@@ -187,11 +201,15 @@ function FullscreenViewer({
   images,
   title,
   start,
+  failed,
+  onFailed,
   onClose,
 }: {
   images: string[];
   title: string;
   start: number;
+  failed: ReadonlySet<string>;
+  onFailed: (url: string) => void;
   onClose: (last: number) => void;
 }) {
   const [i, setI] = useState(start);
@@ -276,15 +294,20 @@ function FullscreenViewer({
         >
           {images.map((url, idx) => (
             <div key={url + idx} className="relative h-full w-full shrink-0 snap-center snap-always">
-              <Image
-                src={url}
-                alt={`${title} — photo ${idx + 1}`}
-                fill
-                className="object-contain"
-                sizes="100vw"
-                unoptimized
-                draggable={false}
-              />
+              {failed.has(url) ? (
+                <PhotoUpdatingFallback dark />
+              ) : (
+                <Image
+                  src={url}
+                  alt={`${title} — photo ${idx + 1}`}
+                  fill
+                  className="object-contain"
+                  sizes="100vw"
+                  unoptimized
+                  draggable={false}
+                  onError={() => onFailed(url)}
+                />
+              )}
             </div>
           ))}
         </div>
@@ -326,7 +349,19 @@ function FullscreenViewer({
                 idx === i ? "ring-2 ring-[#E8500A]" : "opacity-60 hover:opacity-100"
               }`}
             >
-              <Image src={url} alt="" fill className="object-cover" sizes="64px" unoptimized />
+              {failed.has(url) ? (
+                <PhotoUpdatingFallback compact dark />
+              ) : (
+                <Image
+                  src={url}
+                  alt=""
+                  fill
+                  className="object-cover"
+                  sizes="64px"
+                  unoptimized
+                  onError={() => onFailed(url)}
+                />
+              )}
             </button>
           ))}
         </div>

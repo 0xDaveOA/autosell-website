@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { fetchPublishedListings } from "@/lib/listings";
 import { normalizePhotos, parseListingYear } from "@/types/car-submission";
 import { HomeHeroSearch } from "@/components/home/HomeHeroSearch";
+import { HeroListingPhoto } from "@/components/home/HeroListingPhoto";
 
 function formatCedis(n: number): string {
   return `₵${Number(n).toLocaleString("en-GH")}`;
@@ -87,14 +87,10 @@ export async function HomeHero() {
             className="group relative block aspect-[4/3] w-full overflow-hidden rounded-3xl bg-[#F3F4F6] shadow-[0_30px_60px_-30px_rgba(16,24,40,0.35)] ring-1 ring-black/5 lg:aspect-[5/4]"
             aria-label={showcaseTitle ? `View ${showcaseTitle}` : "Browse cars"}
           >
-            <Image
+            <HeroListingPhoto
               src={photo}
               alt={showcaseTitle ? `${showcaseTitle} for sale on AutoSell Ghana` : "Car for sale in Ghana"}
-              fill
-              priority
               unoptimized={Boolean(showcase)}
-              sizes="(max-width:1024px) 100vw, 600px"
-              className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
             />
           </Link>
 

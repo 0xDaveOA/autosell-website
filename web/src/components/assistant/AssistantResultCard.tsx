@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { AssistantSearchResult } from "@/types/assistant";
+import { PhotoUpdatingFallback } from "@/components/PhotoUpdatingFallback";
 
 export function AssistantResultCard({
   result,
@@ -33,6 +34,9 @@ export function AssistantResultCard({
             unoptimized
             onError={() => setImgErr(true)}
           />
+        ) : result.photo ? (
+          // Photo exists but failed to load (temporary photo server upgrade).
+          <PhotoUpdatingFallback compact />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
             <svg className="h-6 w-6 text-[#D1D5DB]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>

@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Camera, MapPin, Star, Gauge, Settings2, Fuel
 import type { PublicCarListing } from "@/types/car-submission";
 import { normalizePhotos, parseListingYear } from "@/types/car-submission";
 import { SaveButton } from "@/components/SaveButton";
+import { PhotoUpdatingFallback, useFailedPhotos } from "@/components/PhotoUpdatingFallback";
 import { listingEnquiryWaLink } from "@/lib/whatsapp";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -35,7 +36,7 @@ const WA_ICON = (
 export function CarListingCard({ car, boosted = false }: { car: PublicCarListing; boosted?: boolean }) {
   const photos = useMemo(() => normalizePhotos(car.photos), [car.photos]);
   const [idx, setIdx] = useState(0);
-  const [imgErr, setImgErr] = useState(false);
+  const { failed, markFailed } = useFailedPhotos();
 
   const safeIdx = photos.length ? idx % photos.length : 0;
   const src = photos[safeIdx];
@@ -56,7 +57,6 @@ export function CarListingCard({ car, boosted = false }: { car: PublicCarListing
   const cycle = useCallback(
     (dir: -1 | 1) => {
       if (photos.length <= 1) return;
-      setImgErr(false);
       setIdx((i) => (i + dir + photos.length) % photos.length);
     },
     [photos.length]
@@ -78,7 +78,7 @@ export function CarListingCard({ car, boosted = false }: { car: PublicCarListing
       {/* Clean full photo — no blur backdrop */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1F3F6]">
         <Link href={`/cars/${car.id}`} className="absolute inset-0 block" aria-label={`View ${title}`} tabIndex={-1}>
-          {src && !imgErr ? (
+          {src && !failed.has(src) ? (
             <Image
               src={src}
               alt={`${title} — photo ${safeIdx + 1}`}
@@ -88,9 +88,12 @@ export function CarListingCard({ car, boosted = false }: { car: PublicCarListing
               // Normalised to WebP at upload (lib/image-resize.ts); the optimizer
               // has nothing left to do, so serve straight from Supabase (zero cost).
               unoptimized
-              onError={() => setImgErr(true)}
+              onError={() => markFailed(src)}
               priority={false}
             />
+          ) : src ? (
+            // Photo exists but failed to load (temporary photo server upgrade).
+            <PhotoUpdatingFallback />
           ) : (
             <span className="absolute inset-0 flex items-center justify-center">
               <svg className="h-12 w-12 text-[#D1D5DB]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
