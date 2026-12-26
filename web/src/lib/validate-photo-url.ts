@@ -8,9 +8,13 @@
  * any `http*` src, which bypasses the `images.remotePatterns` allowlist in
  * next.config.ts — so Next.js was not filtering these either.
  *
- * Everything legitimate is uploaded by the browser straight to Supabase
- * Storage, so a valid URL is always: https://<project>.supabase.co/storage/v1/
- * object/public/car-photos/<submissions|rentals>/...
+ * Photos are now uploaded by the browser straight to Cloudflare R2 through a
+ * presigned URL from /api/uploads/presign, so a new URL looks like:
+ *   https://pub-<hash>.r2.dev/<submissions|rentals>/...
+ *
+ * Listings created before the move still point at Supabase Storage:
+ *   https://<project>.supabase.co/storage/v1/object/public/car-photos/<submissions|rentals>/...
+ * Both are accepted so existing listings keep validating during the transition.
  */
 
 /** Path prefixes the storage RLS policies allow anonymous uploads under. */
@@ -29,15 +33,48 @@ function storageHost(): string | null {
   }
 }
 
+/** Public R2 host (pub-<hash>.r2.dev or a custom domain), if configured. */
+function r2Host(): string | null {
+  const raw = process.env.R2_PUBLIC_URL || process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
+  if (!raw) return null;
+  try {
+    const u = new URL(raw.trim());
+    return u.protocol === "https:" ? u.hostname : null;
+  } catch {
+    return null;
+  }
+}
+
+function safePath(pathname: string): boolean {
+  // Reject traversal and encoded separators.
+  return !pathname.includes("..") && !/%2e|%2f|%5c/i.test(pathname);
+}
+
+function isSupabasePhotoUrl(url: URL, prefix: PhotoPrefix): boolean {
+  const host = storageHost();
+  if (!host || url.hostname !== host) return false;
+  return url.pathname.startsWith(`/storage/v1/object/public/car-photos/${prefix}/`);
+}
+
+function isR2PhotoUrl(url: URL, prefix: PhotoPrefix): boolean {
+  const host = r2Host();
+  if (!host || url.hostname !== host) return false;
+  if (!safePath(url.pathname)) return false;
+  return (
+    url.pathname.startsWith(`/${prefix}/`) ||
+    // Seeded demo cars live under legacy-sample/ and may be re-saved from admin.
+    url.pathname.startsWith("/legacy-sample/")
+  );
+}
+
 export function isValidPhotoUrl(value: unknown, prefix: PhotoPrefix): boolean {
   if (typeof value !== "string" || value.length === 0 || value.length > MAX_URL_LENGTH) {
     return false;
   }
 
-  const host = storageHost();
-  // Without a configured Supabase URL there is nothing to validate against.
+  // Without any configured storage host there is nothing to validate against.
   // Fail closed: better a rejected submission than an unchecked URL.
-  if (!host) return false;
+  if (!storageHost() && !r2Host()) return false;
 
   let url: URL;
   try {
@@ -47,9 +84,9 @@ export function isValidPhotoUrl(value: unknown, prefix: PhotoPrefix): boolean {
   }
 
   if (url.protocol !== "https:") return false;
-  if (url.hostname !== host) return false;
+  if (url.username || url.password) return false;
 
-  return url.pathname.startsWith(`/storage/v1/object/public/car-photos/${prefix}/`);
+  return isSupabasePhotoUrl(url, prefix) || isR2PhotoUrl(url, prefix);
 }
 
 export type PhotoValidationResult =

@@ -10,6 +10,19 @@ try {
   /* keep default */
 }
 
+// Public Cloudflare R2 host for car photos (pub-<hash>.r2.dev or a custom domain).
+const r2PublicUrl = combinedEnv.NEXT_PUBLIC_R2_PUBLIC_URL || combinedEnv.R2_PUBLIC_URL;
+let r2Host: string | null = null;
+try {
+  if (r2PublicUrl) {
+    const parsed = new URL(r2PublicUrl);
+    if (parsed.protocol === "https:") r2Host = parsed.hostname;
+  }
+} catch {
+  /* ignore malformed value */
+}
+const r2ImgSrc = r2Host ? ` https://${r2Host}` : "";
+
 const isDev = process.env.NODE_ENV === "development";
 
 /**
@@ -38,10 +51,10 @@ const csp = [
   // Tailwind and next/font inject inline styles; fontshare serves the display face.
   `style-src 'self' 'unsafe-inline' https://api.fontshare.com`,
   `font-src 'self' data: https://api.fontshare.com https://cdn.fontshare.com`,
-  // Listing photos come from Supabase Storage only — this is what stops a
+  // Listing photos come from Supabase Storage or Cloudflare R2 only — this is what stops a
   // hostile photo URL from beaconing visitor IPs to a third-party host.
-  `img-src 'self' data: blob: https://${supabaseHost} https://www.google-analytics.com https://www.googletagmanager.com https://www.facebook.com`,
-  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://connect.facebook.net https://www.facebook.com https://api.paystack.co`,
+  `img-src 'self' data: blob: https://${supabaseHost}${r2ImgSrc} https://www.google-analytics.com https://www.googletagmanager.com https://www.facebook.com`,
+  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://*.r2.cloudflarestorage.com https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://connect.facebook.net https://www.facebook.com https://api.paystack.co`,
   // Paystack renders its checkout in an iframe.
   `frame-src https://js.paystack.co https://checkout.paystack.com`,
   `object-src 'none'`,
@@ -88,6 +101,15 @@ const nextConfig: NextConfig = {
         hostname: supabaseHost,
         pathname: "/storage/v1/object/public/**",
       },
+      ...(r2Host
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: r2Host,
+              pathname: "/**",
+            },
+          ]
+        : []),
     ],
   },
   async headers() {

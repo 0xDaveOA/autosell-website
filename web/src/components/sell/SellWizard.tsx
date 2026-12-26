@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { normalisePhoto } from "@/lib/image-resize";
+import { uploadCarPhoto } from "@/lib/upload-car-photo";
 import { WhatsAppGroupCta } from "@/components/WhatsAppGroupCta";
 import { buildCarSubmissionRow, SELL_FORM_MAX_PHOTOS } from "@/lib/car-submission-insert";
 import type { CarSubmissionInsertInput } from "@/lib/car-submission-insert";
@@ -146,7 +147,6 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
   }
 
   async function uploadPhotos(): Promise<{ urls: string[]; metadata: object[] }> {
-    if (!supabase) throw new Error("Supabase is not configured");
     const urls: string[] = [];
     const metadata: object[] = [];
     const errors: string[] = [];
@@ -162,34 +162,28 @@ export function SellWizard({ initialPackage }: { initialPackage: string }) {
       // photos from arriving as 8 MB originals. Falls back to the original file
       // if the browser can't decode it.
       const file = await normalisePhoto(original);
-      const timestamp = Date.now();
-      const randomId = Math.random().toString(36).slice(2, 15);
-      const carFolder = `${carMake}_${carModel}_${timestamp}`.replace(/\s+/g, "_").replace(/[^\w-]/g, "_");
-      const safeBase = (file.name.replace(/[^\w.\-]+/g, "_").slice(0, 120) || "photo").replace(/^\./, "photo");
-      const fileName = `submissions/${carFolder}/${timestamp}_${randomId}_${safeBase}`;
-
-      const { error: upErr } = await supabase.storage.from("car-photos").upload(fileName, file, {
-        cacheControl: "3600",
-        upsert: false,
-      });
-      if (upErr) {
-        errors.push(`${original.name}: ${upErr.message}`);
+      // Upload straight to Cloudflare R2 via a presigned URL; the server picks the key.
+      let publicUrl: string;
+      try {
+        publicUrl = await uploadCarPhoto(file, {
+          folder: "submissions",
+          prefix: `${carMake}_${carModel}`,
+        });
+      } catch (e) {
+        errors.push(`${original.name}: ${e instanceof Error ? e.message : "upload failed"}`);
         continue;
       }
 
-      const { data: urlData } = supabase.storage.from("car-photos").getPublicUrl(fileName);
-      if (urlData?.publicUrl) {
-        urls.push(urlData.publicUrl);
-        metadata.push({
-          url: urlData.publicUrl,
-          filename: fileName,
-          originalName: original.name,
-          size: file.size,
-          originalSize: original.size,
-          type: file.type,
-          uploadedAt: new Date().toISOString(),
-        });
-      }
+      urls.push(publicUrl);
+      metadata.push({
+        url: publicUrl,
+        filename: new URL(publicUrl).pathname.replace(/^\//, ""),
+        originalName: original.name,
+        size: file.size,
+        originalSize: original.size,
+        type: file.type,
+        uploadedAt: new Date().toISOString(),
+      });
     }
 
     if (toUpload.length > 0 && urls.length === 0 && errors.length > 0) {
