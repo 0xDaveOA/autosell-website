@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X, Upload, Plus, Trash2, GripVertical } from "lucide-react";
-import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { normalisePhoto } from "@/lib/image-resize";
+import { uploadCarPhoto } from "@/lib/upload-car-photo";
 import type { CarSubmission } from "@/types/car-submission";
 import { normalizePhotos } from "@/types/car-submission";
 import {
@@ -44,7 +44,6 @@ export function AdminListingForm({
 }) {
   const isEdit = mode.kind === "edit";
   const initial = isEdit ? mode.row : null;
-  const supabase = useMemo(() => createBrowserSupabase(), []);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const photoReorderFrom = useRef<number | null>(null);
 
@@ -89,28 +88,16 @@ export function AdminListingForm({
 
   async function handleFiles(list: FileList | null) {
     if (!list || list.length === 0) return;
-    if (!supabase) {
-      setError("Supabase is not configured.");
-      return;
-    }
     setUploadBusy(true);
     setError(null);
     try {
       const uploaded: string[] = [];
-      // Must live under submissions/ — the storage INSERT policy and
-      // lib/validate-photo-url.ts both only accept submissions/ or rentals/.
-      const folder = `submissions/admin/${new Date().getTime()}`;
+      // Stored under submissions/admin/ in Cloudflare R2 — lib/validate-photo-url.ts
+      // only accepts submissions/ or rentals/ for car listings.
       for (const original of Array.from(list)) {
         if (!original.type.startsWith("image/")) continue;
         const file = await normalisePhoto(original);
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "_");
-        const path = `${folder}/${new Date().getTime()}-${safeName}`;
-        const { error: upErr } = await supabase.storage
-          .from("car-photos")
-          .upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
-        if (upErr) throw new Error(upErr.message);
-        const { data: pub } = supabase.storage.from("car-photos").getPublicUrl(path);
-        if (pub?.publicUrl) uploaded.push(pub.publicUrl);
+        uploaded.push(await uploadCarPhoto(file, { folder: "admin" }));
       }
       setPhotos((prev) => [...prev, ...uploaded]);
     } catch (e) {
